@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}PapterieRwanda - Order All Your Office, School & Printing Needs in One Place{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <h1 class="hero-title">Welcome! Order All Your Office, School & Printing Needs in One Place</h1>
+                <div>
+                    <span class="feature-badge"><i class="fas fa-briefcase me-1"></i> Office Essentials</span>
+                    <span class="feature-badge"><i class="fas fa-book me-1"></i> School Supplies</span>
+                    <span class="feature-badge"><i class="fas fa-boxes me-1"></i> Bulk Orders</span>
+                    <span class="feature-badge"><i class="fas fa-print me-1"></i> Print Services</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container my-4">
+    <!-- Popular Products Section -->
+    <h2 class="section-title">Popular Products</h2>
+    <div class="row">
+        <div class="col-md-3 col-6">
+            <div class="product-card">
+                <div class="product-image">
+                    <i class="fas fa-copy fa-3x" style="color: var(--primary-yellow);"></i>
+                </div>
+                <div class="product-title">A4 Copier Paper</div>
+                <div class="product-vendor"><i class="fas fa-store me-1"></i> Kigali Supplies</div>
+                <div class="product-price">RWF 5,000 / ream</div>
+                <button class="btn-add"><i class="fas fa-cart-plus me-1"></i> Add to Cart</button>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="product-card">
+                <div class="product-image">
+                    <i class="fas fa-folder-open fa-3x" style="color: var(--primary-yellow);"></i>
+                </div>
+                <div class="product-title">Lever Arch File</div>
+                <div class="product-vendor"><i class="fas fa-store me-1"></i> OfficeMart Ltd</div>
+                <div class="product-price">RWF 2,500</div>
+                <button class="btn-add"><i class="fas fa-cart-plus me-1"></i> Add to Cart</button>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="product-card">
+                <div class="product-image">
+                    <i class="fas fa-id-card fa-3x" style="color: var(--primary-yellow);"></i>
+                </div>
+                <div class="product-title">Custom Business Cards</div>
+                <div class="product-vendor"><i class="fas fa-store me-1"></i> SurePrint Graphics</div>
+                <div class="product-price">From RWF 10,000</div>
+                <button class="btn-add"><i class="fas fa-cart-plus me-1"></i> Add to Cart</button>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="product-card">
+                <div class="product-image">
+                    <i class="fas fa-id-badge fa-3x" style="color: var(--primary-yellow);"></i>
+                </div>
+                <div class="product-title">ID Badge Holders</div>
+                <div class="product-vendor"><i class="fas fa-store me-1"></i> School Essentials</div>
+                <div class="product-price">RWF 1,200</div>
+                <button class="btn-add"><i class="fas fa-cart-plus me-1"></i> Add to Cart</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Order Form & Cart Summary Row -->
+    <div class="row mt-4">
+        <!-- Quick Order Form -->
+        <div class="col-md-7">
+            <div class="order-card">
+                <h3 class="card-title">Quick Order Form</h3>
+                <form>
+                    <div class="mb-3">
+                        <label class="form-label">Select Category</label>
+                        <select class="form-select">
+                            <option selected>Select Category ▼</option>
+                            <option>Office Supplies</option>
+                            <option>School Materials</option>
+                            <option>Printing & Photocopy</option>
+                            <option>Branding Services</option>
+                            <option>Promotional Items</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Select Items & Quantity</label>
+                        <select class="form-select">
+                            <option selected>Select Items & Quantity ▼</option>
+                            <option>A4 Paper x 1 ream</option>
+                            <option>A4 Paper x 5 reams</option>
+                            <option>Lever Arch File x 1</option>
+                            <option>Lever Arch File x 10</option>
+                            <option>Business Cards - 100 pcs</option>
+                            <option>Business Cards - 500 pcs</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Preferred Delivery Date</label>
+                        <input type="date" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Special Instructions</label>
+                        <textarea class="form-control" rows="2" placeholder="Any special requests..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-add" style="padding: 0.6rem; font-size: 0.9rem;">
+                        <i class="fas fa-paper-plane me-1"></i> Submit Order
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Current Cart Summary -->
+        <div class="col-md-5">
+            <div class="cart-card">
+                <h3 class="card-title">Current Cart Summary</h3>
+                <div class="cart-item">
+                    <span class="cart-item-name">HP LaserJet Printer</span>
+                    <span class="cart-item-price">RWF 450,000</span>
+                </div>
+                <div class="cart-item">
+                    <span class="cart-item-name">Math Set x 2</span>
+                    <span class="cart-item-price">RWF 3,000</span>
+                </div>
+                <div class="cart-item">
+                    <span class="cart-item-name">Laminating Pouches x 50</span>
+                    <span class="cart-item-price">RWF 15,000</span>
+                </div>
+                <div class="cart-total">
+                    <span>Total:</span>
+                    <span>RWF 468,000</span>
+                </div>
+                <div class="d-flex justify-content-between gap-2">
+                    <button class="btn-view-cart"><i class="fas fa-eye me-1"></i> View Cart</button>
+                    <button class="btn-checkout"><i class="fas fa-credit-card me-1"></i> Checkout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Order CTA -->
+    <div class="cta-box">
+        <h3 style="margin-bottom: 0.5rem;">- Need Bulk Order or Custom Printing?</h3>
+        <p style="margin-bottom: 0;">Get in Touch for Special Discounts!</p>
+        <button class="btn-quote">
+            <i class="fas fa-file-invoice-dollar me-2"></i>Request a Quote
+        </button>
+    </div>
+</div>
+{% endblock %}
