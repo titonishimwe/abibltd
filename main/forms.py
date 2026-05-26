@@ -7,9 +7,10 @@ from .models import (
     MediaPricingItem,
     ContactMessage,
     CompanyDivision,
+    SiteSettings,
 )
 from .contact_messages import CONTACT_SUBJECT_CHOICES, normalize_phone
-from .division_links import DIVISION_LINK_CHOICES
+from .division_links import DIVISION_LINK_CHOICES, SITE_LINK_CHOICES
 
 from .stationery_units import UNIT_TYPE_CHOICES
 
@@ -87,7 +88,7 @@ class StationeryProductForm(forms.ModelForm):
 
         self.fields['short_description'].help_text = (
 
-            'Packaging or specs shown under the product name on the proforma (not the Unit column).'
+            'Packaging or specs shown under the product name on the quotation (not the Unit column).'
 
         )
 
@@ -455,4 +456,48 @@ class CompanyDivisionForm(forms.ModelForm):
             if not self.instance.pk or not self.instance.image:
                 raise forms.ValidationError('Upload an image or provide an image URL.')
         return cleaned
+
+
+class SiteSettingsForm(forms.ModelForm):
+    class Meta:
+        model = SiteSettings
+        exclude = ('updated_at',)
+        widgets = {
+            'hero_subtitle': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
+            'home_cta_subtitle': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
+            'mission_text': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'vision_text': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'advantage_lead': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
+            'advantage_item1_text': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
+            'advantage_item2_text': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
+            'advantage_item3_text': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
+            'contact_page_subtitle': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
+            'hero_bg_image': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            'about_image': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            'advantage_image': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        link_fields = [
+            'hero_btn1_link_type', 'hero_btn2_link_type', 'hero_btn3_link_type',
+            'home_cta_link_type',
+        ]
+        for name in link_fields:
+            self.fields[name].choices = SITE_LINK_CHOICES
+        for name, field in self.fields.items():
+            if name not in self.Meta.widgets and field.widget.__class__.__name__ != 'CheckboxInput':
+                if 'widget' not in str(type(field.widget)) or True:
+                    existing = field.widget.attrs.get('class', '')
+                    if isinstance(field.widget, forms.Select):
+                        field.widget.attrs['class'] = f'form-select {existing}'.strip()
+                    elif not isinstance(field.widget, (forms.Textarea, forms.ClearableFileInput)):
+                        field.widget.attrs['class'] = f'form-control {existing}'.strip()
+
+    def clean_contact_whatsapp(self):
+        raw = (self.cleaned_data.get('contact_whatsapp') or '').strip()
+        digits = ''.join(c for c in raw if c.isdigit())
+        if len(digits) < 9:
+            raise forms.ValidationError('Enter a valid WhatsApp number (digits only, e.g. 250783558316).')
+        return digits
 

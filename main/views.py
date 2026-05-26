@@ -1,6 +1,8 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
+from django.template.loader import render_to_string
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 from django.db import transaction
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -18,6 +20,7 @@ from .models import (
     MediaPricingItem,
     ContactMessage,
     CompanyDivision,
+    SiteSettings,
 )
 from .forms import (
     StationeryProductForm,
@@ -26,16 +29,17 @@ from .forms import (
     MediaPricingItemForm,
     ContactMessageForm,
     CompanyDivisionForm,
+    SiteSettingsForm,
 )
-from .division_links import DIVISION_LINK_CHOICES
+from .division_links import DIVISION_LINK_CHOICES, SITE_LINK_CHOICES
 from .contact_messages import build_company_whatsapp_url, build_reply_whatsapp_url
-from .proforma import COMPANY
 from .gallery_categories import GALLERY_FILTER_BUTTONS, GALLERY_CATEGORY_CHOICES
 from .pricing_config import PRICING_TAB_CHOICES, PRICING_TABS, DISPLAY_STYLE_CHOICES, BADGE_STYLE_CHOICES
 from .pricing import build_pricing_tabs
 from .proforma import (
-    COMPANY,
     build_proforma_context,
+    build_cart_whatsapp_message,
+    build_cart_whatsapp_url,
     cart_to_line_items,
     format_invoice_number,
     quotation_to_line_items,
@@ -121,6 +125,7 @@ def stationery(request):
         and len(category_sections) == 1
     )
 
+    quotation_pdf_url, quotation_whatsapp_url = _quotation_api_urls()
     context = {
         'categories': categories,
         'category_sections': category_sections,
@@ -135,6 +140,8 @@ def stationery(request):
         'cart': cart,
         'cart_count': cart_count,
         'cart_total': cart_total,
+        'quotation_pdf_url': quotation_pdf_url,
+        'quotation_whatsapp_url': quotation_whatsapp_url,
     }
     return render(request, 'stationery.html', context)
 
@@ -155,10 +162,11 @@ def tech(request):
     return render(request, 'tech.html')
 
 def contact(request):
+    site = SiteSettings.load()
     return render(request, 'contact.html', {
         'contact_form': ContactMessageForm(),
-        'company_whatsapp': COMPANY['whatsapp'],
-        'company_whatsapp_display': '+250 783 558 316',
+        'company_whatsapp': site.contact_whatsapp,
+        'company_whatsapp_display': site.contact_phone_display,
     })
 
 
@@ -315,29 +323,33 @@ def cart_clear_ajax(request):
     })
 
 def _build_whatsapp_url(name, whatsapp_number, email, notes, items_list, total_amount, invoice_no):
-    message_intro = (
-        f"Hello ABIB Ltd,\n\n"
-        f"I am submitting Proforma Invoice Nº {invoice_no} for the following items:\n\n"
-    )
-    message_items = "\n".join(items_list)
-    message_summary = (
-        f"\n\n*Total:* {total_amount:,} RWF\n\n"
-        f"*Client Details:*\n- Name: {name}\n- WhatsApp: {whatsapp_number}"
-    )
+    message_lines = [
+        'Hello ABIB Ltd,',
+        '',
+        f'Please find attached our quotation (Quote No. {invoice_no}, total {total_amount:,} RWF).',
+        '',
+        f'Client: {name}',
+        f'WhatsApp: {whatsapp_number}',
+    ]
     if email:
-        message_summary += f"\n- Email: {email}"
+        message_lines.append(f'Email: {email}')
     if notes:
-        message_summary += f"\n- Notes: {notes}"
-    full_message = message_intro + message_items + message_summary
-    return f"https://wa.me/{COMPANY['whatsapp']}?text={urllib.parse.quote(full_message)}"
+        message_lines.append(f'Notes: {notes}')
+    message_lines.extend(['', 'Thank you.'])
+    full_message = '\n'.join(message_lines)
+    whatsapp = SiteSettings.load().contact_whatsapp
+    return f"https://wa.me/{whatsapp}?text={urllib.parse.quote(full_message)}"
 
 
-def proforma_preview(request):
+def _quotation_api_urls():
+    """PDF + WhatsApp API paths for cart sharing."""
+    return reverse('quotation_pdf'), reverse('quotation_cart_whatsapp')
+
+
+def _cart_quotation_data(request):
     cart = request.session.get('cart', {})
     if not cart:
-        messages.info(request, 'Add products to your cart to view a proforma invoice.')
-        return redirect('stationery')
-
+        return None, None, None
     line_items, total_amount = cart_to_line_items(cart)
     context = build_proforma_context(
         line_items=line_items,
@@ -347,10 +359,79 @@ def proforma_preview(request):
         client_name=request.GET.get('name', ''),
         client_tin=request.GET.get('tin', ''),
     )
+    return cart, line_items, context
+
+
+def quotation_preview(request):
+    cart, line_items, context = _cart_quotation_data(request)
+    if not cart:
+        messages.info(request, 'Add products to your cart to view a quotation.')
+        return redirect('stationery')
+    context['cart_whatsapp_url'] = build_cart_whatsapp_url(line_items, context['total_amount'])
+    pdf_url, wa_url = _quotation_api_urls()
+    context['quotation_pdf_url'] = pdf_url
+    context['quotation_whatsapp_url'] = wa_url
     return render(request, 'proforma_invoice.html', context)
 
 
-def proforma_invoice(request, quote_id):
+def _render_cart_proforma_pdf(context):
+    """Build PDF bytes; prefers xhtml2pdf, falls back to ReportLab."""
+    response = HttpResponse(content_type='application/pdf')
+    filename = context.get('pdf_filename', 'ABIB-Quotation-DRAFT.pdf')
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+
+    try:
+        from xhtml2pdf import pisa
+        html = render_to_string('proforma_pdf.html', context)
+        pdf = pisa.CreatePDF(html, dest=response)
+        if not pdf.err:
+            return response
+    except ImportError:
+        pass
+    except Exception:
+        pass
+
+    try:
+        from .proforma_pdf_gen import render_proforma_pdf_bytes
+        response.content = render_proforma_pdf_bytes(context)
+        return response
+    except ImportError:
+        return HttpResponse(
+            'PDF requires: pip install reportlab xhtml2pdf',
+            status=503,
+            content_type='text/plain',
+        )
+    except Exception as exc:
+        return HttpResponse(
+            f'Could not generate PDF: {exc}',
+            status=500,
+            content_type='text/plain',
+        )
+
+
+def quotation_pdf(request):
+    cart, line_items, context = _cart_quotation_data(request)
+    if not cart:
+        return HttpResponse('Your cart is empty.', status=400)
+    return _render_cart_proforma_pdf(context)
+
+
+def quotation_cart_whatsapp(request):
+    cart, line_items, context = _cart_quotation_data(request)
+    if not cart:
+        return JsonResponse({'success': False, 'error': 'Your cart is empty.'}, status=400)
+    total = context['total_amount']
+    return JsonResponse({
+        'success': True,
+        'message': build_cart_whatsapp_message(line_items, total),
+        'whatsapp_url': build_cart_whatsapp_url(line_items, total),
+        'pdf_url': request.build_absolute_uri(reverse('quotation_pdf')),
+        'total_amount': total,
+        'item_count': len(line_items),
+    })
+
+
+def quotation_invoice(request, quote_id):
     quotation = get_object_or_404(Quotation, pk=quote_id)
     line_items, total_amount = quotation_to_line_items(quotation)
     whatsapp_url = _build_whatsapp_url(
@@ -452,16 +533,16 @@ def request_quotation_ajax(request):
         request.session['cart'] = {}
         request.session.modified = True
 
-        proforma_url = request.build_absolute_uri(
-            f'/stationery/proforma/{quotation.id}/'
+        quotation_url = request.build_absolute_uri(
+            reverse('quotation_invoice', kwargs={'quote_id': quotation.id})
         )
 
         return JsonResponse({
             'success': True,
-            'message': 'Proforma invoice generated successfully!',
+            'message': 'Quotation generated successfully!',
             'quotation_id': quotation.id,
             'invoice_number': invoice_no,
-            'proforma_url': proforma_url,
+            'quotation_url': quotation_url,
             'whatsapp_url': whatsapp_url,
             'cart_count': 0,
             'cart_total': 0,
@@ -533,6 +614,7 @@ def admin_dashboard(request):
         'total_divisions': company_divisions.count(),
         'published_divisions': published_divisions,
         'division_link_choices': DIVISION_LINK_CHOICES,
+        'site_link_choices': SITE_LINK_CHOICES,
     }
     return render(request, 'dashboard.html', context)
 
@@ -969,3 +1051,47 @@ def toggle_pricing_item_publish_ajax(request, item_id):
         'message': f"Package is now {status} on the media page.",
         'is_published': item.is_published,
     })
+
+
+def _site_settings_to_dict(settings_obj):
+    data = {}
+    skip = {'hero_bg_image', 'about_image', 'advantage_image'}
+    for field in SiteSettings._meta.fields:
+        if field.name in skip:
+            continue
+        value = getattr(settings_obj, field.name)
+        if hasattr(value, 'isoformat'):
+            value = value.isoformat()
+        data[field.name] = value
+    data['hero_bg_display_url'] = settings_obj.get_hero_bg_url()
+    data['about_image_display_url'] = settings_obj.get_about_image_url()
+    data['advantage_image_display_url'] = settings_obj.get_advantage_image_url()
+    return data
+
+
+@login_required
+@user_passes_test(_staff_required)
+def site_settings_detail_ajax(request):
+    settings_obj = SiteSettings.load()
+    return JsonResponse({
+        'success': True,
+        'settings': _site_settings_to_dict(settings_obj),
+        'updated_at': settings_obj.updated_at.strftime('%b %d, %Y %H:%M'),
+    })
+
+
+@login_required
+@user_passes_test(_staff_required)
+@require_POST
+def site_settings_update_ajax(request):
+    settings_obj = SiteSettings.load()
+    form = SiteSettingsForm(request.POST, request.FILES, instance=settings_obj)
+    if form.is_valid():
+        settings_obj = form.save()
+        return JsonResponse({
+            'success': True,
+            'message': 'Site settings saved successfully.',
+            'settings': _site_settings_to_dict(settings_obj),
+            'updated_at': settings_obj.updated_at.strftime('%b %d, %Y %H:%M'),
+        })
+    return JsonResponse({'success': False, 'errors': _form_errors_json(form)}, status=400)

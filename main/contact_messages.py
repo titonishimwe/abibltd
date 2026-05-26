@@ -2,7 +2,7 @@
 import re
 import urllib.parse
 
-from .proforma import COMPANY
+from .models import SiteSettings
 
 
 CONTACT_SUBJECT_CHOICES = [
@@ -41,7 +41,8 @@ def build_inquiry_whatsapp_text(inquiry):
 
 def build_company_whatsapp_url(inquiry):
     text = build_inquiry_whatsapp_text(inquiry)
-    return f"https://wa.me/{COMPANY['whatsapp']}?text={urllib.parse.quote(text)}"
+    whatsapp = SiteSettings.load().contact_whatsapp
+    return f"https://wa.me/{whatsapp}?text={urllib.parse.quote(text)}"
 
 
 def build_reply_whatsapp_url(inquiry):

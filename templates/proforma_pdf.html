@@ -1,0 +1,93 @@
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Quotation {{ document_number }}</title>
+    <style>
+        @page { size: A4; margin: 1.2cm; }
+        body { font-family: Helvetica, Arial, sans-serif; font-size: 10pt; color: #111; }
+        h1 { font-size: 16pt; margin: 0 0 8px; }
+        .meta { font-size: 9pt; margin-bottom: 12px; }
+        .parties { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+        .parties th, .parties td { border: 1px solid #333; padding: 8px; vertical-align: top; }
+        .parties th { background: #e8eef3; text-align: left; }
+        .items { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+        .items th, .items td { border: 1px solid #333; padding: 6px 5px; }
+        .items th { background: #d4e8f7; font-size: 9pt; }
+        .items tfoot td { font-weight: bold; background: #f5f5f5; }
+        .spec { font-size: 8pt; color: #444; display: block; }
+        .footer { font-size: 9pt; margin-top: 12px; }
+        .footer ul { margin: 4px 0 0; padding-left: 16px; }
+    </style>
+</head>
+<body>
+    <h1>{{ document_title }}</h1>
+    <div class="meta">
+        <strong>{{ document_number_label }}</strong> {{ document_number }} &nbsp;|&nbsp;
+        <strong>Date:</strong> {{ issue_date|date:"d/m/Y" }}<br>
+        {{ company.phone }} | TIN {{ company.tin }} | {{ company.email }}
+    </div>
+
+    <table class="parties">
+        <tr>
+            <th style="width:50%">COMPANY</th>
+            <th style="width:50%">CLIENT</th>
+        </tr>
+        <tr>
+            <td>
+                <strong>{{ company.legal_name }}</strong><br>
+                {{ company.address }}
+            </td>
+            <td>
+                <strong>{{ client_name }}</strong><br>
+                TIN: {{ client_tin }}
+            </td>
+        </tr>
+    </table>
+
+    <table class="items">
+        <thead>
+            <tr>
+                <th style="width:6%">No</th>
+                <th style="width:38%">Designation</th>
+                <th style="width:12%">Unit</th>
+                <th style="width:10%">Qty</th>
+                <th style="width:16%">Unit price</th>
+                <th style="width:18%">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in line_items %}
+            <tr>
+                <td>{{ item.line_no }}</td>
+                <td>
+                    {{ item.designation }}
+                    {% if item.packaging_detail %}<span class="spec">{{ item.packaging_detail }}</span>{% endif %}
+                </td>
+                <td>{{ item.unit }}</td>
+                <td>{{ item.quantity }}</td>
+                <td align="right">{{ item.unit_price|intcomma }}</td>
+                <td align="right">{{ item.total|intcomma }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="5" align="right">Total (RWF)</td>
+                <td align="right">{{ total_amount|intcomma }}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="footer">
+        <strong>Payment accounts:</strong>
+        <ul>
+            {% for account in company.payments %}
+            <li>{{ account }}</li>
+            {% endfor %}
+        </ul>
+        <p><strong>Prepared by:</strong> {{ company.prepared_by }} — {{ company.prepared_title }}</p>
+    </div>
+</body>
+</html>

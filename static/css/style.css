@@ -6,6 +6,8 @@
     --abib-gray: #F7F9FC;
     --abib-text: #4A5568;
     --abib-white: #ffffff;
+    --abib-surface-dark: #212529; /* Bootstrap bg-dark — navbar & footer */
+    --abib-teal: #006d5b; /* logo / division headers */
     --primary: var(--abib-blue);
     --secondary: #6B7280;
     
@@ -40,6 +42,104 @@ h1, h2, h3, h4, h5, h6 {
 /* Navbar */
 .navbar {
     transition: var(--transition);
+}
+.navbar-abib {
+    --nav-link-pad-x: 0.65rem;
+    background-color: var(--abib-surface-dark) !important;
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+.footer.bg-dark {
+    background-color: var(--abib-surface-dark) !important;
+}
+.navbar-abib .navbar-toggler-abib {
+    color: var(--abib-yellow);
+    padding: 0.25rem 0.35rem;
+}
+.navbar-abib .navbar-toggler-abib:focus {
+    box-shadow: 0 0 0 0.2rem rgba(242, 229, 0, 0.25);
+}
+.navbar-abib .navbar-brand {
+    padding: 0;
+    margin-right: 0.75rem;
+    flex-shrink: 0;
+}
+.site-brand-logo {
+    display: block;
+    width: auto;
+    object-fit: contain;
+    object-position: left center;
+    transition: var(--transition);
+}
+.navbar-brand-logo {
+    height: 40px;
+    max-width: min(140px, 40vw);
+}
+.navbar-abib .navbar-brand:hover .navbar-brand-logo {
+    opacity: 0.9;
+}
+.footer-brand-logo {
+    height: 48px;
+    max-width: 160px;
+}
+.navbar-abib .navbar-nav {
+    gap: 0.1rem;
+}
+.navbar-abib .nav-link {
+    color: rgba(255, 255, 255, 0.88) !important;
+    position: relative;
+    padding: 0.45rem var(--nav-link-pad-x);
+    padding-bottom: calc(0.45rem + 5px);
+    white-space: nowrap;
+    font-size: 0.925rem;
+    line-height: 1.25;
+    transition: color 0.2s ease;
+}
+.navbar-abib .nav-link:hover,
+.navbar-abib .nav-link:focus,
+.navbar-abib .nav-link.active {
+    color: var(--abib-yellow) !important;
+}
+.navbar-abib .nav-link-user .bi-person-circle {
+    color: var(--abib-yellow);
+}
+.navbar-abib .btn-outline-light.btn-nav-cta {
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #fff;
+}
+.navbar-abib .btn-outline-light.btn-nav-cta:hover {
+    background-color: #fff;
+    border-color: #fff;
+    color: var(--abib-surface-dark);
+}
+.navbar-abib .nav-item-cta {
+    margin-left: 0.35rem;
+}
+.navbar-abib .btn-nav-cta {
+    white-space: nowrap;
+    padding: 0.45rem 1rem;
+    font-size: 0.875rem;
+    line-height: 1.25;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.navbar-abib .btn-nav-cta span {
+    white-space: nowrap;
+}
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .navbar-abib {
+        --nav-link-pad-x: 0.5rem;
+    }
+    .navbar-abib .nav-link {
+        font-size: 0.875rem;
+    }
+    .navbar-abib .btn-nav-cta {
+        padding: 0.4rem 0.85rem;
+        font-size: 0.8125rem;
+    }
 }
 .nav-link {
     color: var(--abib-dark) !important;
@@ -93,6 +193,24 @@ h1, h2, h3, h4, h5, h6 {
     box-shadow: 0 4px 12px rgba(242, 229, 0, 0.3);
 }
 
+/* Main content — flush heroes against navbar */
+.site-main {
+    margin: 0;
+    padding: 0;
+}
+.site-main > .hero-section:first-child,
+.site-main > .page-hero:first-child,
+.site-main > .stationery-hero:first-child,
+.site-main > .division-page-header:first-child {
+    margin-top: 0;
+}
+.site-messages + .site-main > .hero-section:first-child,
+.site-messages + .site-main > .page-hero:first-child,
+.site-messages + .site-main > .stationery-hero:first-child,
+.site-messages + .site-main > .division-page-header:first-child {
+    margin-top: 0;
+}
+
 /* Hero Section */
 .hero-section {
     position: relative;
@@ -102,6 +220,12 @@ h1, h2, h3, h4, h5, h6 {
     min-height: 80vh;
     display: flex;
     align-items: center;
+    margin-top: 0;
+}
+.page-hero,
+.stationery-hero,
+.division-page-header {
+    margin-top: 0;
 }
 
 @media (min-width: 992px) {

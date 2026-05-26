@@ -1,0 +1,15 @@
+{# division_page_header: badge, title, subtitle #}
+<section class="division-page-header" aria-labelledby="division-page-title">
+    <div class="division-page-header__pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <div class="division-page-header__copy">
+            {% if badge %}
+            <span class="division-page-header__badge">{{ badge }}</span>
+            {% endif %}
+            <h1 id="division-page-title" class="division-page-header__title">{{ title }}</h1>
+            {% if subtitle %}
+            <p class="division-page-header__subtitle">{{ subtitle }}</p>
+            {% endif %}
+        </div>
+    </div>
+</section>

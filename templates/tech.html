@@ -1,13 +1,12 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/division-header.css' %}">
+{% endblock %}
+
 {% block content %}
-<div class="bg-primary text-white py-5 page-hero">
-    <div class="container py-3 py-md-4 text-center">
-        <h1 class="display-4 fw-800">ABIB Tech</h1>
-        <p class="lead opacity-75 mb-0">IT Support, Maintenance & Training</p>
-    </div>
-</div>
+{% include 'partials/division_page_header.html' with badge="ABIB Tech" title="IT Support & Digital Skills" subtitle="Computer repair, software installation, security, and hands-on training for your team." %}
 
 <div class="container py-4 py-md-5 page-content">
     <div class="row align-items-center mb-5 g-5">

@@ -19,7 +19,7 @@
             <p class="text-muted small mb-1 text-truncate product-card-spec">{{ product.short_description }}</p>
             <div class="product-card-price currency-format fw-800 text-primary">{{ product.price }}</div>
             <div class="product-card-actions mt-auto" onclick="event.stopPropagation();">
-                <a href="https://wa.me/250783558316?text=Hello%20ABIB%20Ltd%2C%20order%3A%20{{ product.name|urlencode }}%20({{ product.get_unit_label }})%20{{ product.price }}%20RWF"
+                <a href="https://wa.me/{{ site.contact_whatsapp }}?text=Hello%20ABIB%20Ltd%2C%20order%3A%20{{ product.name|urlencode }}%20({{ product.get_unit_label }})%20{{ product.price }}%20RWF"
                    target="_blank"
                    class="btn btn-success btn-sm fw-bold rounded-2"
                    onclick="event.stopPropagation();"

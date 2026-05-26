@@ -1,14 +1,13 @@
 {% extends 'base.html' %}
 {% load static catalog_tags %}
 
-{% block content %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/division-header.css' %}">
 <link rel="stylesheet" href="{% static 'css/stationery-catalog.css' %}">
-<div class="bg-primary text-white stationery-hero stationery-hero-compact" style="background: linear-gradient(to right, var(--abib-blue), #1e3a8a);">
-    <div class="container text-center">
-        <h1 class="stationery-hero-title fw-800 mb-1">ABIB Supplies</h1>
-        <p class="stationery-hero-sub mb-0 opacity-75">Office &amp; school materials · instant quotes</p>
-    </div>
-</div>
+{% endblock %}
+
+{% block content %}
+{% include 'partials/division_page_header.html' with badge="ABIB Supplies" title="Office & School Materials" subtitle="Compare prices, request quotations, and order office or school supplies in bulk." %}
 
 <div class="container py-3 py-lg-5 page-stationery">
     <div class="row g-4">
@@ -50,7 +49,7 @@
                 <div class="card-body p-4 text-center">
                     <h6 class="fw-bold">Need a Bulk Order?</h6>
                     <p class="small text-muted mb-3">Schools, NGOs &amp; offices — special pricing available.</p>
-                    <a href="https://wa.me/250783558316" target="_blank" class="btn btn-warning btn-sm fw-bold w-100 rounded-pill">Request Quote</a>
+                    <a href="https://wa.me/{{ site.contact_whatsapp }}" target="_blank" rel="noopener" class="btn btn-warning btn-sm fw-bold w-100 rounded-pill">Request Quote</a>
                 </div>
             </div>
         </div>
@@ -272,9 +271,9 @@
         <span>Cart</span>
         <span id="cart-badge-mobile" class="badge bg-danger ms-1 {% if cart_count == 0 %}d-none{% endif %}">{{ cart_count }}</span>
     </button>
-    <a href="{% url 'proforma_preview' %}" id="view-proforma-btn-mobile"
+    <a href="{% url 'quotation_preview' %}" id="view-quotation-btn-mobile"
        class="btn btn-warning rounded-3 fw-bold flex-grow-1 d-flex align-items-center justify-content-center {% if cart_count == 0 %}disabled{% endif %}">
-        <i class="bi bi-file-earmark-text me-1"></i> Proforma
+        <i class="bi bi-file-earmark-text me-1"></i> Quotation
     </a>
 </nav>
 
@@ -335,9 +334,13 @@
             <span id="cart-total-amount" class="fs-4 fw-800 text-primary">{{ cart_total }} RWF</span>
         </div>
         <div class="d-grid gap-2">
-            <a href="{% url 'proforma_preview' %}" id="view-proforma-btn" class="btn btn-warning py-3 fw-bold rounded-3 shadow-sm d-flex align-items-center justify-content-center {% if cart_count == 0 %}disabled{% endif %}">
-                <i class="bi bi-file-earmark-spreadsheet me-2"></i> View Proforma Invoice
+            <a href="{% url 'quotation_preview' %}" id="view-quotation-btn" class="btn btn-warning py-3 fw-bold rounded-3 shadow-sm d-flex align-items-center justify-content-center {% if cart_count == 0 %}disabled{% endif %}">
+                <i class="bi bi-file-earmark-spreadsheet me-2"></i> View Quotation
             </a>
+            <button type="button" id="whatsapp-pdf-btn" class="btn btn-success py-3 fw-bold rounded-3 shadow-sm d-flex align-items-center justify-content-center {% if cart_count == 0 %}disabled{% endif %}"
+                    onclick="sendCartViaWhatsAppPdf()" {% if cart_count == 0 %}disabled{% endif %}>
+                <i class="bi bi-whatsapp me-2"></i> Send on WhatsApp (PDF)
+            </button>
             <button class="btn btn-outline-secondary py-2 border-0 btn-sm text-muted rounded-3" type="button" onclick="clearCart()">
                 <i class="bi bi-trash-fill me-1"></i> Clear Cart
             </button>
@@ -462,6 +465,75 @@ html { scroll-behavior: smooth; }
 </style>
 
 <script>
+const ABIB_WHATSAPP = '{{ site.contact_whatsapp|escapejs }}';
+const QUOTATION_PDF_URL = '{{ quotation_pdf_url|default:"/stationery/quotation/pdf/" }}';
+const QUOTATION_WHATSAPP_URL = '{{ quotation_whatsapp_url|default:"/stationery/quotation/whatsapp/" }}';
+
+async function sendCartViaWhatsAppPdf() {
+    const btn = document.getElementById('whatsapp-pdf-btn');
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Preparing...';
+    }
+    try {
+        const infoRes = await fetch(QUOTATION_WHATSAPP_URL);
+        const info = await infoRes.json();
+        if (!infoRes.ok || !info.success) {
+            showToast(info.error || 'Your cart is empty.', 'warning');
+            return;
+        }
+
+        const pdfRes = await fetch(QUOTATION_PDF_URL, { credentials: 'same-origin' });
+        const contentType = pdfRes.headers.get('content-type') || '';
+        if (!pdfRes.ok || !contentType.includes('pdf')) {
+            const errText = (await pdfRes.text()).trim();
+            window.open(info.whatsapp_url, '_blank', 'noopener');
+            showToast(
+                (errText.includes('pip install')
+                    ? 'Install PDF libraries: pip install reportlab xhtml2pdf — then restart the server. WhatsApp opened with your item list.'
+                    : errText.slice(0, 120) || 'PDF failed. WhatsApp opened — use View Quotation → Print / Save PDF to attach.'),
+                'warning'
+            );
+            return;
+        }
+        const blob = await pdfRes.blob();
+        if (!blob.size) {
+            showToast('PDF was empty. Try View Quotation → Print / Save PDF.', 'warning');
+            return;
+        }
+        const filename = 'ABIB-Quotation-DRAFT.pdf';
+        const file = new File([blob], filename, { type: 'application/pdf' });
+
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+                await navigator.share({
+                    files: [file],
+                    title: 'ABIB Quotation',
+                });
+                showToast('Shared to WhatsApp or your chosen app.', 'success');
+                return;
+            } catch (shareErr) {
+                if (shareErr.name === 'AbortError') return;
+            }
+        }
+
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(link.href);
+
+        window.open(info.whatsapp_url, '_blank', 'noopener');
+        showToast('PDF downloaded. Attach it in WhatsApp, then send your message.', 'success');
+    } catch (err) {
+        showToast('Something went wrong. Please try again.', 'danger');
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-whatsapp me-2"></i> Send on WhatsApp (PDF)';
+        }
+    }
+}
 // Format initial pricing
 document.addEventListener('DOMContentLoaded', () => {
     formatCurrencies();
@@ -521,7 +593,7 @@ async function addToCart(productId, quantity = 1) {
         const data = await response.json();
         if (data.success) {
             updateCartUI(data);
-            showToast(data.message + ' — Open cart to view your proforma invoice.', 'success');
+            showToast(data.message + ' — Open cart to view your quotation.', 'success');
         } else {
             showToast('Failed to add product to cart', 'danger');
         }
@@ -597,17 +669,23 @@ function updateCartUI(data) {
     // 3. Update total amount
     document.getElementById('cart-total-amount').innerText = data.cart_total.toLocaleString() + ' RWF';
 
-    ['view-proforma-btn', 'view-proforma-btn-mobile'].forEach(id => {
-        const proformaBtn = document.getElementById(id);
-        if (!proformaBtn) return;
+    ['view-quotation-btn', 'view-quotation-btn-mobile'].forEach(id => {
+        const quotationBtn = document.getElementById(id);
+        if (!quotationBtn) return;
         if (data.cart_count > 0) {
-            proformaBtn.classList.remove('disabled');
-            proformaBtn.setAttribute('aria-disabled', 'false');
+            quotationBtn.classList.remove('disabled');
+            quotationBtn.setAttribute('aria-disabled', 'false');
         } else {
-            proformaBtn.classList.add('disabled');
-            proformaBtn.setAttribute('aria-disabled', 'true');
+            quotationBtn.classList.add('disabled');
+            quotationBtn.setAttribute('aria-disabled', 'true');
         }
     });
+
+    const waPdfBtn = document.getElementById('whatsapp-pdf-btn');
+    if (waPdfBtn) {
+        waPdfBtn.disabled = data.cart_count === 0;
+        waPdfBtn.classList.toggle('disabled', data.cart_count === 0);
+    }
     
     // 4. Populate list container
     const container = document.getElementById('cart-items-container');
@@ -662,7 +740,7 @@ async function showProductDetails(productId) {
         
         // Single order link builder
         const whatsappMsg = `Hello ABIB Ltd,\n\nI would like to order the product:\n- ${product.name} (${product.unit || 'piece'}) priced at ${product.price.toLocaleString()} RWF.`;
-        document.getElementById('modal-whatsapp-btn').href = `https://wa.me/250783558316?text=${encodeURIComponent(whatsappMsg)}`;
+        document.getElementById('modal-whatsapp-btn').href = `https://wa.me/${ABIB_WHATSAPP}?text=${encodeURIComponent(whatsappMsg)}`;
         
         // Setup cart action
         const addBtn = document.getElementById('modal-add-to-cart-btn');

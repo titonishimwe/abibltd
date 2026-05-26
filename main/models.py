@@ -1,15 +1,19 @@
 from django.db import models
 from django.utils.text import slugify
 from .stationery_units import UNIT_TYPE_CHOICES, infer_unit_type, unit_label_for_type
-from .gallery_categories import GALLERY_CATEGORY_CHOICES, GALLERY_BADGE_CLASSES, COMPANY_WHATSAPP
+from .gallery_categories import GALLERY_CATEGORY_CHOICES, GALLERY_BADGE_CLASSES
 from .pricing_config import (
     PRICING_TAB_CHOICES,
     DISPLAY_STYLE_CHOICES,
     BADGE_STYLE_CHOICES,
     BADGE_STYLE_CLASSES,
-    COMPANY_WHATSAPP as PRICING_WHATSAPP,
 )
-from .division_links import DIVISION_LINK_CHOICES, DIVISION_LINK_URL_NAMES
+from .division_links import (
+    DIVISION_LINK_CHOICES,
+    DIVISION_LINK_URL_NAMES,
+    SITE_LINK_CHOICES,
+    SITE_LINK_URL_NAMES,
+)
 from django.urls import reverse
 import urllib.parse
 
@@ -46,7 +50,7 @@ class StationeryProduct(models.Model):
         max_length=20,
         choices=UNIT_TYPE_CHOICES,
         default='piece',
-        help_text="How this product is sold and priced on the proforma (Unit column)",
+        help_text="How this product is sold and priced on the quotation (Unit column)",
     )
     unit = models.CharField(
         max_length=100,
@@ -134,7 +138,8 @@ class GalleryItem(models.Model):
                 f"Hello {division}, I saw your {self.title} work in the gallery "
                 f"and would like to inquire about your services."
             )
-        return f"https://wa.me/{COMPANY_WHATSAPP}?text={urllib.parse.quote(message)}"
+        whatsapp = SiteSettings.load().contact_whatsapp
+        return f"https://wa.me/{whatsapp}?text={urllib.parse.quote(message)}"
 
 
 class MediaPricingGroup(models.Model):
@@ -262,7 +267,8 @@ class MediaPricingItem(models.Model):
             else:
                 name = self.title or group_title
                 message = f"Hello ABIB Media, I am interested in booking a {name} package."
-        return f"https://wa.me/{PRICING_WHATSAPP}?text={urllib.parse.quote(message)}"
+        whatsapp = SiteSettings.load().contact_whatsapp
+        return f"https://wa.me/{whatsapp}?text={urllib.parse.quote(message)}"
 
 
 class CompanyDivision(models.Model):
@@ -309,6 +315,213 @@ class CompanyDivision(models.Model):
         return reverse('home')
 
 
+class SiteSettings(models.Model):
+    """Singleton site-wide content (pk=1)."""
+
+    # Homepage hero
+    hero_badge = models.CharField(max_length=120, default='WELCOME TO ABIB LTD')
+    hero_title = models.CharField(max_length=200, default='Your Digital & Creative')
+    hero_title_highlight = models.CharField(max_length=120, default='Service Hub')
+    hero_subtitle = models.TextField(blank=True, default='')
+    hero_bg_image = models.ImageField(upload_to='site/hero/', null=True, blank=True)
+    hero_bg_image_url = models.URLField(max_length=500, blank=True, default='')
+    hero_btn1_label = models.CharField(max_length=60, default='Office Supplies')
+    hero_btn1_link_type = models.CharField(max_length=30, choices=SITE_LINK_CHOICES, default='stationery')
+    hero_btn1_custom_url = models.CharField(max_length=500, blank=True, default='')
+    hero_btn2_label = models.CharField(max_length=60, default='Media Services')
+    hero_btn2_link_type = models.CharField(max_length=30, choices=SITE_LINK_CHOICES, default='media')
+    hero_btn2_custom_url = models.CharField(max_length=500, blank=True, default='')
+    hero_btn3_label = models.CharField(max_length=60, default='IT Support')
+    hero_btn3_link_type = models.CharField(max_length=30, choices=SITE_LINK_CHOICES, default='tech')
+    hero_btn3_custom_url = models.CharField(max_length=500, blank=True, default='')
+
+    # Homepage bottom CTA
+    home_cta_title = models.CharField(max_length=200, default='Ready to Transform Your Workflow?')
+    home_cta_subtitle = models.TextField(blank=True, default='')
+    home_cta_button_label = models.CharField(max_length=80, default='Get in Touch Today')
+    home_cta_link_type = models.CharField(max_length=30, choices=SITE_LINK_CHOICES, default='contact')
+    home_cta_custom_url = models.CharField(max_length=500, blank=True, default='')
+
+    # About page
+    about_page_title = models.CharField(max_length=200, default='About ABIB Ltd')
+    about_page_subtitle = models.CharField(max_length=255, blank=True, default='')
+    mission_text = models.TextField(blank=True, default='')
+    vision_text = models.TextField(blank=True, default='')
+    about_image = models.ImageField(upload_to='site/about/', null=True, blank=True)
+    about_image_url = models.URLField(max_length=500, blank=True, default='')
+
+    # Homepage — Our Advantage
+    advantage_eyebrow = models.CharField(max_length=80, default='Our Advantage')
+    advantage_title = models.CharField(max_length=200, default='')
+    advantage_lead = models.TextField(blank=True, default='')
+    advantage_image = models.ImageField(upload_to='site/advantage/', null=True, blank=True)
+    advantage_image_url = models.URLField(max_length=500, blank=True, default='')
+    advantage_item1_title = models.CharField(max_length=120, default='')
+    advantage_item1_text = models.TextField(blank=True, default='')
+    advantage_item1_icon = models.CharField(max_length=50, default='bi-box-seam')
+    advantage_item2_title = models.CharField(max_length=120, default='')
+    advantage_item2_text = models.TextField(blank=True, default='')
+    advantage_item2_icon = models.CharField(max_length=50, default='bi-laptop')
+    advantage_item3_title = models.CharField(max_length=120, default='')
+    advantage_item3_text = models.TextField(blank=True, default='')
+    advantage_item3_icon = models.CharField(max_length=50, default='bi-mortarboard')
+    advantage_card_title = models.CharField(max_length=120, default='Empowering Rwanda')
+    advantage_card_subtitle = models.CharField(max_length=120, default='One Solution at a Time')
+
+    # Contact page & company details
+    contact_page_title = models.CharField(max_length=200, default='Get in Touch')
+    contact_page_subtitle = models.TextField(blank=True, default='')
+    contact_location = models.CharField(max_length=255, default='Kigali, Rwanda')
+    contact_phone_display = models.CharField(max_length=80, default='+250 783 558 316')
+    contact_whatsapp = models.CharField(
+        max_length=20,
+        default='250783558316',
+        help_text='Digits only, no + (used for wa.me links)',
+    )
+    contact_email = models.EmailField(default='abibltd10@gmail.com')
+    contact_hours_weekdays_label = models.CharField(max_length=40, default='Mon - Fri:')
+    contact_hours_weekdays = models.CharField(max_length=80, default='7:00 AM - 9:00 PM')
+    contact_hours_saturday_label = models.CharField(max_length=40, default='Saturday:')
+    contact_hours_saturday = models.CharField(max_length=80, default='8:00 AM - 5:00 PM')
+    contact_hours_sunday_label = models.CharField(max_length=40, default='Sunday:')
+    contact_hours_sunday = models.CharField(max_length=80, default='Appointment Only')
+    contact_map_note = models.CharField(max_length=255, default='Find us at Kigali City Center')
+    company_legal_name = models.CharField(max_length=120, default='ABIB Ltd')
+    company_address = models.CharField(max_length=255, default='')
+    company_tin = models.CharField(max_length=50, blank=True, default='')
+
+    # Social media (full URLs; leave blank to hide)
+    social_facebook_url = models.URLField(max_length=500, blank=True, default='')
+    social_instagram_url = models.URLField(max_length=500, blank=True, default='')
+    social_youtube_url = models.URLField(max_length=500, blank=True, default='')
+    social_twitter_url = models.URLField(
+        max_length=500,
+        blank=True,
+        default='',
+        help_text='X (Twitter) profile URL',
+    )
+    social_linkedin_url = models.URLField(max_length=500, blank=True, default='')
+    social_tiktok_url = models.URLField(max_length=500, blank=True, default='')
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Site settings'
+        verbose_name_plural = 'Site settings'
+
+    def __str__(self):
+        return 'Site settings'
+
+    @classmethod
+    def load(cls):
+        from .site_settings_defaults import SITE_SETTINGS_DEFAULTS
+        obj, created = cls.objects.get_or_create(pk=1, defaults=SITE_SETTINGS_DEFAULTS)
+        return obj
+
+    def _resolve_link(self, link_type, custom_url):
+        if link_type == 'custom' and custom_url.strip():
+            url = custom_url.strip()
+            if url.startswith('/') or url.startswith('http'):
+                return url
+            return f'/{url}'
+        url_name = SITE_LINK_URL_NAMES.get(link_type)
+        if url_name:
+            return reverse(url_name)
+        return reverse('home')
+
+    def get_hero_bg_url(self):
+        if self.hero_bg_image:
+            return self.hero_bg_image.url
+        if self.hero_bg_image_url.strip():
+            return self.hero_bg_image_url.strip()
+        from .site_settings_defaults import DEFAULT_HERO_BG_URL
+        return DEFAULT_HERO_BG_URL
+
+    def get_about_image_url(self):
+        if self.about_image:
+            return self.about_image.url
+        if self.about_image_url.strip():
+            return self.about_image_url.strip()
+        from .site_settings_defaults import DEFAULT_ABOUT_IMAGE_URL
+        return DEFAULT_ABOUT_IMAGE_URL
+
+    def get_advantage_image_url(self):
+        if self.advantage_image:
+            return self.advantage_image.url
+        if self.advantage_image_url.strip():
+            return self.advantage_image_url.strip()
+        from .site_settings_defaults import DEFAULT_ADVANTAGE_IMAGE_URL
+        return DEFAULT_ADVANTAGE_IMAGE_URL
+
+    def get_hero_buttons(self):
+        buttons = []
+        for i in range(1, 4):
+            label = getattr(self, f'hero_btn{i}_label', '').strip()
+            if not label:
+                continue
+            link_type = getattr(self, f'hero_btn{i}_link_type', 'home')
+            custom = getattr(self, f'hero_btn{i}_custom_url', '')
+            buttons.append({
+                'label': label,
+                'href': self._resolve_link(link_type, custom),
+                'primary': i == 1,
+            })
+        return buttons
+
+    def get_home_cta_href(self):
+        return self._resolve_link(self.home_cta_link_type, self.home_cta_custom_url)
+
+    def get_advantage_items(self):
+        items = []
+        for i in range(1, 4):
+            title = getattr(self, f'advantage_item{i}_title', '').strip()
+            text = getattr(self, f'advantage_item{i}_text', '').strip()
+            icon = getattr(self, f'advantage_item{i}_icon', 'bi-star') or 'bi-star'
+            if title or text:
+                items.append({'title': title, 'text': text, 'icon': icon})
+        return items
+
+    def get_social_links(self):
+        """Active social profiles for footer and contact page."""
+        platforms = [
+            ('social_facebook_url', 'bi-facebook', 'Facebook'),
+            ('social_instagram_url', 'bi-instagram', 'Instagram'),
+            ('social_youtube_url', 'bi-youtube', 'YouTube'),
+            ('social_twitter_url', 'bi-twitter-x', 'X (Twitter)'),
+            ('social_linkedin_url', 'bi-linkedin', 'LinkedIn'),
+            ('social_tiktok_url', 'bi-tiktok', 'TikTok'),
+        ]
+        links = []
+        for field, icon, label in platforms:
+            url = (getattr(self, field, '') or '').strip()
+            if url:
+                links.append({'url': url, 'icon': icon, 'label': label})
+        if self.contact_whatsapp:
+            links.append({
+                'url': f'https://wa.me/{self.contact_whatsapp}',
+                'icon': 'bi-whatsapp',
+                'label': 'WhatsApp',
+            })
+        return links
+
+    def as_company_dict(self):
+        return {
+            'legal_name': self.company_legal_name,
+            'phone': self.contact_phone_display,
+            'tin': self.company_tin,
+            'email': self.contact_email,
+            'address': self.company_address,
+            'whatsapp': self.contact_whatsapp,
+            'payments': [
+                'Bank of Kigali Account No: 100099262782',
+                'Equity Bank Account No: 4002101314271',
+                'MOMO PAY Account No: 082138',
+            ],
+            'prepared_by': 'NISHIMWE Tito',
+            'prepared_title': 'Operations Manager',
+        }
+
+
 class ContactMessage(models.Model):
     SUBJECT_CHOICES = [
         ('stationery', 'Stationery Inquiry'),
@@ -346,7 +559,7 @@ class Quotation(models.Model):
         ('cancelled', 'Cancelled'),
     ]
     name = models.CharField(max_length=100)
-    client_tin = models.CharField(max_length=50, blank=True, default='', help_text="Client TIN for proforma invoice")
+    client_tin = models.CharField(max_length=50, blank=True, default='', help_text="Client TIN for quotation")
     whatsapp_number = models.CharField(max_length=20)
     email = models.EmailField(blank=True, null=True)
     notes = models.TextField(blank=True, null=True)

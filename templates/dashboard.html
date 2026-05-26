@@ -110,6 +110,11 @@
                     <i class="bi bi-grid-3x3-gap me-2"></i>Home Divisions
                 </button>
             </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link px-4 py-2.5 rounded-pill fw-bold shadow-sm" id="settings-tab" data-bs-toggle="pill" data-bs-target="#settings-panel" type="button" role="tab" aria-controls="settings-panel" aria-selected="false">
+                    <i class="bi bi-sliders me-2"></i>Site Settings
+                </button>
+            </li>
         </ul>
 
         <!-- Tab Panels -->
@@ -265,8 +270,8 @@
                                     </td>
                                     <td class="text-end pe-4">
                                         <div class="d-flex gap-1 justify-content-end flex-wrap">
-                                            <a href="{% url 'proforma_invoice' quote.id %}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
-                                                <i class="bi bi-file-earmark-pdf me-1"></i> Proforma
+                                            <a href="{% url 'quotation_invoice' quote.id %}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                                                <i class="bi bi-file-earmark-pdf me-1"></i> Quotation
                                             </a>
                                             <button class="btn btn-sm btn-outline-primary rounded-pill px-3" 
                                                     onclick="openQuoteModal({{ quote.id }}, '{{ quote.name }}', '{{ quote.total_amount }}', '{{ quote.notes|escapejs|default:"" }}')"
@@ -459,6 +464,7 @@
 
             {% include 'partials/dashboard_pricing.html' %}
             {% include 'partials/dashboard_divisions.html' %}
+            {% include 'partials/dashboard_site_settings.html' %}
         </div>
     </div>
 </div>
@@ -495,7 +501,7 @@
                         <div class="col-12">
                             <label for="productShortDesc" class="form-label fw-bold small text-uppercase text-muted">Packaging / Specs</label>
                             <input type="text" class="form-control" id="productShortDesc" name="short_description" required maxlength="255" placeholder="e.g. 96 Pages, Ruled / 500 Sheets">
-                            <div class="form-text">Shown under product name on the proforma (not the Unit column).</div>
+                            <div class="form-text">Shown under product name on the quotation (not the Unit column).</div>
                         </div>
                         <div class="col-12">
                             <label for="productDesc" class="form-label fw-bold small text-uppercase text-muted">Full Description</label>

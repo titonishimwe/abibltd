@@ -1,4 +1,5 @@
 from datetime import date
+import urllib.parse
 
 from .stationery_units import (
     assign_line_numbers,
@@ -41,6 +42,27 @@ def quotation_to_line_items(quotation):
     return assign_line_numbers(items), quotation.total_amount
 
 
+def get_company_info():
+    from .models import SiteSettings
+    return SiteSettings.load().as_company_dict()
+
+
+def build_cart_whatsapp_message(line_items=None, total_amount=None):
+    """Short WhatsApp note — line items and totals are in the PDF only."""
+    return (
+        'Hello ABIB Ltd,\n\n'
+        'Please find attached our stationery quotation (PDF).\n\n'
+        'Thank you.'
+    )
+
+
+def build_cart_whatsapp_url(line_items, total_amount):
+    from .models import SiteSettings
+    message = build_cart_whatsapp_message(line_items, total_amount)
+    whatsapp = SiteSettings.load().contact_whatsapp
+    return f"https://wa.me/{whatsapp}?text={urllib.parse.quote(message)}"
+
+
 def build_proforma_context(
     *,
     line_items,
@@ -53,8 +75,11 @@ def build_proforma_context(
     quotation_id=None,
     whatsapp_url=None,
 ):
+    doc_number = invoice_number if not is_draft else 'DRAFT'
+    pdf_slug = f'ABIB-Quotation-{doc_number}.pdf'
+
     return {
-        'company': COMPANY,
+        'company': get_company_info(),
         'line_items': line_items,
         'total_amount': total_amount,
         'issue_date': issue_date or date.today(),
@@ -64,4 +89,8 @@ def build_proforma_context(
         'client_tin': client_tin or '—',
         'quotation_id': quotation_id,
         'whatsapp_url': whatsapp_url,
+        'document_title': 'QUOTATION',
+        'document_number_label': 'QUOTE NO.',
+        'document_number': doc_number,
+        'pdf_filename': pdf_slug,
     }

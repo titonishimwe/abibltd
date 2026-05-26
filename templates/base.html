@@ -21,38 +21,41 @@
 <body class="{% block body_class %}{% endblock %}">
 
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg sticky-top bg-white shadow-sm py-3">
+    <nav class="navbar navbar-expand-xl navbar-abib navbar-dark bg-dark sticky-top">
         <div class="container">
-            <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
-                <div class="brand-logo me-2">
-                    <span class="text-yellow fw-800 fs-2">A</span><span class="text-dark fw-600 fs-3">bib</span>
-                </div>
-                <div class="brand-text border-start ps-2 d-none d-sm-block">
-                    <span class="d-block lh-1 fw-bold text-uppercase small tracking-wider">Digital Hub</span>
-                    <span class="d-block lh-1 fw-light x-small text-muted">Services</span>
-                </div>
+            <a class="navbar-brand" href="{% url 'home' %}" aria-label="ABIB Ltd — Home">
+                <img
+                    src="{% static 'images/abib-logo.png' %}"
+                    alt="ABIB"
+                    class="site-brand-logo navbar-brand-logo"
+                    width="110"
+                    height="38"
+                    decoding="async"
+                />
             </a>
-            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <button class="navbar-toggler navbar-toggler-abib border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <i class="bi bi-list fs-1"></i>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto align-items-lg-center fw-600">
-                    <li class="nav-item"><a class="nav-link px-3" href="{% url 'home' %}">Home</a></li>
-                    <li class="nav-item"><a class="nav-link px-3" href="{% url 'about' %}">About</a></li>
-                    <li class="nav-item"><a class="nav-link px-3" href="{% url 'stationery' %}">Stationery</a></li>
-                    <li class="nav-item"><a class="nav-link px-3" href="{% url 'media' %}">Media Services</a></li>
-                    <li class="nav-item"><a class="nav-link px-3" href="{% url 'gallery' %}">Gallery</a></li>
-                    <li class="nav-item"><a class="nav-link px-3" href="{% url 'tech' %}">IT Services</a></li>
-                    <li class="nav-item"><a class="nav-link px-3" href="{% url 'contact' %}">Contact</a></li>
-                    <li class="nav-item ms-lg-3">
-                        <a href="{% url 'contact' %}" class="btn btn-warning rounded-pill px-4 py-2 fw-bold shadow-sm">
-                            <i class="bi bi-chat-dots me-1"></i> Get a Quote
+                <ul class="navbar-nav ms-auto align-items-xl-center fw-600">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'stationery' %}">Stationery</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'media' %}" title="Media Services">Media</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'gallery' %}">Gallery</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'tech' %}" title="IT Services">IT</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'contact' %}">Contact</a></li>
+                    <li class="nav-item nav-item-cta">
+                        <a href="https://wa.me/{{ site.contact_whatsapp }}?text=Hello%20ABIB%20Ltd%2C%20I%20would%20like%20to%20chat%20with%20you."
+                           target="_blank" rel="noopener"
+                           class="btn btn-warning btn-nav-cta rounded-pill fw-bold shadow-sm">
+                            <i class="bi bi-whatsapp me-1"></i><span>Chat with us</span>
                         </a>
                     </li>
                     {% if user.is_authenticated %}
-                        <li class="nav-item dropdown ms-lg-3 my-2 my-lg-0">
-                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-person-circle fs-5 text-primary"></i>
+                        <li class="nav-item dropdown nav-item-cta my-2 my-xl-0">
+                            <a class="nav-link dropdown-toggle nav-link-user d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle fs-5"></i>
                                 <span class="fw-bold">{{ user.username }}</span>
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg mt-2 p-2 rounded-3">
@@ -81,9 +84,9 @@
                             </ul>
                         </li>
                     {% else %}
-                        <li class="nav-item ms-lg-3 my-2 my-lg-0">
-                            <a href="{% url 'login' %}" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-bold shadow-sm">
-                                <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                        <li class="nav-item nav-item-cta my-2 my-xl-0">
+                            <a href="{% url 'login' %}" class="btn btn-outline-light btn-nav-cta rounded-pill fw-bold">
+                                <i class="bi bi-box-arrow-in-right me-1"></i><span>Sign In</span>
                             </a>
                         </li>
                     {% endif %}
@@ -92,27 +95,28 @@
         </div>
     </nav>
 
-    <!-- Global Messages Container -->
-    <div class="container mt-4">
-        {% if messages %}
-            {% for message in messages %}
-                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show rounded-3 shadow-sm" role="alert">
-                    {% if message.tags == 'success' %}
-                        <i class="bi bi-check-circle-fill me-2 text-success"></i>
-                    {% elif message.tags == 'error' or message.tags == 'danger' %}
-                        <i class="bi bi-exclamation-triangle-fill me-2 text-danger"></i>
-                    {% else %}
-                        <i class="bi bi-info-circle-fill me-2 text-info"></i>
-                    {% endif %}
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            {% endfor %}
-        {% endif %}
+    {% if messages %}
+    <div class="container site-messages py-2">
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show rounded-3 shadow-sm mb-0" role="alert">
+                {% if message.tags == 'success' %}
+                    <i class="bi bi-check-circle-fill me-2 text-success"></i>
+                {% elif message.tags == 'error' or message.tags == 'danger' %}
+                    <i class="bi bi-exclamation-triangle-fill me-2 text-danger"></i>
+                {% else %}
+                    <i class="bi bi-info-circle-fill me-2 text-info"></i>
+                {% endif %}
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
     </div>
+    {% endif %}
 
+    <main class="site-main">
     {% block content %}
     {% endblock %}
+    </main>
 
     <!-- Footer -->
     <footer class="footer bg-dark text-white pt-5 mt-5">
@@ -120,16 +124,28 @@
             <div class="row g-4">
                 <div class="col-lg-4 col-md-6">
                     <div class="footer-brand mb-4">
-                        <span class="text-yellow fw-800 fs-2">A</span><span class="text-white fw-600 fs-3">bib</span>
-                        <span class="text-white-50 ms-1 fw-light">Ltd</span>
+                        <a href="{% url 'home' %}" class="d-inline-block" aria-label="ABIB Ltd — Home">
+                            <img
+                                src="{% static 'images/abib-logo.png' %}"
+                                alt="ABIB Ltd"
+                                class="site-brand-logo footer-brand-logo"
+                                width="140"
+                                height="48"
+                                loading="lazy"
+                                decoding="async"
+                            />
+                        </a>
                     </div>
                     <p class="text-white-50 mb-4">A digital and creative service hub supporting education, business operations, media production, and technology skills in Rwanda.</p>
-                    <div class="social-links d-flex gap-3">
-                        <a href="#" class="btn btn-outline-light btn-sm rounded-circle"><i class="bi bi-facebook"></i></a>
-                        <a href="#" class="btn btn-outline-light btn-sm rounded-circle"><i class="bi bi-instagram"></i></a>
-                        <a href="#" class="btn btn-outline-light btn-sm rounded-circle"><i class="bi bi-whatsapp"></i></a>
-                        <a href="#" class="btn btn-outline-light btn-sm rounded-circle"><i class="bi bi-youtube"></i></a>
+                    {% if site.get_social_links %}
+                    <div class="social-links d-flex flex-wrap gap-2">
+                        {% for social in site.get_social_links %}
+                        <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-sm rounded-circle" aria-label="{{ social.label }}" title="{{ social.label }}">
+                            <i class="bi {{ social.icon }}"></i>
+                        </a>
+                        {% endfor %}
                     </div>
+                    {% endif %}
                 </div>
                 <div class="col-6 col-md-6 col-lg-2">
                     <h6 class="text-white fw-bold mb-3 mb-md-4">Divisions</h6>

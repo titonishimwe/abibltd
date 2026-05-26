@@ -1,0 +1,410 @@
+            <div class="tab-pane fade" id="settings-panel" role="tabpanel" aria-labelledby="settings-tab">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                    <div class="p-4 border-bottom d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div>
+                            <h4 class="fw-bold text-dark mb-0"><i class="bi bi-sliders me-2 text-primary"></i>Site Settings</h4>
+                            <p class="small text-muted mb-0">Hero, mission &amp; vision, Our Advantage, and contact details · Last saved: <span id="siteSettingsUpdated">—</span></p>
+                        </div>
+                        <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold" id="siteSettingsSaveBtn" onclick="saveSiteSettings()">
+                            <i class="bi bi-check2-circle me-1"></i> Save All Settings
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <div id="siteSettingsAlert" class="alert d-none rounded-3" role="alert"></div>
+                        <div id="siteSettingsFormErrors" class="alert alert-danger d-none rounded-3"></div>
+
+                        <form id="siteSettingsForm" class="dashboard-modal-form" enctype="multipart/form-data" novalidate>
+                            {% csrf_token %}
+
+                            <div class="accordion accordion-flush site-settings-accordion" id="siteSettingsAccordion">
+                                <!-- Hero -->
+                                <div class="accordion-item border rounded-3 mb-3 overflow-hidden">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#settingsHero">
+                                            <i class="bi bi-image me-2 text-warning"></i> Homepage Hero
+                                        </button>
+                                    </h2>
+                                    <div id="settingsHero" class="accordion-collapse collapse show" data-bs-parent="#siteSettingsAccordion">
+                                        <div class="accordion-body">
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Badge</label>
+                                                    <input type="text" class="form-control" name="hero_badge" maxlength="120">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Title (line 1)</label>
+                                                    <input type="text" class="form-control" name="hero_title" maxlength="200">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Title highlight (yellow)</label>
+                                                    <input type="text" class="form-control" name="hero_title_highlight" maxlength="120">
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Subtitle</label>
+                                                    <textarea class="form-control" name="hero_subtitle" rows="2"></textarea>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Background image upload</label>
+                                                    <input type="file" class="form-control" name="hero_bg_image" accept="image/*">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Background image URL</label>
+                                                    <input type="url" class="form-control" name="hero_bg_image_url" placeholder="https://...">
+                                                </div>
+                                                <div class="col-12">
+                                                    <img id="heroBgPreview" src="" alt="" class="img-fluid rounded-3 border" style="max-height: 140px; object-fit: cover;">
+                                                </div>
+                                                <div class="col-12"><hr class="my-1"><p class="small fw-bold text-muted mb-2">Hero buttons (up to 3)</p></div>
+                                                {% for n in "123" %}
+                                                <div class="col-md-4">
+                                                    <label class="form-label small text-muted">Button {{ n }} label</label>
+                                                    <input type="text" class="form-control form-control-sm" name="hero_btn{{ n }}_label" maxlength="60">
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label small text-muted">Button {{ n }} link</label>
+                                                    <select class="form-select form-select-sm" name="hero_btn{{ n }}_link_type">
+                                                        {% for val, label in site_link_choices %}
+                                                        <option value="{{ val }}">{{ label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label small text-muted">Custom URL (if needed)</label>
+                                                    <input type="text" class="form-control form-control-sm" name="hero_btn{{ n }}_custom_url" maxlength="500">
+                                                </div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- About -->
+                                <div class="accordion-item border rounded-3 mb-3 overflow-hidden">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#settingsAbout">
+                                            <i class="bi bi-bullseye me-2 text-primary"></i> Mission &amp; Vision (About page)
+                                        </button>
+                                    </h2>
+                                    <div id="settingsAbout" class="accordion-collapse collapse" data-bs-parent="#siteSettingsAccordion">
+                                        <div class="accordion-body">
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Page title</label>
+                                                    <input type="text" class="form-control" name="about_page_title" maxlength="200">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Page subtitle</label>
+                                                    <input type="text" class="form-control" name="about_page_subtitle" maxlength="255">
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Mission</label>
+                                                    <textarea class="form-control" name="mission_text" rows="3"></textarea>
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Vision</label>
+                                                    <textarea class="form-control" name="vision_text" rows="3"></textarea>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">About image upload</label>
+                                                    <input type="file" class="form-control" name="about_image" accept="image/*">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">About image URL</label>
+                                                    <input type="url" class="form-control" name="about_image_url">
+                                                </div>
+                                                <div class="col-12">
+                                                    <img id="aboutImagePreview" src="" alt="" class="img-fluid rounded-3 border" style="max-height: 120px;">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Advantage -->
+                                <div class="accordion-item border rounded-3 mb-3 overflow-hidden">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#settingsAdvantage">
+                                            <i class="bi bi-stars me-2 text-warning"></i> Our Advantage (Homepage)
+                                        </button>
+                                    </h2>
+                                    <div id="settingsAdvantage" class="accordion-collapse collapse" data-bs-parent="#siteSettingsAccordion">
+                                        <div class="accordion-body">
+                                            <div class="row g-3">
+                                                <div class="col-md-4">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Eyebrow</label>
+                                                    <input type="text" class="form-control" name="advantage_eyebrow" maxlength="80">
+                                                </div>
+                                                <div class="col-md-8">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Section title</label>
+                                                    <input type="text" class="form-control" name="advantage_title" maxlength="200">
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Lead paragraph</label>
+                                                    <textarea class="form-control" name="advantage_lead" rows="2"></textarea>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Section image upload</label>
+                                                    <input type="file" class="form-control" name="advantage_image" accept="image/*">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Section image URL</label>
+                                                    <input type="url" class="form-control" name="advantage_image_url">
+                                                </div>
+                                                <div class="col-12">
+                                                    <img id="advantageImagePreview" src="" alt="" class="img-fluid rounded-3 border" style="max-height: 120px;">
+                                                </div>
+                                                {% for n in "123" %}
+                                                <div class="col-12"><p class="small fw-bold text-muted mb-1">Feature {{ n }}</p></div>
+                                                <div class="col-md-4">
+                                                    <input type="text" class="form-control form-control-sm" name="advantage_item{{ n }}_title" placeholder="Title" maxlength="120">
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <input type="text" class="form-control form-control-sm" name="advantage_item{{ n }}_icon" placeholder="bi-icon" maxlength="50">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <textarea class="form-control form-control-sm" name="advantage_item{{ n }}_text" rows="2" placeholder="Description"></textarea>
+                                                </div>
+                                                {% endfor %}
+                                                <div class="col-md-6">
+                                                    <label class="form-label small text-muted">Floating card title</label>
+                                                    <input type="text" class="form-control" name="advantage_card_title" maxlength="120">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small text-muted">Floating card subtitle</label>
+                                                    <input type="text" class="form-control" name="advantage_card_subtitle" maxlength="120">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Contact -->
+                                <div class="accordion-item border rounded-3 mb-3 overflow-hidden">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#settingsContact">
+                                            <i class="bi bi-telephone me-2 text-success"></i> Contact &amp; Company Info
+                                        </button>
+                                    </h2>
+                                    <div id="settingsContact" class="accordion-collapse collapse" data-bs-parent="#siteSettingsAccordion">
+                                        <div class="accordion-body">
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Contact page title</label>
+                                                    <input type="text" class="form-control" name="contact_page_title" maxlength="200">
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Contact page intro</label>
+                                                    <textarea class="form-control" name="contact_page_subtitle" rows="2"></textarea>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Location</label>
+                                                    <input type="text" class="form-control" name="contact_location" maxlength="255">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Phone display</label>
+                                                    <input type="text" class="form-control" name="contact_phone_display" maxlength="80">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">WhatsApp (digits only)</label>
+                                                    <input type="text" class="form-control" name="contact_whatsapp" maxlength="20" placeholder="250783558316">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Email</label>
+                                                    <input type="email" class="form-control" name="contact_email">
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label small text-muted">Weekdays label</label>
+                                                    <input type="text" class="form-control form-control-sm" name="contact_hours_weekdays_label">
+                                                </div>
+                                                <div class="col-md-8">
+                                                    <label class="form-label small text-muted">Weekdays hours</label>
+                                                    <input type="text" class="form-control form-control-sm" name="contact_hours_weekdays">
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <input type="text" class="form-control form-control-sm" name="contact_hours_saturday_label" placeholder="Saturday label">
+                                                </div>
+                                                <div class="col-md-8">
+                                                    <input type="text" class="form-control form-control-sm" name="contact_hours_saturday" placeholder="Saturday hours">
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <input type="text" class="form-control form-control-sm" name="contact_hours_sunday_label" placeholder="Sunday label">
+                                                </div>
+                                                <div class="col-md-8">
+                                                    <input type="text" class="form-control form-control-sm" name="contact_hours_sunday" placeholder="Sunday hours">
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label small text-muted">Map placeholder note</label>
+                                                    <input type="text" class="form-control" name="contact_map_note" maxlength="255">
+                                                </div>
+                                                <div class="col-12"><hr><p class="small fw-bold text-muted">Quotation / legal (footer on PDFs)</p></div>
+                                                <div class="col-md-4">
+                                                    <input type="text" class="form-control" name="company_legal_name" placeholder="Legal name">
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <input type="text" class="form-control" name="company_tin" placeholder="TIN">
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <input type="text" class="form-control" name="company_address" placeholder="Address">
+                                                </div>
+                                                <div class="col-12"><hr><p class="small fw-bold text-muted mb-2">Social media profiles</p>
+                                                <p class="small text-muted mb-0">Full URLs (https://…). Leave blank to hide. WhatsApp uses the number above automatically.</p></div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small text-muted">Facebook</label>
+                                                    <input type="url" class="form-control" name="social_facebook_url" placeholder="https://facebook.com/...">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small text-muted">Instagram</label>
+                                                    <input type="url" class="form-control" name="social_instagram_url" placeholder="https://instagram.com/...">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small text-muted">YouTube</label>
+                                                    <input type="url" class="form-control" name="social_youtube_url" placeholder="https://youtube.com/...">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small text-muted">X (Twitter)</label>
+                                                    <input type="url" class="form-control" name="social_twitter_url" placeholder="https://x.com/...">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small text-muted">LinkedIn</label>
+                                                    <input type="url" class="form-control" name="social_linkedin_url" placeholder="https://linkedin.com/...">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small text-muted">TikTok</label>
+                                                    <input type="url" class="form-control" name="social_tiktok_url" placeholder="https://tiktok.com/...">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Home CTA -->
+                                <div class="accordion-item border rounded-3 overflow-hidden">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#settingsCta">
+                                            <i class="bi bi-megaphone me-2"></i> Homepage bottom CTA
+                                        </button>
+                                    </h2>
+                                    <div id="settingsCta" class="accordion-collapse collapse" data-bs-parent="#siteSettingsAccordion">
+                                        <div class="accordion-body">
+                                            <div class="row g-3">
+                                                <div class="col-12">
+                                                    <input type="text" class="form-control" name="home_cta_title" placeholder="CTA title">
+                                                </div>
+                                                <div class="col-12">
+                                                    <textarea class="form-control" name="home_cta_subtitle" rows="2" placeholder="CTA subtitle"></textarea>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <input type="text" class="form-control" name="home_cta_button_label" placeholder="Button label">
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <select class="form-select" name="home_cta_link_type">
+                                                        {% for val, label in site_link_choices %}
+                                                        <option value="{{ val }}">{{ label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <input type="text" class="form-control" name="home_cta_custom_url" placeholder="Custom URL">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 pt-3 border-top d-flex justify-content-end">
+                                <button type="button" class="btn btn-primary rounded-pill px-5 fw-bold" onclick="saveSiteSettings()">
+                                    <i class="bi bi-check2-circle me-1"></i> Save All Settings
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+<script>
+(function() {
+    const detailUrl = '{% url "site_settings_detail_ajax" %}';
+    const updateUrl = '{% url "site_settings_update_ajax" %}';
+    let settingsLoaded = false;
+
+    function getDashboardCsrf() {
+        const input = document.querySelector('#siteSettingsForm [name=csrfmiddlewaretoken]');
+        return input ? input.value : '';
+    }
+
+    function showSiteSettingsErrors(errors) {
+        const el = document.getElementById('siteSettingsFormErrors');
+        let html = '<ul class="mb-0 ps-3">';
+        if (typeof errors === 'string') {
+            html += '<li>' + errors + '</li>';
+        } else {
+            Object.entries(errors).forEach(([field, msgs]) => {
+                msgs.forEach(msg => { html += '<li><strong>' + field + ':</strong> ' + msg + '</li>'; });
+            });
+        }
+        html += '</ul>';
+        el.innerHTML = html;
+        el.classList.remove('d-none');
+    }
+
+    window.loadSiteSettings = function(force) {
+        if (settingsLoaded && !force) return Promise.resolve();
+        return fetch(detailUrl)
+            .then(r => r.json())
+            .then(data => {
+                if (!data.success) return;
+                const s = data.settings;
+                const form = document.getElementById('siteSettingsForm');
+                form.querySelectorAll('input:not([type=file]), textarea, select').forEach(el => {
+                    if (el.name && s[el.name] !== undefined && el.name !== 'csrfmiddlewaretoken') {
+                        el.value = s[el.name] ?? '';
+                    }
+                });
+                document.getElementById('heroBgPreview').src = s.hero_bg_display_url || '';
+                document.getElementById('aboutImagePreview').src = s.about_image_display_url || '';
+                document.getElementById('advantageImagePreview').src = s.advantage_image_display_url || '';
+                document.getElementById('siteSettingsUpdated').textContent = data.updated_at || '—';
+                settingsLoaded = true;
+            });
+    };
+
+    window.saveSiteSettings = function() {
+        const btn = document.getElementById('siteSettingsSaveBtn');
+        const alertEl = document.getElementById('siteSettingsAlert');
+        const errEl = document.getElementById('siteSettingsFormErrors');
+        errEl.classList.add('d-none');
+        alertEl.classList.add('d-none');
+        btn.disabled = true;
+        const fd = new FormData(document.getElementById('siteSettingsForm'));
+        fetch(updateUrl, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getDashboardCsrf() },
+            body: fd,
+        })
+        .then(r => r.json().then(data => ({ ok: r.ok, data })))
+        .then(({ ok, data }) => {
+            if (ok && data.success) {
+                alertEl.className = 'alert alert-success rounded-3';
+                alertEl.textContent = data.message;
+                alertEl.classList.remove('d-none');
+                document.getElementById('siteSettingsUpdated').textContent = data.updated_at || '—';
+                if (data.settings) {
+                    document.getElementById('heroBgPreview').src = data.settings.hero_bg_display_url || '';
+                    document.getElementById('aboutImagePreview').src = data.settings.about_image_display_url || '';
+                    document.getElementById('advantageImagePreview').src = data.settings.advantage_image_display_url || '';
+                }
+                settingsLoaded = true;
+            } else {
+                showSiteSettingsErrors(data.errors || 'Could not save settings.');
+            }
+        })
+        .catch(() => showSiteSettingsErrors('Network error. Please try again.'))
+        .finally(() => { btn.disabled = false; });
+    };
+
+    document.getElementById('settings-tab')?.addEventListener('shown.bs.tab', function() {
+        loadSiteSettings();
+    });
+})();
+</script>

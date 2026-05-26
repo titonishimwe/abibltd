@@ -1,4 +1,5 @@
 from django.urls import path
+from django.views.generic import RedirectView
 from . import views
 
 urlpatterns = [
@@ -9,8 +10,18 @@ urlpatterns = [
     path('stationery/cart/add/', views.cart_add_ajax, name='cart_add_ajax'),
     path('stationery/cart/update/', views.cart_update_ajax, name='cart_update_ajax'),
     path('stationery/cart/clear/', views.cart_clear_ajax, name='cart_clear_ajax'),
-    path('stationery/proforma/', views.proforma_preview, name='proforma_preview'),
-    path('stationery/proforma/<int:quote_id>/', views.proforma_invoice, name='proforma_invoice'),
+    path('stationery/quotation/', views.quotation_preview, name='quotation_preview'),
+    path('stationery/quotation/pdf/', views.quotation_pdf, name='quotation_pdf'),
+    path('stationery/quotation/whatsapp/', views.quotation_cart_whatsapp, name='quotation_cart_whatsapp'),
+    path('stationery/quotation/<int:quote_id>/', views.quotation_invoice, name='quotation_invoice'),
+    # Legacy proforma URLs (bookmarks / old links)
+    path('stationery/proforma/', RedirectView.as_view(pattern_name='quotation_preview', permanent=True)),
+    path('stationery/proforma/pdf/', RedirectView.as_view(pattern_name='quotation_pdf', permanent=True)),
+    path('stationery/proforma/whatsapp/', RedirectView.as_view(pattern_name='quotation_cart_whatsapp', permanent=True)),
+    path(
+        'stationery/proforma/<int:quote_id>/',
+        RedirectView.as_view(pattern_name='quotation_invoice', permanent=True),
+    ),
     path('stationery/quotation/request/', views.request_quotation_ajax, name='request_quotation_ajax'),
     path('media/', views.media, name='media'),
     path('gallery/', views.gallery, name='gallery'),
@@ -46,4 +57,6 @@ urlpatterns = [
     path('dashboard/pricing/item/<int:item_id>/update/', views.pricing_item_update_ajax, name='pricing_item_update_ajax'),
     path('dashboard/pricing/item/<int:item_id>/delete/', views.pricing_item_delete_ajax, name='pricing_item_delete_ajax'),
     path('dashboard/pricing/item/<int:item_id>/', views.pricing_item_detail_ajax, name='pricing_item_detail_ajax'),
+    path('dashboard/site-settings/', views.site_settings_detail_ajax, name='site_settings_detail_ajax'),
+    path('dashboard/site-settings/update/', views.site_settings_update_ajax, name='site_settings_update_ajax'),
 ]

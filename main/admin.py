@@ -9,7 +9,17 @@ from .models import (
     MediaPricingItem,
     ContactMessage,
     CompanyDivision,
+    SiteSettings,
 )
+
+@admin.register(SiteSettings)
+class SiteSettingsAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return not SiteSettings.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
 
 @admin.register(StationeryCategory)
 class StationeryCategoryAdmin(admin.ModelAdmin):

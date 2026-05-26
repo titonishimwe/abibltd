@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>{% if is_draft %}Draft {% endif %}Proforma Invoice{% if not is_draft %} #{{ invoice_number }}{% endif %} | ABIB Ltd</title>
+    <title>{% if is_draft %}Draft {% endif %}Quotation{% if not is_draft %} #{{ document_number }}{% endif %} | ABIB Ltd</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -18,7 +18,11 @@
             <i class="bi bi-arrow-left me-1"></i> Back to Shop
         </a>
         <div class="d-flex gap-2 flex-wrap">
-            {% if not is_draft and whatsapp_url %}
+            {% if is_draft and cart_whatsapp_url %}
+            <button type="button" class="btn btn-success btn-sm rounded-pill fw-bold" onclick="sendCartViaWhatsAppPdf()">
+                <i class="bi bi-whatsapp me-1"></i> Send on WhatsApp (PDF)
+            </button>
+            {% elif not is_draft and whatsapp_url %}
             <a href="{{ whatsapp_url }}" target="_blank" class="btn btn-success btn-sm rounded-pill fw-bold">
                 <i class="bi bi-whatsapp me-1"></i> Send via WhatsApp
             </a>
@@ -31,7 +35,7 @@
 
     {% if is_draft %}
     <div class="proforma-draft-banner no-print" style="max-width: 900px; margin: 0 auto 1rem;">
-        <strong><i class="bi bi-file-earmark-text me-1"></i> Proforma preview</strong> — Review line items below. <strong>Unit</strong> is how each product is sold (piece, Box, Ream…); price is per that unit.
+        <strong><i class="bi bi-file-earmark-text me-1"></i> Quotation preview</strong> — Review line items below. <strong>Unit</strong> is how each product is sold (piece, Box, Ream…); price is per that unit.
     </div>
     {% endif %}
 
@@ -41,10 +45,10 @@
                 <div class="proforma-logo">
                     <span class="logo-a">A</span><span class="logo-bib">bib</span>
                 </div>
-                <div class="proforma-invoice-no">INVOICE Nº:{{ invoice_number }}</div>
+                <div class="proforma-invoice-no">{{ document_number_label }}:{{ document_number }}</div>
             </div>
             <div class="proforma-header-right">
-                <div class="proforma-title">PROFORMA INVOICE</div>
+                <div class="proforma-title">{{ document_title }}</div>
                 <div class="proforma-issue-date">ISSUE DATE: {{ issue_date|date:"d/m/Y" }}</div>
             </div>
             <div class="proforma-header-center">
@@ -141,7 +145,7 @@
     {% if is_draft %}
     <section class="proforma-confirm-panel no-print">
         <h5 class="fw-bold mb-3"><i class="bi bi-person-check text-primary me-2"></i>Confirm your details</h5>
-        <p class="text-muted small mb-4">Submit to save this proforma and receive your official invoice number. You can print it or send a copy to ABIB Ltd on WhatsApp.</p>
+        <p class="text-muted small mb-4">Submit to register this quotation and receive your official quote number. You can print it or send a PDF to ABIB Ltd on WhatsApp.</p>
         <form id="proforma-confirm-form" onsubmit="submitProformaQuotation(event)">
             <div class="row g-3">
                 <div class="col-md-6">
@@ -167,7 +171,7 @@
             </div>
             <div class="d-flex flex-wrap gap-2 mt-4">
                 <button type="submit" id="pf-submit-btn" class="btn btn-primary rounded-pill px-4 fw-bold">
-                    <i class="bi bi-check-circle me-1"></i> Confirm &amp; Generate Invoice
+                    <i class="bi bi-check-circle me-1"></i> Confirm &amp; Generate Quotation
                 </button>
                 <a href="{% url 'stationery' %}" class="btn btn-outline-secondary rounded-pill px-4">Continue Shopping</a>
             </div>
@@ -175,7 +179,7 @@
     </section>
     {% else %}
     <div class="proforma-confirm-panel no-print text-center">
-        <p class="text-success fw-bold mb-2"><i class="bi bi-check-circle-fill me-1"></i> Your proforma invoice has been generated.</p>
+        <p class="text-success fw-bold mb-2"><i class="bi bi-check-circle-fill me-1"></i> Your quotation has been generated.</p>
         <div class="proforma-success-actions justify-content-center">
             {% if whatsapp_url %}
             <a href="{{ whatsapp_url }}" target="_blank" class="btn btn-success rounded-pill px-4 fw-bold">
@@ -192,6 +196,50 @@
 </div>
 
 <script>
+const QUOTATION_PDF_URL = '{{ quotation_pdf_url|default:"/stationery/quotation/pdf/" }}';
+const QUOTATION_WHATSAPP_URL = '{{ quotation_whatsapp_url|default:"/stationery/quotation/whatsapp/" }}';
+
+async function sendCartViaWhatsAppPdf() {
+    try {
+        const infoRes = await fetch(QUOTATION_WHATSAPP_URL);
+        const info = await infoRes.json();
+        if (!infoRes.ok || !info.success) {
+            alert(info.error || 'Your cart is empty.');
+            return;
+        }
+        const pdfRes = await fetch(QUOTATION_PDF_URL, { credentials: 'same-origin' });
+        const contentType = pdfRes.headers.get('content-type') || '';
+        if (!pdfRes.ok || !contentType.includes('pdf')) {
+            alert('Could not generate PDF. Use Print / Save PDF instead.');
+            return;
+        }
+        const blob = await pdfRes.blob();
+        if (!blob.size) {
+            alert('PDF was empty. Use Print / Save PDF instead.');
+            return;
+        }
+        const filename = '{{ pdf_filename|default:"ABIB-Quotation-DRAFT.pdf" }}';
+        const file = new File([blob], filename, { type: 'application/pdf' });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+                await navigator.share({ files: [file], title: 'ABIB Quotation' });
+                return;
+            } catch (e) {
+                if (e.name === 'AbortError') return;
+            }
+        }
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(link.href);
+        window.open(info.whatsapp_url, '_blank', 'noopener');
+        alert('PDF downloaded. Attach it in WhatsApp, then send your message.');
+    } catch (err) {
+        alert('Could not prepare WhatsApp share. Please try again.');
+    }
+}
+
 function getCookie(name) {
     let cookieValue = null;
     if (document.cookie && document.cookie !== '') {
@@ -229,17 +277,17 @@ async function submitProformaQuotation(e) {
             })
         });
         const data = await response.json();
-        if (data.success && data.proforma_url) {
-            window.location.href = data.proforma_url;
+        if (data.success && data.quotation_url) {
+            window.location.href = data.quotation_url;
         } else {
-            alert(data.error || 'Could not generate invoice. Your cart may be empty.');
+            alert(data.error || 'Could not generate quotation. Your cart may be empty.');
             btn.disabled = false;
-            btn.innerHTML = '<i class="bi bi-check-circle me-1"></i> Confirm & Generate Invoice';
+            btn.innerHTML = '<i class="bi bi-check-circle me-1"></i> Confirm & Generate Quotation';
         }
     } catch (err) {
         alert('Error submitting quotation. Please try again.');
         btn.disabled = false;
-        btn.innerHTML = '<i class="bi bi-check-circle me-1"></i> Confirm & Generate Invoice';
+        btn.innerHTML = '<i class="bi bi-check-circle me-1"></i> Confirm & Generate Quotation';
     }
 }
 </script>
