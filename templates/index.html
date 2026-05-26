@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero-section" style="background-image: url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');">
+    <div class="hero-overlay"></div>
+    <div class="container position-relative z-1">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 text-center text-white">
+                <span class="badge bg-warning text-dark px-3 py-2 rounded-pill mb-3 fw-bold tracking-wider">WELCOME TO ABIB LTD</span>
+                <h1 class="display-3 fw-800 mb-4 lh-sm text-white">Your Digital & Creative <br> <span class="text-yellow">Service Hub</span></h1>
+                <p class="lead mb-5 opacity-75 fs-4">We support education, business operations, media production, and technology skills in Rwanda.</p>
+                
+                <div class="d-flex justify-content-center gap-3 flex-wrap hero-cta-stack">
+                    <a href="{% url 'stationery' %}" class="btn btn-warning btn-lg fw-bold px-4">Office Supplies</a>
+                    <a href="{% url 'media' %}" class="btn btn-outline-light btn-lg fw-bold px-4">Media Services</a>
+                    <a href="{% url 'tech' %}" class="btn btn-outline-light btn-lg fw-bold px-4">IT Support</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Core Divisions -->
+<section class="py-5 mt-4">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <span class="text-yellow fw-bold tracking-wider text-uppercase small">Our Ecosystem</span>
+            <h2 class="display-6 fw-800 mb-0">Explore Our Divisions</h2>
+        </div>
+        <div class="row g-4 justify-content-center">
+            {% for division in divisions %}
+                {% include 'partials/division_card.html' %}
+            {% empty %}
+            <div class="col-12 text-center text-muted py-4">
+                <p class="mb-0">Our divisions will appear here soon.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose Us -->
+<section class="py-5 bg-white">
+    <div class="container py-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="text-yellow fw-bold tracking-wider text-uppercase small">Our Advantage</span>
+                <h2 class="display-6 fw-800 mb-4">A Powerful Digital Ecosystem for Growth</h2>
+                <p class="lead text-muted mb-4">We combine commerce, education, technology, and creativity. Our services support each other to help your business or school thrive seamlessly.</p>
+                
+                <div class="d-flex mb-4">
+                    <div class="me-3 me-md-4 mt-1 why-choose-icon">
+                        <div class="bg-light shadow-sm p-3 rounded-circle text-primary fs-3 border">
+                            <i class="bi bi-box-seam"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold">All-in-One Procurement</h4>
+                        <p class="text-muted">Compare prices, request proforma invoices, and order office or school supplies in bulk effortlessly.</p>
+                    </div>
+                </div>
+                
+                <div class="d-flex mb-4">
+                    <div class="me-3 me-md-4 mt-1 why-choose-icon">
+                        <div class="bg-light shadow-sm p-3 rounded-circle text-primary fs-3 border">
+                            <i class="bi bi-laptop"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold">Professional IT & Media</h4>
+                        <p class="text-muted">From setting up your office network to branding your business with high-quality media content.</p>
+                    </div>
+                </div>
+
+                <div class="d-flex">
+                    <div class="me-3 me-md-4 mt-1 why-choose-icon">
+                        <div class="bg-light shadow-sm p-3 rounded-circle text-primary fs-3 border">
+                            <i class="bi bi-mortarboard"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold">Future-Ready Skills</h4>
+                        <p class="text-muted">We provide training in digital literacy, graphic design, and computer maintenance.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="position-relative">
+                    <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Team Collaboration" class="img-fluid rounded-4 shadow-lg border border-5 border-white">
+                    <div class="position-absolute bottom-0 start-0 translate-middle-x mb-5 bg-white p-4 rounded-4 shadow-lg d-none d-md-block">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-lightning-charge text-warning display-4"></i>
+                            <div>
+                                <div class="fw-bold fs-5">Empowering Rwanda</div>
+                                <div class="text-muted small">One Solution at a Time</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-5 bg-dark text-white text-center">
+    <div class="container py-5">
+        <h2 class="display-6 fw-800 mb-4">Ready to Transform Your Workflow?</h2>
+        <p class="lead text-white-50 mb-5 max-w-700 mx-auto">Whether you need office supplies, a corporate video, or IT support, ABIB Ltd is here to help.</p>
+        <a href="{% url 'contact' %}" class="btn btn-warning btn-lg fw-bold px-5 rounded-pill shadow-sm">Get in Touch Today</a>
+    </div>
+</section>
+
+{% endblock %}

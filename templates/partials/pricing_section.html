@@ -1,0 +1,44 @@
+<div class="mb-4 mb-md-5 py-3 py-md-4 pricing-catalog">
+    <div class="text-center mb-4 mb-md-5 px-2">
+        <span class="text-warning fw-bold tracking-wider text-uppercase small">Service Menu</span>
+        <h2 class="display-6 fw-800">Our Packages & Pricing</h2>
+        <p class="text-muted mb-0">Select a category below to explore our standard packages and transparent rates.</p>
+    </div>
+
+    {% if pricing_tabs %}
+    <ul class="nav nav-pills justify-content-start justify-content-md-center mb-4 mb-md-5 gap-2 flex-nowrap pills-scroll px-1" id="pricingTabs" role="tablist">
+        {% for tab in pricing_tabs %}
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {% if tab.is_first %}active{% endif %} px-4 py-3 rounded-pill fw-bold shadow-sm"
+                    id="{{ tab.tab_id }}" data-bs-toggle="pill" data-bs-target="#{{ tab.pane_id }}"
+                    type="button" role="tab" aria-controls="{{ tab.pane_id }}" aria-selected="{% if tab.is_first %}true{% else %}false{% endif %}">
+                <i class="bi {{ tab.icon }} me-2 {{ tab.icon_class }}"></i> {{ tab.label }}
+            </button>
+        </li>
+        {% endfor %}
+    </ul>
+
+    <div class="tab-content" id="pricingTabContent">
+        {% for tab in pricing_tabs %}
+        <div class="tab-pane fade {% if tab.is_first %}show active{% endif %}" id="{{ tab.pane_id }}" role="tabpanel" aria-labelledby="{{ tab.tab_id }}" tabindex="0">
+            <div class="row g-4 {% if tab.slug == 'events' or tab.slug == 'video' %}justify-content-center{% endif %}">
+                {% for block in tab.groups %}
+                    {% if block.group.display_style == 'table' %}
+                        {% include 'partials/pricing_table_group.html' %}
+                    {% else %}
+                        {% for item in block.items %}
+                            {% include 'partials/pricing_card_item.html' %}
+                        {% endfor %}
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-tags display-4 mb-3 d-block"></i>
+        <p class="mb-0">Packages and pricing will be published here soon.</p>
+    </div>
+    {% endif %}
+</div>

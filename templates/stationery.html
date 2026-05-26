@@ -1,0 +1,692 @@
+{% extends 'base.html' %}
+{% load static catalog_tags %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/stationery-catalog.css' %}">
+<div class="bg-primary text-white stationery-hero stationery-hero-compact" style="background: linear-gradient(to right, var(--abib-blue), #1e3a8a);">
+    <div class="container text-center">
+        <h1 class="stationery-hero-title fw-800 mb-1">ABIB Supplies</h1>
+        <p class="stationery-hero-sub mb-0 opacity-75">Office &amp; school materials · instant quotes</p>
+    </div>
+</div>
+
+<div class="container py-3 py-lg-5 page-stationery">
+    <div class="row g-4">
+        <!-- Sidebar: categories -->
+        <div class="col-lg-3 d-none d-lg-block">
+            <div class="card border-0 shadow-sm rounded-4 sticky-top catalog-sidebar" style="top: 100px;">
+                <div class="card-header bg-white border-bottom-0 pt-4 pb-2">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-grid-3x3-gap me-2 text-primary"></i>Browse</h5>
+                    <p class="small text-muted mb-0 mt-1">{{ total_catalog }} products in catalog</p>
+                </div>
+                <div class="card-body pt-2">
+                    <div class="list-group list-group-flush">
+                        <a href="{% url 'stationery' %}?{% catalog_query category='all' %}"
+                           class="list-group-item list-group-item-action rounded-3 mb-1 d-flex justify-content-between align-items-center {% if active_category == 'all' or not active_category %}active{% endif %}">
+                            <span><i class="bi bi-collection me-2"></i>All products</span>
+                            <span class="badge rounded-pill bg-secondary catalog-count">{{ total_catalog }}</span>
+                        </a>
+                        {% for category in categories %}
+                        {% if category.product_count > 0 %}
+                        <a href="{% url 'stationery' %}?{% catalog_query category=category.slug %}"
+                           class="list-group-item list-group-item-action rounded-3 mb-1 d-flex justify-content-between align-items-center {% if active_category == category.slug %}active{% endif %}">
+                            <span class="text-truncate me-2">
+                                <i class="bi {{ category.icon }} me-2"></i>{{ category.name }}
+                            </span>
+                            <span class="badge rounded-pill {% if active_category == category.slug %}bg-primary{% else %}bg-light text-dark{% endif %} catalog-count">
+                                {% if filters_active %}{{ category.filtered_count }}{% else %}{{ category.product_count }}{% endif %}
+                            </span>
+                        </a>
+                        {% if category.description and active_category == category.slug %}
+                        <p class="small text-muted px-2 mb-2">{{ category.description }}</p>
+                        {% endif %}
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 mt-4 bg-warning bg-opacity-10">
+                <div class="card-body p-4 text-center">
+                    <h6 class="fw-bold">Need a Bulk Order?</h6>
+                    <p class="small text-muted mb-3">Schools, NGOs &amp; offices — special pricing available.</p>
+                    <a href="https://wa.me/250783558316" target="_blank" class="btn btn-warning btn-sm fw-bold w-100 rounded-pill">Request Quote</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main catalog -->
+        <div class="col-lg-9">
+            <!-- Filter bar -->
+            <form method="get" action="{% url 'stationery' %}" id="catalog-filter-form" class="catalog-filter-bar mb-4 d-none d-lg-block">
+                {% if active_category and active_category != 'all' %}
+                <input type="hidden" name="category" value="{{ active_category }}">
+                {% endif %}
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-md-5">
+                        <label class="form-label small fw-bold text-muted mb-1" for="filter-q">Search</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0"><i class="bi bi-search"></i></span>
+                            <input type="search" class="form-control border-0 bg-light" id="filter-q" name="q"
+                                   value="{{ filter_state.q }}" placeholder="Product name, specs, category…">
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <label class="form-label small fw-bold text-muted mb-1" for="filter-unit">Sale unit</label>
+                        <select class="form-select border-0 bg-light" id="filter-unit" name="unit">
+                            <option value="">All units</option>
+                            {% for code, label in unit_type_choices %}
+                            <option value="{{ code }}" {% if filter_state.unit == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <label class="form-label small fw-bold text-muted mb-1" for="filter-sort">Sort</label>
+                        <select class="form-select border-0 bg-light" id="filter-sort" name="sort">
+                            <option value="category" {% if filter_state.sort == 'category' %}selected{% endif %}>By category</option>
+                            <option value="price_asc" {% if filter_state.sort == 'price_asc' %}selected{% endif %}>Price: low → high</option>
+                            <option value="price_desc" {% if filter_state.sort == 'price_desc' %}selected{% endif %}>Price: high → low</option>
+                            <option value="name_asc" {% if filter_state.sort == 'name_asc' %}selected{% endif %}>Name A–Z</option>
+                            <option value="newest" {% if filter_state.sort == 'newest' %}selected{% endif %}>Newest</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-1">
+                        <label class="form-label small fw-bold text-muted mb-1" for="filter-min">Min RWF</label>
+                        <input type="number" class="form-control border-0 bg-light" id="filter-min" name="min_price"
+                               min="0" step="100" value="{{ filter_state.min_price|default:'' }}" placeholder="0">
+                    </div>
+                    <div class="col-6 col-md-1">
+                        <label class="form-label small fw-bold text-muted mb-1" for="filter-max">Max RWF</label>
+                        <input type="number" class="form-control border-0 bg-light" id="filter-max" name="max_price"
+                               min="0" step="100" value="{{ filter_state.max_price|default:'' }}" placeholder="Any">
+                    </div>
+                    <div class="col-12 col-md-1 d-flex gap-1">
+                        <button type="submit" class="btn btn-primary w-100 rounded-3 fw-bold" title="Apply filters">
+                            <i class="bi bi-funnel-fill"></i>
+                        </button>
+                        {% if filters_active %}
+                        <a href="{% url 'stationery' %}" class="btn btn-outline-secondary rounded-3" title="Clear all filters">
+                            <i class="bi bi-x-lg"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </form>
+
+            <!-- Mobile: sticky toolbar -->
+            <div class="catalog-mobile-toolbar d-lg-none">
+                <div class="d-flex gap-2 align-items-center mb-2">
+                    <button class="btn btn-primary btn-sm rounded-pill fw-bold flex-grow-1" type="button"
+                            data-bs-toggle="offcanvas" data-bs-target="#catalogFilterOffcanvas">
+                        <i class="bi bi-search me-1"></i> Search &amp; filters
+                    </button>
+                    {% if filters_active %}
+                    <a href="{% url 'stationery' %}" class="btn btn-outline-secondary btn-sm rounded-pill flex-shrink-0 px-3">Clear</a>
+                    {% endif %}
+                </div>
+                <div class="catalog-chip-scroll d-flex gap-2">
+                    <a href="{% url 'stationery' %}?{% catalog_query category='all' %}"
+                       class="catalog-chip {% if active_category == 'all' or not active_category %}active{% endif %}">All</a>
+                    {% for category in categories %}
+                    {% if category.product_count > 0 %}
+                    <a href="{% url 'stationery' %}?{% catalog_query category=category.slug %}"
+                       class="catalog-chip {% if active_category == category.slug %}active{% endif %}">
+                        {{ category.name }}
+                        <span class="opacity-75">({% if filters_active %}{{ category.filtered_count }}{% else %}{{ category.product_count }}{% endif %})</span>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+                <div class="catalog-mobile-summary mt-2">
+                    <span class="fw-bold text-dark">{{ total_results }}</span>
+                    <span class="text-muted small"> item{{ total_results|pluralize }}</span>
+                    {% if filters_active %}<span class="badge bg-primary-soft text-primary ms-1 small">Filtered</span>{% endif %}
+                </div>
+            </div>
+
+            <!-- Results summary (desktop) -->
+            <div class="catalog-results-bar d-none d-lg-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                <div>
+                    <span class="fw-bold text-dark">{{ total_results }}</span>
+                    <span class="text-muted">product{{ total_results|pluralize }} found</span>
+                    {% if filters_active %}<span class="badge bg-primary-soft text-primary ms-1">Filtered</span>{% endif %}
+                </div>
+                {% if active_category != 'all' and active_category and not single_category_view %}
+                {% for category in categories %}
+                {% if category.slug == active_category %}
+                <span class="text-muted small catalog-results-category-detail"><i class="bi {{ category.icon }} me-1"></i>{{ category.name }}{% if category.description %} — {{ category.description }}{% endif %}</span>
+                {% endif %}
+                {% endfor %}
+                {% endif %}
+            </div>
+
+            {% if category_sections %}
+            {% for section in category_sections %}
+            <section id="{{ section.category.slug }}" class="mb-4 mb-lg-5 catalog-section-header{% if single_category_view %} catalog-section--compact{% endif %}">
+                <div class="catalog-section-title-block d-flex align-items-center justify-content-between border-bottom pb-2 mb-3 mb-lg-4{% if single_category_view %} d-none d-lg-flex{% endif %}">
+                    <div class="{% if single_category_view %}d-none d-lg-block{% endif %}">
+                        <h4 class="fw-bold mb-0 catalog-section-heading">
+                            <i class="bi {{ section.category.icon }} text-primary me-2"></i>{{ section.category.name }}
+                        </h4>
+                        {% if section.category.description %}
+                        <p class="text-muted small mb-0 mt-1">{{ section.category.description }}</p>
+                        {% endif %}
+                    </div>
+                    <span class="badge bg-light text-dark rounded-pill {% if single_category_view %}d-none d-lg-inline{% endif %}">{{ section.products|length }} item{{ section.products|length|pluralize }}</span>
+                </div>
+                <div class="row g-2 g-md-4 product-grid-mobile">
+                    {% for product in section.products %}
+                    {% include 'partials/stationery_product_card.html' with hide_category_badge=single_category_view %}
+                    {% endfor %}
+                </div>
+            </section>
+            {% endfor %}
+            {% else %}
+            <div class="catalog-empty">
+                <i class="bi bi-search display-4 text-muted d-block mb-3"></i>
+                <h5 class="fw-bold">No products match your filters</h5>
+                <p class="text-muted mb-4">Try a different category, search term, or price range.</p>
+                <a href="{% url 'stationery' %}" class="btn btn-primary rounded-pill px-4 fw-bold">View full catalog</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Mobile filter offcanvas -->
+<div class="offcanvas offcanvas-bottom catalog-filter-offcanvas d-lg-none" tabindex="-1" id="catalogFilterOffcanvas" style="max-height: 85vh;">
+    <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title fw-bold"><i class="bi bi-sliders me-2"></i>Search &amp; filters</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <form method="get" action="{% url 'stationery' %}" id="catalog-filter-form-mobile">
+            {% if active_category and active_category != 'all' %}
+            <input type="hidden" name="category" value="{{ active_category }}">
+            {% endif %}
+            <div class="mb-3">
+                <label class="form-label small fw-bold" for="filter-q-m">Search</label>
+                <input type="search" class="form-control" id="filter-q-m" name="q" value="{{ filter_state.q }}" placeholder="Product name, specs…">
+            </div>
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <label class="form-label small fw-bold" for="filter-unit-m">Sale unit</label>
+                    <select class="form-select" id="filter-unit-m" name="unit">
+                        <option value="">All units</option>
+                        {% for code, label in unit_type_choices %}
+                        <option value="{{ code }}" {% if filter_state.unit == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-6">
+                    <label class="form-label small fw-bold" for="filter-sort-m">Sort</label>
+                    <select class="form-select" id="filter-sort-m" name="sort">
+                        <option value="category" {% if filter_state.sort == 'category' %}selected{% endif %}>By category</option>
+                        <option value="price_asc" {% if filter_state.sort == 'price_asc' %}selected{% endif %}>Price: low → high</option>
+                        <option value="price_desc" {% if filter_state.sort == 'price_desc' %}selected{% endif %}>Price: high → low</option>
+                        <option value="name_asc" {% if filter_state.sort == 'name_asc' %}selected{% endif %}>Name A–Z</option>
+                        <option value="newest" {% if filter_state.sort == 'newest' %}selected{% endif %}>Newest</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row g-2 mb-4">
+                <div class="col-6">
+                    <label class="form-label small fw-bold" for="filter-min-m">Min RWF</label>
+                    <input type="number" class="form-control" id="filter-min-m" name="min_price" min="0" step="100" value="{{ filter_state.min_price|default:'' }}" placeholder="0">
+                </div>
+                <div class="col-6">
+                    <label class="form-label small fw-bold" for="filter-max-m">Max RWF</label>
+                    <input type="number" class="form-control" id="filter-max-m" name="max_price" min="0" step="100" value="{{ filter_state.max_price|default:'' }}" placeholder="Any">
+                </div>
+            </div>
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary rounded-pill fw-bold py-2">
+                    <i class="bi bi-funnel-fill me-1"></i> Apply filters
+                </button>
+                <a href="{% url 'stationery' %}" class="btn btn-outline-secondary rounded-pill">Reset all</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Desktop / tablet: floating cart -->
+<div class="position-fixed bottom-0 end-0 float-cart-wrap d-none d-md-block">
+    <button class="btn btn-primary rounded-circle shadow-lg d-flex align-items-center justify-content-center position-relative float-cart-btn"
+            type="button"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#cartOffcanvas"
+            aria-controls="cartOffcanvas"
+            aria-label="Open cart">
+        <i class="bi bi-cart3 fs-3 text-white"></i>
+        <span id="cart-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger {% if cart_count == 0 %}d-none{% endif %}" style="font-size: 0.75rem;">
+            {{ cart_count }}
+        </span>
+    </button>
+</div>
+
+<!-- Smartphone: bottom action bar (no overlap with product buttons) -->
+<nav class="mobile-stationery-bar d-md-none" aria-label="Cart and quotation">
+    <button type="button" class="btn btn-outline-primary rounded-3 fw-bold flex-shrink-0 mobile-bar-cart"
+            data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas" aria-controls="cartOffcanvas">
+        <i class="bi bi-cart3 me-1"></i>
+        <span>Cart</span>
+        <span id="cart-badge-mobile" class="badge bg-danger ms-1 {% if cart_count == 0 %}d-none{% endif %}">{{ cart_count }}</span>
+    </button>
+    <a href="{% url 'proforma_preview' %}" id="view-proforma-btn-mobile"
+       class="btn btn-warning rounded-3 fw-bold flex-grow-1 d-flex align-items-center justify-content-center {% if cart_count == 0 %}disabled{% endif %}">
+        <i class="bi bi-file-earmark-text me-1"></i> Proforma
+    </a>
+</nav>
+
+<!-- Cart Offcanvas -->
+<div class="offcanvas offcanvas-end border-0 shadow-lg cart-offcanvas" tabindex="-1" id="cartOffcanvas" aria-labelledby="cartOffcanvasLabel">
+    <div class="offcanvas-header bg-white border-bottom py-3">
+        <h5 class="offcanvas-title fw-bold d-flex align-items-center" id="cartOffcanvasLabel">
+            <i class="bi bi-cart3 text-primary me-2"></i> Your Quotation Cart
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    
+    <div class="offcanvas-body p-3">
+        <!-- Empty Cart Message -->
+        <div id="cart-empty-message" class="text-center py-5 {% if cart_count > 0 %}d-none{% endif %}">
+            <i class="bi bi-bag-plus text-muted" style="font-size: 4rem;"></i>
+            <h6 class="fw-bold mt-3">Your cart is empty</h6>
+            <p class="text-muted small">Select stationery products and build your quotation list.</p>
+        </div>
+        
+        <!-- Cart Items List -->
+        <div id="cart-items-container" class="d-flex flex-column gap-3">
+            {% for item_id, item in cart.items %}
+            <div class="card border-0 shadow-sm rounded-3 p-3 cart-item-card" data-product-id="{{ item_id }}">
+                <div class="d-flex align-items-center gap-3">
+                    <img src="{{ item.image_url }}" alt="{{ item.name }}" class="rounded bg-light p-1" style="width: 50px; height: 50px; object-fit: contain;">
+                    <div class="flex-grow-1 min-w-0">
+                        <h6 class="fw-bold mb-0 text-truncate">{{ item.name }}</h6>
+                        <span class="text-muted x-small d-block mb-1">{{ item.unit_label|default:item.unit }}{% if item.packaging_detail %} · {{ item.packaging_detail }}{% endif %}</span>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <span class="text-primary fw-bold small currency-format">{{ item.price }}</span>
+                            
+                            <!-- Quantity Adjuster -->
+                            <div class="d-flex align-items-center border rounded-pill bg-white">
+                                <button class="btn btn-sm btn-link py-0 px-2 text-decoration-none text-muted" onclick="updateCart('{{ item_id }}', 'decrease')">
+                                    <i class="bi bi-dash fs-5"></i>
+                                </button>
+                                <span class="px-2 fw-semibold small cart-item-qty">{{ item.quantity }}</span>
+                                <button class="btn btn-sm btn-link py-0 px-2 text-decoration-none text-muted" onclick="updateCart('{{ item_id }}', 'increase')">
+                                    <i class="bi bi-plus fs-5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-sm text-danger border-0 p-1" onclick="updateCart('{{ item_id }}', 'remove')">
+                        <i class="bi bi-trash fs-5"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Cart Footer (Sticky) -->
+    <div id="cart-footer" class="bg-white border-top p-4 {% if cart_count == 0 %}d-none{% endif %}">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="fw-semibold text-muted">Estimated Total:</span>
+            <span id="cart-total-amount" class="fs-4 fw-800 text-primary">{{ cart_total }} RWF</span>
+        </div>
+        <div class="d-grid gap-2">
+            <a href="{% url 'proforma_preview' %}" id="view-proforma-btn" class="btn btn-warning py-3 fw-bold rounded-3 shadow-sm d-flex align-items-center justify-content-center {% if cart_count == 0 %}disabled{% endif %}">
+                <i class="bi bi-file-earmark-spreadsheet me-2"></i> View Proforma Invoice
+            </a>
+            <button class="btn btn-outline-secondary py-2 border-0 btn-sm text-muted rounded-3" type="button" onclick="clearCart()">
+                <i class="bi bi-trash-fill me-1"></i> Clear Cart
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Product Detail Modal -->
+<div class="modal fade" id="productDetailModal" tabindex="-1" aria-labelledby="productDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-fullscreen-sm-down">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-body p-0">
+                <div class="row g-0">
+                    <!-- Left: Image Section -->
+                    <div class="col-md-5 bg-light p-4 d-flex align-items-center justify-content-center position-relative" style="min-height: 250px;">
+                        <button type="button" class="btn-close position-absolute top-0 start-0 m-3 z-3" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <img id="modal-product-image" src="" alt="Product Image" class="img-fluid rounded" style="max-height: 220px; object-fit: contain;">
+                    </div>
+                    <!-- Right: Info Section -->
+                    <div class="col-md-7 p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h4 id="modal-product-name" class="fw-bold mb-0"></h4>
+                        </div>
+                        <div class="d-flex align-items-baseline gap-1 mb-3">
+                            <h3 id="modal-product-price" class="text-primary fw-800 mb-0"></h3>
+                            <span id="modal-product-unit" class="text-muted small"></span>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-muted small text-uppercase tracking-wider">Short Description</h6>
+                            <p id="modal-product-short-desc" class="mb-0 text-dark fw-semibold"></p>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-muted small text-uppercase tracking-wider">Full Details</h6>
+                            <p id="modal-product-desc" class="text-muted small mb-0" style="line-height: 1.6;"></p>
+                        </div>
+                        
+                        <div class="row g-2 align-items-center">
+                            <div class="col-4 col-sm-3">
+                                <label for="modal-product-qty" class="visually-hidden">Quantity</label>
+                                <select id="modal-product-qty" class="form-select border rounded-3 py-2 fw-semibold">
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="20">20</option>
+                                    <option value="50">50</option>
+                                </select>
+                            </div>
+                            <div class="col-8 col-sm-9">
+                                <button id="modal-add-to-cart-btn" class="btn btn-primary w-100 py-2 rounded-3 fw-bold d-flex align-items-center justify-content-center" style="background-color: var(--abib-blue); border: none;">
+                                    <i class="bi bi-cart-plus me-2"></i> Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="border-top mt-4 pt-3 text-center">
+                            <a id="modal-whatsapp-btn" href="#" target="_blank" class="btn btn-success btn-sm w-100 py-2 rounded-3 fw-bold d-flex align-items-center justify-content-center">
+                                <i class="bi bi-whatsapp me-2"></i> Order Immediately via WhatsApp
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container for alerts -->
+<div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3 z-3 toast-container-mobile">
+    <div id="statusToast" class="toast align-items-center border-0 rounded-3 shadow" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body fw-semibold text-white" id="toast-message"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Custom page styles */
+.whitespace-nowrap { white-space: nowrap; }
+.product-card { 
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+    border: 1px solid rgba(0,0,0,0.05) !important; 
+}
+.product-card:hover { 
+    transform: translateY(-6px); 
+    box-shadow: 0 15px 35px rgba(10, 37, 64, 0.08) !important; 
+}
+html { scroll-behavior: smooth; }
+.text-truncate-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;  
+    overflow: hidden;
+}
+.cart-offcanvas {
+    width: min(400px, 100vw);
+    background-color: var(--abib-gray);
+}
+
+.float-cart-btn {
+    width: 60px; 
+    height: 60px; 
+    background-color: var(--abib-blue) !important; 
+    border: none !important;
+    transition: all 0.3s ease;
+}
+.float-cart-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 8px 25px rgba(10, 37, 64, 0.35) !important;
+}
+.cart-item-card {
+    transition: var(--transition);
+    border: 1px solid rgba(0,0,0,0.02) !important;
+}
+.cart-item-card:hover {
+    box-shadow: var(--card-shadow) !important;
+}
+</style>
+
+<script>
+// Format initial pricing
+document.addEventListener('DOMContentLoaded', () => {
+    formatCurrencies();
+});
+
+function formatCurrencies() {
+    document.querySelectorAll('.currency-format').forEach(el => {
+        const val = parseInt(el.innerText);
+        if (!isNaN(val)) {
+            el.innerText = val.toLocaleString() + ' RWF';
+        }
+    });
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function showToast(message, type = 'success') {
+    const toastEl = document.getElementById('statusToast');
+    const toastMessage = document.getElementById('toast-message');
+    
+    toastEl.classList.remove('bg-success', 'bg-danger', 'bg-info', 'bg-warning');
+    
+    if (type === 'success') toastEl.classList.add('bg-success');
+    else if (type === 'danger') toastEl.classList.add('bg-danger');
+    else if (type === 'info') toastEl.classList.add('bg-info');
+    else if (type === 'warning') toastEl.classList.add('bg-warning');
+    
+    toastMessage.innerText = message;
+    
+    const toast = new bootstrap.Toast(toastEl, { delay: 4000 });
+    toast.show();
+}
+
+async function addToCart(productId, quantity = 1) {
+    try {
+        const response = await fetch('/stationery/cart/add/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ product_id: productId, quantity: quantity })
+        });
+        const data = await response.json();
+        if (data.success) {
+            updateCartUI(data);
+            showToast(data.message + ' — Open cart to view your proforma invoice.', 'success');
+        } else {
+            showToast('Failed to add product to cart', 'danger');
+        }
+    } catch (err) {
+        showToast('Error communicating with server.', 'danger');
+    }
+}
+
+async function updateCart(productId, action) {
+    try {
+        const response = await fetch('/stationery/cart/update/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ product_id: productId, action: action })
+        });
+        const data = await response.json();
+        if (data.success) {
+            updateCartUI(data);
+        } else {
+            showToast('Failed to update cart.', 'danger');
+        }
+    } catch (err) {
+        showToast('Error communicating with server.', 'danger');
+    }
+}
+
+async function clearCart() {
+    try {
+        const response = await fetch('/stationery/cart/clear/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        });
+        const data = await response.json();
+        if (data.success) {
+            updateCartUI(data);
+            showToast('Cart cleared successfully', 'info');
+        }
+    } catch (err) {
+        showToast('Error communicating with server.', 'danger');
+    }
+}
+
+function updateCartUI(data) {
+    // 1. Update badges (FAB + mobile bar)
+    ['cart-badge', 'cart-badge-mobile'].forEach(id => {
+        const badge = document.getElementById(id);
+        if (!badge) return;
+        badge.innerText = data.cart_count;
+        if (data.cart_count > 0) {
+            badge.classList.remove('d-none');
+        } else {
+            badge.classList.add('d-none');
+        }
+    });
+    
+    // 2. Update Empty message & footer
+    const emptyMsg = document.getElementById('cart-empty-message');
+    const footer = document.getElementById('cart-footer');
+    if (data.cart_count > 0) {
+        emptyMsg.classList.add('d-none');
+        footer.classList.remove('d-none');
+    } else {
+        emptyMsg.classList.remove('d-none');
+        footer.classList.add('d-none');
+    }
+    
+    // 3. Update total amount
+    document.getElementById('cart-total-amount').innerText = data.cart_total.toLocaleString() + ' RWF';
+
+    ['view-proforma-btn', 'view-proforma-btn-mobile'].forEach(id => {
+        const proformaBtn = document.getElementById(id);
+        if (!proformaBtn) return;
+        if (data.cart_count > 0) {
+            proformaBtn.classList.remove('disabled');
+            proformaBtn.setAttribute('aria-disabled', 'false');
+        } else {
+            proformaBtn.classList.add('disabled');
+            proformaBtn.setAttribute('aria-disabled', 'true');
+        }
+    });
+    
+    // 4. Populate list container
+    const container = document.getElementById('cart-items-container');
+    container.innerHTML = '';
+    
+    Object.entries(data.cart).forEach(([itemId, item]) => {
+        const card = document.createElement('div');
+        card.className = 'card border-0 shadow-sm rounded-3 p-3 cart-item-card';
+        card.setAttribute('data-product-id', itemId);
+        card.innerHTML = `
+            <div class="d-flex align-items-center gap-3">
+                <img src="${item.image_url}" alt="${item.name}" class="rounded bg-light p-1" style="width: 50px; height: 50px; object-fit: contain;">
+                <div class="flex-grow-1 min-w-0">
+                    <h6 class="fw-bold mb-0 text-truncate">${item.name}</h6>
+                    <span class="text-muted x-small d-block mb-1">${item.unit_label || item.unit}${item.packaging_detail ? ' · ' + item.packaging_detail : ''}</span>
+                    <div class="d-flex align-items-center justify-content-between">
+                        <span class="text-primary fw-bold small">${item.price.toLocaleString()} RWF</span>
+                        
+                        <!-- Quantity Adjuster -->
+                        <div class="d-flex align-items-center border rounded-pill bg-white">
+                            <button class="btn btn-sm btn-link py-0 px-2 text-decoration-none text-muted" onclick="updateCart('${itemId}', 'decrease')">
+                                <i class="bi bi-dash fs-5"></i>
+                            </button>
+                            <span class="px-2 fw-semibold small cart-item-qty">${item.quantity}</span>
+                            <button class="btn btn-sm btn-link py-0 px-2 text-decoration-none text-muted" onclick="updateCart('${itemId}', 'increase')">
+                                <i class="bi bi-plus fs-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-sm text-danger border-0 p-1" onclick="updateCart('${itemId}', 'remove')">
+                    <i class="bi bi-trash fs-5"></i>
+                </button>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+async function showProductDetails(productId) {
+    try {
+        const response = await fetch(`/stationery/api/${productId}/`);
+        if (!response.ok) throw new Error("Product fetch failed.");
+        const product = await response.json();
+        
+        document.getElementById('modal-product-name').innerText = product.name;
+        document.getElementById('modal-product-price').innerText = product.price.toLocaleString() + ' RWF';
+        document.getElementById('modal-product-unit').innerText = '/ ' + (product.unit || 'piece');
+        document.getElementById('modal-product-short-desc').innerText = product.short_description;
+        document.getElementById('modal-product-desc').innerText = product.description || 'No detailed description available.';
+        document.getElementById('modal-product-image').src = product.image_url;
+        
+        // Single order link builder
+        const whatsappMsg = `Hello ABIB Ltd,\n\nI would like to order the product:\n- ${product.name} (${product.unit || 'piece'}) priced at ${product.price.toLocaleString()} RWF.`;
+        document.getElementById('modal-whatsapp-btn').href = `https://wa.me/250783558316?text=${encodeURIComponent(whatsappMsg)}`;
+        
+        // Setup cart action
+        const addBtn = document.getElementById('modal-add-to-cart-btn');
+        addBtn.onclick = function() {
+            const qty = parseInt(document.getElementById('modal-product-qty').value) || 1;
+            addToCart(product.id, qty);
+            bootstrap.Modal.getInstance(document.getElementById('productDetailModal')).hide();
+        };
+        
+        // Reset qty
+        document.getElementById('modal-product-qty').value = 1;
+        
+        const detailModal = new bootstrap.Modal(document.getElementById('productDetailModal'));
+        detailModal.show();
+    } catch (err) {
+        showToast('Could not load product details.', 'danger');
+    }
+}
+
+// Auto-submit filters when sort/unit changes (optional UX)
+document.querySelectorAll('#filter-sort, #filter-unit').forEach(el => {
+    el.addEventListener('change', () => {
+        document.getElementById('catalog-filter-form').submit();
+    });
+});
+</script>
+{% endblock %}

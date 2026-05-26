@@ -1,0 +1,176 @@
+<!-- Pricing Group Modal -->
+<div class="modal fade" id="pricingGroupModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-bottom p-4">
+                <h5 class="modal-title fw-bold"><i class="bi bi-layout-text-window me-2 text-primary"></i><span id="pricingGroupModalTitle">Add Section</span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="pricingGroupForm" class="dashboard-modal-form">
+                <div class="modal-body p-4 pb-3">
+                    <input type="hidden" id="pricingGroupId">
+                    <div id="pricingGroupFormErrors" class="alert alert-danger d-none"></div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Page Tab</label>
+                            <select class="form-select" id="pricingGroupTab" name="tab" required>
+                                {% for value, label in pricing_tab_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Display Order</label>
+                            <input type="number" class="form-control" id="pricingGroupOrder" name="order" min="0" value="0">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Section Title</label>
+                            <input type="text" class="form-control" id="pricingGroupTitle" name="title" required maxlength="200">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Header Icon</label>
+                            <input type="text" class="form-control" id="pricingGroupIcon" name="header_icon" placeholder="bi-camera-fill">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Layout</label>
+                            <select class="form-select" id="pricingGroupStyle" name="display_style">
+                                {% for value, label in pricing_display_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6" id="pricingGroupTableHeaderWrap">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Table Column Header</label>
+                            <input type="text" class="form-control" id="pricingGroupTableHeader" name="table_details_header" value="Includes">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Footer Note (optional)</label>
+                            <textarea class="form-control" id="pricingGroupFooter" name="footer_note" rows="2"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="pricingGroupPublished" name="is_published" checked>
+                                <label class="form-check-label fw-semibold" for="pricingGroupPublished">Published on media page</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top p-3 justify-content-between gap-2 flex-shrink-0 bg-white">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold" id="pricingGroupSubmitBtn">Save Section</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Pricing Item Modal -->
+<div class="modal fade" id="pricingItemModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-bottom p-4">
+                <h5 class="modal-title fw-bold"><i class="bi bi-tag me-2 text-warning"></i><span id="pricingItemModalTitle">Add Package</span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="pricingItemForm" class="dashboard-modal-form">
+                <div class="modal-body p-4 pb-3">
+                    <input type="hidden" id="pricingItemId">
+                    <div id="pricingItemFormErrors" class="alert alert-danger d-none"></div>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Pricing Section</label>
+                            <select class="form-select" id="pricingItemGroup" name="group" required>
+                                <option value="">Select section...</option>
+                                {% for group in pricing_groups %}
+                                <option value="{{ group.id }}" data-style="{{ group.display_style }}">{{ group.get_tab_display }} — {{ group.title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Tier / Badge Label</label>
+                            <input type="text" class="form-control" id="pricingItemTier" name="tier_label" placeholder="Ultimate, Corporate...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Badge Color</label>
+                            <select class="form-select" id="pricingItemBadge" name="badge_style">
+                                {% for value, label in pricing_badge_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Card Title</label>
+                            <input type="text" class="form-control" id="pricingItemTitle" name="title" placeholder="For card layout">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Order</label>
+                            <input type="number" class="form-control" id="pricingItemOrder" name="order" min="0" value="0">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Details / Subtitle</label>
+                            <textarea class="form-control" id="pricingItemDetails" name="details" rows="2"></textarea>
+                            <div class="form-text">Table: middle column. Cards: subtitle under title.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Price (RWF)</label>
+                            <input type="number" class="form-control" id="pricingItemPrice" name="price_amount" min="0">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Price Display Override</label>
+                            <input type="text" class="form-control" id="pricingItemPriceDisplay" name="price_display" placeholder="From 600,000">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Options Heading</label>
+                            <input type="text" class="form-control" id="pricingItemOptionsHeading" name="options_heading" value="Options">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Book Button Text</label>
+                            <input type="text" class="form-control" id="pricingItemBookBtn" name="book_button_text" value="Book">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Card Options (one per line)</label>
+                            <textarea class="form-control" id="pricingItemOptions" name="options_text" rows="4" placeholder="Title|Price|Description"></textarea>
+                            <div class="form-text">Cards only. Format: <code>Name|120,000 Rwf|Short description</code></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold small text-muted text-uppercase">WhatsApp Message (optional)</label>
+                            <textarea class="form-control" id="pricingItemWhatsapp" name="whatsapp_message" rows="2"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="pricingItemPublished" name="is_published" checked>
+                                <label class="form-check-label fw-semibold" for="pricingItemPublished">Published</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top p-3 justify-content-between gap-2 flex-shrink-0 bg-white">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-warning rounded-pill px-4 fw-bold text-dark" id="pricingItemSubmitBtn">Save Package</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="pricingGroupDeleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-body p-4">
+                <p class="mb-0">Delete section <strong id="deletePricingGroupName"></strong> and all its packages?</p>
+            </div>
+            <div class="modal-footer border-top p-3 gap-2">
+                <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger rounded-pill fw-bold" id="confirmDeletePricingGroupBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="pricingItemDeleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-body p-4">
+                <p class="mb-0">Delete package <strong id="deletePricingItemName"></strong>?</p>
+            </div>
+            <div class="modal-footer border-top p-3 gap-2">
+                <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger rounded-pill fw-bold" id="confirmDeletePricingItemBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>

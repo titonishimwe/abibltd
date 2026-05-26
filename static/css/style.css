@@ -1,0 +1,244 @@
+/* ABIB Real Estate Global Styles */
+:root {
+    --abib-yellow: #F2E500;
+    --abib-dark: #121A2F;
+    --abib-blue: #0A2540;
+    --abib-gray: #F7F9FC;
+    --abib-text: #4A5568;
+    --abib-white: #ffffff;
+    --primary: var(--abib-blue);
+    --secondary: #6B7280;
+    
+    --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+    --hover-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+    font-family: 'Outfit', sans-serif;
+    background-color: var(--abib-gray);
+    color: var(--abib-text);
+    line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--abib-dark);
+    font-weight: 700;
+}
+
+/* Typography Utilities */
+.fw-800 { font-weight: 800; }
+.fw-600 { font-weight: 600; }
+.text-yellow { color: var(--abib-yellow); }
+.text-dark { color: var(--abib-dark); }
+.tracking-wider { letter-spacing: 0.05em; }
+.x-small { font-size: 0.75rem; }
+.bg-primary-soft {
+    background-color: rgba(10, 37, 64, 0.1) !important;
+}
+
+/* Navbar */
+.navbar {
+    transition: var(--transition);
+}
+.nav-link {
+    color: var(--abib-dark) !important;
+    position: relative;
+    padding-bottom: 5px;
+}
+.nav-link::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 2px;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: var(--abib-yellow);
+    transition: var(--transition);
+}
+.nav-link:hover::after {
+    width: 80%;
+}
+.dropdown-menu {
+    border-radius: 12px;
+    padding: 10px;
+}
+.dropdown-item {
+    padding: 8px 16px;
+    font-weight: 500;
+    transition: var(--transition);
+}
+.dropdown-item:hover {
+    background-color: var(--abib-gray);
+    color: var(--abib-blue);
+}
+
+/* Buttons */
+.btn {
+    font-weight: 600;
+    padding: 10px 24px;
+    border-radius: 8px;
+    transition: var(--transition);
+}
+.btn-warning {
+    background-color: var(--abib-yellow);
+    border-color: var(--abib-yellow);
+    color: var(--abib-dark);
+}
+.btn-warning:hover {
+    background-color: #E5D800;
+    border-color: #E5D800;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(242, 229, 0, 0.3);
+}
+
+/* Hero Section */
+.hero-section {
+    position: relative;
+    background-size: cover;
+    background-position: center;
+    background-attachment: scroll;
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+}
+
+@media (min-width: 992px) {
+    .hero-section {
+        background-attachment: fixed;
+    }
+}
+.hero-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(to right, rgba(10, 37, 64, 0.9), rgba(10, 37, 64, 0.4));
+}
+
+/* Smart Search Bar */
+.search-box {
+    background: var(--abib-white);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+}
+.search-box .form-control, .search-box .form-select {
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-weight: 500;
+}
+.search-box .form-control:focus, .search-box .form-select:focus {
+    box-shadow: none;
+    border-color: var(--abib-blue);
+}
+
+/* Property Cards */
+.property-card {
+    background: var(--abib-white);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+    transition: var(--transition);
+    height: 100%;
+    border: 1px solid rgba(0,0,0,0.02);
+}
+.property-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--hover-shadow);
+}
+.property-img-wrapper {
+    position: relative;
+    overflow: hidden;
+    height: 240px;
+}
+.property-img-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+.property-card:hover .property-img-wrapper img {
+    transform: scale(1.05);
+}
+.status-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    z-index: 2;
+}
+.status-sale { background: #E11D48; color: white; }
+.status-rent { background: var(--abib-blue); color: white; }
+.status-featured { background: var(--abib-yellow); color: var(--abib-dark); top: 15px; right: 15px; left: auto; }
+
+.property-price {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--abib-blue);
+}
+.property-features {
+    display: flex;
+    gap: 15px;
+    color: var(--secondary);
+    font-size: 0.9rem;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+}
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Category Cards */
+.category-card {
+    display: block;
+    text-decoration: none;
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    height: 200px;
+}
+.category-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+.category-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 20px;
+    color: white;
+}
+.category-card:hover img {
+    transform: scale(1.1);
+}
+.category-card h3 {
+    color: white;
+    margin: 0;
+    font-size: 1.4rem;
+}
+
+/* Footer Custom */
+.custom-newsletter .form-control {
+    border-right: none;
+}
+.custom-newsletter .form-control:focus {
+    box-shadow: none;
+    border-color: var(--abib-yellow);
+}
+.footer-links a:hover {
+    color: var(--abib-yellow) !important;
+    padding-left: 5px;
+    transition: var(--transition);
+}

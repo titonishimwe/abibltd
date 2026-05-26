@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="bg-primary text-white py-5 page-hero">
+    <div class="container py-3 py-md-4 text-center">
+        <h1 class="display-4 fw-800">ABIB Media</h1>
+        <p class="lead opacity-75 mb-0">Professional Photography, Videography & Branding</p>
+    </div>
+</div>
+
+<div class="container py-4 py-md-5 page-content">
+    
+    <!-- Services Overview -->
+    <div class="text-center mb-5">
+        <span class="text-warning fw-bold tracking-wider text-uppercase small">Our Expertise</span>
+        <h2 class="display-6 fw-800">Visual Storytelling for Your Brand</h2>
+    </div>
+
+    <div class="row g-3 g-md-4 mb-4 mb-md-5 pb-4 pb-md-5 border-bottom media-services-grid">
+        <div class="col-6 col-lg-3 text-center">
+            <div class="bg-light rounded-circle d-inline-flex p-4 mb-3">
+                <i class="bi bi-camera fs-1 text-primary"></i>
+            </div>
+            <h4 class="fw-bold">Photography</h4>
+            <p class="text-muted small">Corporate events, portraits, product photography, and more.</p>
+        </div>
+        <div class="col-6 col-lg-3 text-center">
+            <div class="bg-light rounded-circle d-inline-flex p-4 mb-3">
+                <i class="bi bi-camera-reels fs-1 text-primary"></i>
+            </div>
+            <h4 class="fw-bold">Videography</h4>
+            <p class="text-muted small">Promotional videos, event coverage, and social media content.</p>
+        </div>
+        <div class="col-6 col-lg-3 text-center">
+            <div class="bg-light rounded-circle d-inline-flex p-4 mb-3">
+                <i class="bi bi-broadcast fs-1 text-primary"></i>
+            </div>
+            <h4 class="fw-bold">Livestreaming</h4>
+            <p class="text-muted small">High-quality live broadcasts for conferences and events.</p>
+        </div>
+        <div class="col-6 col-lg-3 text-center">
+            <div class="bg-light rounded-circle d-inline-flex p-4 mb-3">
+                <i class="bi bi-palette fs-1 text-primary"></i>
+            </div>
+            <h4 class="fw-bold">Branding</h4>
+            <p class="text-muted small">Graphic design, logo creation, and corporate identity.</p>
+        </div>
+    </div>
+
+    <!-- Portfolio Section -->
+    {% comment %} <div class="mb-5 pb-5 border-bottom">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <span class="text-warning fw-bold tracking-wider text-uppercase small">Our Work</span>
+                <h2 class="display-6 fw-800 mb-0">Recent Portfolio</h2>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <!-- Portfolio Item 1 -->
+            <div class="col-md-4">
+                <div class="position-relative overflow-hidden rounded-4 shadow-sm group">
+                    <img src="https://images.unsplash.com/photo-1511895426328-dc8714191300?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Wedding Photography" class="img-fluid w-100" style="height: 250px; object-fit: cover; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    <div class="position-absolute bottom-0 start-0 w-100 p-3 bg-dark bg-opacity-50 text-white">
+                        <h6 class="fw-bold mb-0">Wedding Photography</h6>
+                    </div>
+                </div>
+            </div>
+            <!-- Portfolio Item 2 -->
+            <div class="col-md-4">
+                <div class="position-relative overflow-hidden rounded-4 shadow-sm">
+                    <img src="https://images.unsplash.com/photo-1505373877841-8d25f7d46678?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Corporate Event" class="img-fluid w-100" style="height: 250px; object-fit: cover; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    <div class="position-absolute bottom-0 start-0 w-100 p-3 bg-dark bg-opacity-50 text-white">
+                        <h6 class="fw-bold mb-0">Corporate Conference Livestream</h6>
+                    </div>
+                </div>
+            </div>
+            <!-- Portfolio Item 3 -->
+            <div class="col-md-4">
+                <div class="position-relative overflow-hidden rounded-4 shadow-sm">
+                    <img src="https://images.unsplash.com/photo-1600607686527-6fb886090705?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Branding" class="img-fluid w-100" style="height: 250px; object-fit: cover; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    <div class="position-absolute bottom-0 start-0 w-100 p-3 bg-dark bg-opacity-50 text-white">
+                        <h6 class="fw-bold mb-0">Product Branding & Design</h6>
+                    </div>
+                </div>
+            </div>
+            <!-- Portfolio Item 4 -->
+            <div class="col-md-8">
+                <div class="position-relative overflow-hidden rounded-4 shadow-sm">
+                    <img src="https://images.unsplash.com/photo-1533240332313-0bc499f52d00?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Promo Video" class="img-fluid w-100" style="height: 250px; object-fit: cover; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    <div class="position-absolute top-50 start-50 translate-middle">
+                        <i class="bi bi-play-circle-fill text-white opacity-75" style="font-size: 4rem;"></i>
+                    </div>
+                    <div class="position-absolute bottom-0 start-0 w-100 p-3 bg-dark bg-opacity-50 text-white">
+                        <h6 class="fw-bold mb-0">Promotional Videography</h6>
+                    </div>
+                </div>
+            </div>
+            <!-- Portfolio Item 5 -->
+            <div class="col-md-4">
+                <div class="position-relative overflow-hidden rounded-4 shadow-sm">
+                    <img src="https://images.unsplash.com/photo-1542038784456-1ea8e935640e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Portraits" class="img-fluid w-100" style="height: 250px; object-fit: cover; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    <div class="position-absolute bottom-0 start-0 w-100 p-3 bg-dark bg-opacity-50 text-white">
+                        <h6 class="fw-bold mb-0">Professional Portraits</h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> {% endcomment %}
+
+    {% include 'partials/pricing_section.html' %}
+    <!-- Booking CTA -->
+    <div class="text-center bg-light p-4 p-md-5 rounded-4 border page-cta-full">
+        <h3 class="fw-bold mb-3">Ready to Capture Your Next Moment?</h3>
+        <p class="text-muted mb-4">Contact us to discuss your project or request a custom package tailored to your needs.</p>
+        <a href="https://wa.me/250783558316?text=Hello%20ABIB%20Media%2C%20I%20would%20like%20to%20discuss%20a%20custom%20media%20project." target="_blank" rel="noopener" class="btn btn-warning btn-lg px-4 px-md-5 fw-bold shadow-sm rounded-pill w-100 w-md-auto"><i class="bi bi-whatsapp me-2"></i> Contact on WhatsApp</a>
+    </div>
+</div>
+{% endblock %}

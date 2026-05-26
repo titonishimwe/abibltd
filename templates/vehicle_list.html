@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="bg-light py-4 py-md-5">
+    <div class="container page-content">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none text-muted">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Vehicles</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4">
+            <!-- Sidebar Filters -->
+            <div class="col-lg-3 listing-sidebar">
+                <div class="bg-white p-4 rounded-4 shadow-sm mb-4">
+                    <h5 class="fw-bold mb-4">Smart Filters</h5>
+                    <form action="#" method="GET">
+                        <!-- Vehicle Type -->
+                        <div class="mb-4">
+                            <label class="form-label text-muted small fw-bold tracking-wider">TYPE</label>
+                            <select class="form-select border-0 bg-light" name="type">
+                                <option value="">All Vehicles</option>
+                                <option value="car">Cars</option>
+                                <option value="motorcycle">Motorcycles</option>
+                                <option value="truck">Trucks</option>
+                                <option value="van">Vans</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Purpose -->
+                        <div class="mb-4">
+                            <label class="form-label text-muted small fw-bold tracking-wider">PURPOSE</label>
+                            <div class="d-flex gap-2">
+                                <input type="radio" class="btn-check" name="purpose" id="sale" value="sale">
+                                <label class="btn btn-outline-primary flex-fill" for="sale">Buy</label>
+
+                                <input type="radio" class="btn-check" name="purpose" id="rent" value="rent">
+                                <label class="btn btn-outline-primary flex-fill" for="rent">Rent</label>
+                            </div>
+                        </div>
+
+                        <!-- Make/Brand -->
+                        <div class="mb-4">
+                            <label class="form-label text-muted small fw-bold tracking-wider">MAKE</label>
+                            <select class="form-select border-0 bg-light" name="make">
+                                <option value="">All Makes</option>
+                                <option value="toyota">Toyota</option>
+                                <option value="hyundai">Hyundai</option>
+                                <option value="mercedes">Mercedes-Benz</option>
+                                <option value="volkswagen">Volkswagen</option>
+                            </select>
+                        </div>
+
+                        <!-- Price Range -->
+                        <div class="mb-4">
+                            <label class="form-label text-muted small fw-bold tracking-wider">PRICE RANGE (RWF)</label>
+                            <div class="d-flex gap-2">
+                                <input type="number" class="form-control border-0 bg-light" placeholder="Min" name="min_price">
+                                <input type="number" class="form-control border-0 bg-light" placeholder="Max" name="max_price">
+                            </div>
+                        </div>
+
+                        <!-- Year -->
+                        <div class="mb-4">
+                            <label class="form-label text-muted small fw-bold tracking-wider">YEAR</label>
+                            <div class="d-flex gap-2">
+                                <select class="form-select border-0 bg-light" name="min_year">
+                                    <option value="">From</option>
+                                    <option value="2010">2010</option>
+                                    <option value="2015">2015</option>
+                                    <option value="2020">2020</option>
+                                </select>
+                                <select class="form-select border-0 bg-light" name="max_year">
+                                    <option value="">To</option>
+                                    <option value="2024">2024</option>
+                                    <option value="2025">2025</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Transmission -->
+                        <div class="mb-4">
+                            <label class="form-label text-muted small fw-bold tracking-wider">TRANSMISSION</label>
+                            <select class="form-select border-0 bg-light" name="transmission">
+                                <option value="">Any</option>
+                                <option value="automatic">Automatic</option>
+                                <option value="manual">Manual</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-warning w-100 fw-bold">Apply Filters</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Main Listing Area -->
+            <div class="col-lg-9">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="h4 fw-bold mb-0">Showing 1-10 of 45 Vehicles</h2>
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="text-muted small text-nowrap">Sort by:</label>
+                        <select class="form-select border-0 shadow-sm">
+                            <option>Newest First</option>
+                            <option>Price: Low to High</option>
+                            <option>Price: High to Low</option>
+                            <option>Year: Newest</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Vehicle 1 -->
+                    <div class="col-md-6">
+                        <div class="property-card h-100">
+                            <div class="property-img-wrapper">
+                                <span class="status-badge status-sale">For Sale</span>
+                                <img src="https://images.unsplash.com/photo-1590362891991-f776e747a588?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Toyota RAV4">
+                            </div>
+                            <div class="p-4">
+                                <div class="text-muted small mb-2"><i class="bi bi-geo-alt"></i> Kigali</div>
+                                <h4 class="fw-bold mb-3"><a href="#" class="text-dark text-decoration-none">Toyota RAV4 2020</a></h4>
+                                <div class="property-price mb-3">25,000,000 RWF</div>
+                                <div class="property-features">
+                                    <div class="feature-item"><i class="bi bi-speedometer2 text-yellow fs-5"></i> 45,000 km</div>
+                                    <div class="feature-item"><i class="bi bi-gear text-yellow fs-5"></i> Auto</div>
+                                    <div class="feature-item"><i class="bi bi-fuel-pump text-yellow fs-5"></i> Petrol</div>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-white border-top-0 px-4 pb-4 pt-0 d-flex gap-2">
+                                <a href="#" class="btn btn-dark w-100">Details</a>
+                                <a href="#" class="btn btn-success px-3"><i class="bi bi-whatsapp"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Vehicle 2 -->
+                    <div class="col-md-6">
+                        <div class="property-card h-100">
+                            <div class="property-img-wrapper">
+                                <span class="status-badge status-rent">For Rent</span>
+                                <span class="status-badge status-featured"><i class="bi bi-star-fill"></i> Top Rated</span>
+                                <img src="https://images.unsplash.com/photo-1609521263047-f8f205293f24?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Hyundai Tucson">
+                            </div>
+                            <div class="p-4">
+                                <div class="text-muted small mb-2"><i class="bi bi-geo-alt"></i> Kigali Airport Pickup</div>
+                                <h4 class="fw-bold mb-3"><a href="#" class="text-dark text-decoration-none">Hyundai Tucson 2022</a></h4>
+                                <div class="property-price mb-3">50,000 RWF <span class="fs-6 text-muted fw-normal">/ day</span></div>
+                                <div class="property-features">
+                                    <div class="feature-item"><i class="bi bi-people text-yellow fs-5"></i> 5 Seats</div>
+                                    <div class="feature-item"><i class="bi bi-gear text-yellow fs-5"></i> Auto</div>
+                                    <div class="feature-item"><i class="bi bi-snow text-yellow fs-5"></i> AC</div>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-white border-top-0 px-4 pb-4 pt-0 d-flex gap-2">
+                                <a href="#" class="btn btn-dark w-100">Book Now</a>
+                                <a href="#" class="btn btn-success px-3"><i class="bi bi-whatsapp"></i></a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Vehicle 3 -->
+                    <div class="col-md-6">
+                        <div class="property-card h-100">
+                            <div class="property-img-wrapper">
+                                <span class="status-badge status-sale">For Sale</span>
+                                <img src="https://images.unsplash.com/photo-1620882814836-98a2870104e4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Mercedes Benz">
+                            </div>
+                            <div class="p-4">
+                                <div class="text-muted small mb-2"><i class="bi bi-geo-alt"></i> Nyarutarama, Kigali</div>
+                                <h4 class="fw-bold mb-3"><a href="#" class="text-dark text-decoration-none">Mercedes-Benz C-Class 2018</a></h4>
+                                <div class="property-price mb-3">35,000,000 RWF</div>
+                                <div class="property-features">
+                                    <div class="feature-item"><i class="bi bi-speedometer2 text-yellow fs-5"></i> 60,000 km</div>
+                                    <div class="feature-item"><i class="bi bi-gear text-yellow fs-5"></i> Auto</div>
+                                    <div class="feature-item"><i class="bi bi-fuel-pump text-yellow fs-5"></i> Petrol</div>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-white border-top-0 px-4 pb-4 pt-0 d-flex gap-2">
+                                <a href="#" class="btn btn-dark w-100">Details</a>
+                                <a href="#" class="btn btn-success px-3"><i class="bi bi-whatsapp"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <nav class="mt-5">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">Next</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

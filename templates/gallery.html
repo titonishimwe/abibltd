@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="bg-primary text-white py-5 page-hero">
+    <div class="container py-3 py-md-4 text-center">
+        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-3 text-uppercase tracking-wider">Showcase</span>
+        <h1 class="display-4 fw-800">Media & Services Gallery</h1>
+        <p class="lead opacity-75">Explore our professional portfolio across photography, videography, livestreaming, and IT solutions.</p>
+    </div>
+</div>
+
+<div class="container py-4 py-md-5 page-content">
+    <!-- Filter Navigation -->
+    <div class="d-flex flex-nowrap gap-2 mb-4 mb-md-5 pills-scroll px-1" id="galleryFilters">
+        {% for filter in gallery_filters %}
+        <button class="btn filter-btn {% if filter.slug == 'all' %}active{% endif %} px-4 py-2 rounded-pill fw-bold shadow-sm" data-filter="{{ filter.slug }}">
+            <i class="bi {{ filter.icon }} me-2"></i>{{ filter.label }}
+        </button>
+        {% endfor %}
+    </div>
+
+    <!-- Gallery Grid -->
+    <div class="row g-4" id="galleryGrid">
+        {% for item in gallery_items %}
+            {% include 'partials/gallery_item_card.html' %}
+        {% empty %}
+        <div class="col-12 text-center py-5 text-muted">
+            <i class="bi bi-images display-4 mb-3 d-block"></i>
+            <p class="mb-0">Gallery items will appear here once published by our team.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Custom Lightbox Modal -->
+<div id="lightboxModal" class="lightbox-modal">
+    <span class="lightbox-close" id="closeLightbox">&times;</span>
+    <div class="lightbox-content-wrapper">
+        <img id="lightboxImg" class="lightbox-img" src="" alt="">
+        <div class="lightbox-caption" id="lightboxCaption"></div>
+        <div class="text-center mt-3">
+            <a href="#" id="lightboxBookBtn" target="_blank" rel="noopener" class="btn btn-warning rounded-pill px-4 py-2 shadow-sm">
+                <i class="bi bi-whatsapp me-2"></i>Book / Inquire this Service
+            </a>
+        </div>
+    </div>
+    <a class="lightbox-prev" id="prevLightbox">&#10094;</a>
+    <a class="lightbox-next" id="nextLightbox">&#10095;</a>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const galleryItems = document.querySelectorAll('.gallery-item');
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const filterValue = btn.getAttribute('data-filter');
+                galleryItems.forEach(item => {
+                    const category = item.getAttribute('data-category');
+                    if (filterValue === 'all' || category === filterValue) {
+                        item.classList.remove('hidden-item');
+                    } else {
+                        item.classList.add('hidden-item');
+                    }
+                });
+            });
+        });
+
+        const lightbox = document.getElementById('lightboxModal');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxCaption = document.getElementById('lightboxCaption');
+        const lightboxBookBtn = document.getElementById('lightboxBookBtn');
+        const closeBtn = document.getElementById('closeLightbox');
+        const prevBtn = document.getElementById('prevLightbox');
+        const nextBtn = document.getElementById('nextLightbox');
+
+        function getVisibleItems() {
+            return Array.from(document.querySelectorAll('.gallery-item:not(.hidden-item) .gallery-img'));
+        }
+
+        let currentIndex = 0;
+        let visibleImages = [];
+
+        function getWhatsAppUrl(imgElement) {
+            const overlay = imgElement.closest('.gallery-img-container')?.querySelector('.gallery-overlay');
+            const bookBtn = overlay?.querySelector('[data-whatsapp-url]');
+            return bookBtn?.getAttribute('data-whatsapp-url') || bookBtn?.href || '#';
+        }
+
+        function openLightbox(imgElement) {
+            visibleImages = getVisibleItems();
+            currentIndex = visibleImages.indexOf(imgElement);
+            updateLightboxContent();
+            lightbox.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function updateLightboxContent() {
+            if (visibleImages.length === 0) return;
+            const currentImg = visibleImages[currentIndex];
+            lightboxImg.src = currentImg.src;
+            lightboxCaption.textContent = currentImg.alt;
+            lightboxBookBtn.href = getWhatsAppUrl(currentImg);
+        }
+
+        document.querySelectorAll('.gallery-img-container').forEach(container => {
+            const img = container.querySelector('.gallery-img');
+            const zoomBtn = container.querySelector('.zoom-btn');
+            if (img) img.addEventListener('click', () => openLightbox(img));
+            if (zoomBtn) zoomBtn.addEventListener('click', () => openLightbox(img));
+        });
+
+        function closeLightbox() {
+            lightbox.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        closeBtn.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+
+        function showNext() {
+            if (visibleImages.length <= 1) return;
+            currentIndex = (currentIndex + 1) % visibleImages.length;
+            updateLightboxContent();
+        }
+
+        function showPrev() {
+            if (visibleImages.length <= 1) return;
+            currentIndex = (currentIndex - 1 + visibleImages.length) % visibleImages.length;
+            updateLightboxContent();
+        }
+
+        nextBtn.addEventListener('click', showNext);
+        prevBtn.addEventListener('click', showPrev);
+
+        document.addEventListener('keydown', function(e) {
+            if (!lightbox.classList.contains('show')) return;
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowRight') showNext();
+            if (e.key === 'ArrowLeft') showPrev();
+        });
+    });
+</script>
+{% endblock %}

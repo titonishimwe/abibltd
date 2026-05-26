@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="bg-primary text-white py-5 page-hero">
+    <div class="container py-3 py-md-4">
+        <h1 class="display-4 fw-800">About ABIB Ltd</h1>
+        <p class="lead opacity-75 mb-0">Your trusted partner in digital and creative services.</p>
+    </div>
+</div>
+
+<div class="container py-4 py-md-5 page-content">
+    <div class="row g-4 g-lg-5">
+        <div class="col-lg-6 order-lg-1">
+            <h2 class="fw-bold mb-4">Our Vision</h2>
+            <p class="fs-5 text-muted mb-4">To become the leading digital and creative service hub that supports education, business operations, media production, and technology skills in Rwanda.</p>
+            
+            <h3 class="fw-bold mb-3 mt-5">What We Do</h3>
+            <p class="text-muted">Instead of random services, we have organized our expertise into clear, specialized divisions to serve you better:</p>
+            
+            <ul class="list-group list-group-flush mt-4">
+                <li class="list-group-item bg-transparent border-bottom-0 ps-0 mb-3">
+                    <h5 class="fw-bold text-dark"><i class="bi bi-box-seam text-warning me-2"></i> ABIB Supplies</h5>
+                    <p class="text-muted mb-0">Stationery, office materials, school materials, and our future digital procurement platform.</p>
+                </li>
+                <li class="list-group-item bg-transparent border-bottom-0 ps-0 mb-3">
+                    <h5 class="fw-bold text-dark"><i class="bi bi-camera-video text-warning me-2"></i> ABIB Media</h5>
+                    <p class="text-muted mb-0">Professional photography, videography, livestreaming, branding, and sound services.</p>
+                </li>
+                <li class="list-group-item bg-transparent border-bottom-0 ps-0">
+                    <h5 class="fw-bold text-dark"><i class="bi bi-laptop text-warning me-2"></i> ABIB Tech</h5>
+                    <p class="text-muted mb-0">IT support, computer maintenance, software installation, networking, and training.</p>
+                </li>
+            </ul>
+        </div>
+        <div class="col-lg-6 order-lg-2 about-image-block">
+            <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="About ABIB Ltd" class="img-fluid rounded-4 shadow-lg w-100">
+        </div>
+    </div>
+</div>
+{% endblock %}

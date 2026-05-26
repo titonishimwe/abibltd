@@ -1,0 +1,2073 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="bg-light min-vh-100 py-4 py-lg-5">
+    <div class="container">
+        <!-- Dashboard Header -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-5 gap-3">
+            <div>
+                <span class="badge bg-primary px-3 py-2 rounded-pill fw-bold text-uppercase tracking-wider mb-2">Management Console</span>
+                <h1 class="display-5 fw-800 text-dark mb-1">Admin Dashboard</h1>
+                <p class="text-muted mb-0">Overview, metrics, quotations, catalog, gallery, and packages — optimized for mobile review.</p>
+            </div>
+            <div>
+                <button onclick="window.location.reload();" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-bold shadow-sm">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Refresh Console
+                </button>
+            </div>
+        </div>
+
+        <!-- KPI Metrics Grid -->
+        <div class="row g-4 mb-5">
+            <!-- Card 1: Total Revenue -->
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card border-0 shadow-sm rounded-4 metric-card p-4 bg-white h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="icon-shape bg-success-soft rounded-3 p-3">
+                            <i class="bi bi-wallet2 text-success fs-3"></i>
+                        </div>
+                        <span class="text-success small fw-bold"><i class="bi bi-check-circle me-1"></i>Completed</span>
+                    </div>
+                    <h5 class="text-muted fw-bold small text-uppercase mb-1">Total Revenue</h5>
+                    <h2 class="fw-800 text-dark mb-0">{{ total_revenue|default:0|floatformat:"0" }} <span class="fs-6 fw-bold text-muted">RWF</span></h2>
+                </div>
+            </div>
+
+            <!-- Card 2: Total Quotations -->
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card border-0 shadow-sm rounded-4 metric-card p-4 bg-white h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="icon-shape bg-primary-soft rounded-3 p-3">
+                            <i class="bi bi-file-earmark-text text-primary fs-3"></i>
+                        </div>
+                        <span class="text-primary small fw-bold">All Requests</span>
+                    </div>
+                    <h5 class="text-muted fw-bold small text-uppercase mb-1">Total Quotes</h5>
+                    <h2 class="fw-800 text-dark mb-0">{{ total_quotes }} <span class="fs-6 fw-bold text-muted">Orders</span></h2>
+                </div>
+            </div>
+
+            <!-- Card 3: Pending Quotes -->
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card border-0 shadow-sm rounded-4 metric-card p-4 bg-white h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="icon-shape bg-warning-soft rounded-3 p-3">
+                            <i class="bi bi-clock-history text-warning fs-3"></i>
+                        </div>
+                        <span class="badge bg-warning text-dark px-2.5 py-1 rounded-pill fw-bold">{{ pending_quotes }} New</span>
+                    </div>
+                    <h5 class="text-muted fw-bold small text-uppercase mb-1">Pending Quotes</h5>
+                    <h2 class="fw-800 text-dark mb-0">{{ pending_quotes }} <span class="fs-6 fw-bold text-muted">Awaiting</span></h2>
+                </div>
+            </div>
+
+            <!-- Card 4: Catalog Products -->
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card border-0 shadow-sm rounded-4 metric-card p-4 bg-white h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="icon-shape bg-info-soft rounded-3 p-3">
+                            <i class="bi bi-box-seam text-info fs-3"></i>
+                        </div>
+                        <span class="text-info small fw-bold">{{ active_products }} / {{ total_products }} Active</span>
+                    </div>
+                    <h5 class="text-muted fw-bold small text-uppercase mb-1">Catalog items</h5>
+                    <h2 class="fw-800 text-dark mb-0">{{ total_products }} <span class="fs-6 fw-bold text-muted">Products</span></h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Management Navigation Tabs -->
+        <ul class="nav nav-pills gap-2 mb-4 justify-content-start" id="dashboardTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active px-4 py-2.5 rounded-pill fw-bold shadow-sm" id="contact-tab" data-bs-toggle="pill" data-bs-target="#contact-panel" type="button" role="tab" aria-controls="contact-panel" aria-selected="true">
+                    <i class="bi bi-envelope-paper me-2"></i>Contact Inbox
+                    {% if new_contact_messages %}<span class="badge bg-warning text-dark ms-1">{{ new_contact_messages }}</span>{% endif %}
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link px-4 py-2.5 rounded-pill fw-bold shadow-sm" id="quotes-tab" data-bs-toggle="pill" data-bs-target="#quotes-panel" type="button" role="tab" aria-controls="quotes-panel" aria-selected="false">
+                    <i class="bi bi-clipboard-check me-2"></i>Quotation Requests
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link px-4 py-2.5 rounded-pill fw-bold shadow-sm" id="products-tab" data-bs-toggle="pill" data-bs-target="#products-panel" type="button" role="tab" aria-controls="products-panel" aria-selected="false">
+                    <i class="bi bi-tags me-2"></i>Product Catalog
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link px-4 py-2.5 rounded-pill fw-bold shadow-sm" id="gallery-tab" data-bs-toggle="pill" data-bs-target="#gallery-panel" type="button" role="tab" aria-controls="gallery-panel" aria-selected="false">
+                    <i class="bi bi-images me-2"></i>Media Gallery
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link px-4 py-2.5 rounded-pill fw-bold shadow-sm" id="pricing-tab" data-bs-toggle="pill" data-bs-target="#pricing-panel" type="button" role="tab" aria-controls="pricing-panel" aria-selected="false">
+                    <i class="bi bi-currency-exchange me-2"></i>Packages &amp; Pricing
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link px-4 py-2.5 rounded-pill fw-bold shadow-sm" id="divisions-tab" data-bs-toggle="pill" data-bs-target="#divisions-panel" type="button" role="tab" aria-controls="divisions-panel" aria-selected="false">
+                    <i class="bi bi-grid-3x3-gap me-2"></i>Home Divisions
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab Panels -->
+        <div class="tab-content" id="dashboardTabsContent">
+
+            <!-- Tab: Contact Inbox -->
+            <div class="tab-pane fade show active" id="contact-panel" role="tabpanel" aria-labelledby="contact-tab">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                    <div class="p-4 border-bottom d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div>
+                            <h4 class="fw-bold text-dark mb-0"><i class="bi bi-envelope-paper me-2 text-primary"></i>Contact Messages</h4>
+                            <p class="small text-muted mb-0">{{ total_contact_messages }} total · {{ new_contact_messages }} new</p>
+                        </div>
+                        <input type="text" id="contactSearch" class="form-control rounded-pill form-control-sm border-0 bg-light px-3" placeholder="Search name or phone..." style="max-width: 260px;">
+                    </div>
+                    <div class="table-responsive table-mobile-scroll">
+                        <table class="table table-hover align-middle mb-0" id="contactMessagesTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">From</th>
+                                    <th>Subject</th>
+                                    <th>Phone</th>
+                                    <th>Status</th>
+                                    <th>Received</th>
+                                    <th class="text-end pe-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for msg in contact_messages %}
+                                <tr class="contact-msg-row" id="contact-row-{{ msg.id }}" data-name="{{ msg.name }} {{ msg.phone }}">
+                                    <td class="ps-4">
+                                        <div class="fw-bold text-dark">{{ msg.name }}</div>
+                                        {% if msg.email %}<div class="small text-muted">{{ msg.email }}</div>{% endif %}
+                                    </td>
+                                    <td><span class="badge bg-secondary-soft text-secondary rounded-pill px-3">{{ msg.get_subject_display }}</span></td>
+                                    <td>
+                                        {% if msg.phone %}
+                                        <a href="https://wa.me/{{ msg.phone }}" target="_blank" rel="noopener" class="text-decoration-none fw-semibold text-primary small">
+                                            <i class="bi bi-whatsapp text-success"></i> {{ msg.phone }}
+                                        </a>
+                                        {% else %}<span class="text-muted small">—</span>{% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm dropdown-toggle rounded-pill px-3 py-1 fw-bold contact-status-btn"
+                                                    id="contact-badge-{{ msg.id }}"
+                                                    data-bs-toggle="dropdown"
+                                                    data-status="{{ msg.status }}">{{ msg.get_status_display }}</button>
+                                            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-3 p-1">
+                                                <li><button type="button" class="dropdown-item rounded-2 py-2" onclick="changeContactStatus({{ msg.id }}, 'new')">New</button></li>
+                                                <li><button type="button" class="dropdown-item rounded-2 py-2" onclick="changeContactStatus({{ msg.id }}, 'read')">Read</button></li>
+                                                <li><button type="button" class="dropdown-item rounded-2 py-2" onclick="changeContactStatus({{ msg.id }}, 'responded')">Responded</button></li>
+                                            </ul>
+                                        </div>
+                                    </td>
+                                    <td class="small text-muted">{{ msg.created_at|date:"M d, Y H:i" }}</td>
+                                    <td class="text-end pe-4">
+                                        <div class="d-flex gap-1 justify-content-end flex-wrap">
+                                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="openContactModal({{ msg.id }})">
+                                                <i class="bi bi-eye me-1"></i> View
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="openContactWhatsApp({{ msg.id }})">
+                                                <i class="bi bi-whatsapp me-1"></i> WA
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-5 text-muted">
+                                        <i class="bi bi-inbox display-4 d-block mb-3"></i>
+                                        No contact messages yet. They appear here when visitors submit the form at /contact/.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab: Quotations Panel -->
+            <div class="tab-pane fade" id="quotes-panel" role="tabpanel" aria-labelledby="quotes-tab">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                    <div class="p-4 border-bottom d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <h4 class="fw-bold text-dark mb-0"><i class="bi bi-list-task me-2 text-primary"></i>Quotation List</h4>
+                        <div class="d-flex gap-2">
+                            <input type="text" id="quoteSearch" class="form-control rounded-pill px-3 py-2 form-control-sm border-0 bg-light" placeholder="Search client name..." style="max-width: 250px;">
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive table-mobile-scroll">
+                        <table class="table table-hover align-middle mb-0" id="quotesTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">ID</th>
+                                    <th>Client Info</th>
+                                    <th>WhatsApp</th>
+                                    <th>Estimated Value</th>
+                                    <th>Status</th>
+                                    <th>Order Date</th>
+                                    <th class="text-end pe-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for quote in quotations %}
+                                <tr class="quote-row" data-name="{{ quote.name }}">
+                                    <td class="ps-4 fw-bold text-muted">#{{ quote.id }}</td>
+                                    <td>
+                                        <div class="fw-bold text-dark">{{ quote.name }}</div>
+                                        {% if quote.email %}
+                                            <div class="small text-muted">{{ quote.email }}</div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="https://wa.me/{{ quote.whatsapp_number }}" target="_blank" class="text-decoration-none fw-bold text-primary">
+                                            <i class="bi bi-whatsapp me-1 text-success"></i> {{ quote.whatsapp_number }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-dark">{{ quote.total_amount|default:0 }} RWF</span>
+                                    </td>
+                                    <td>
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm dropdown-toggle rounded-pill px-3 py-1 fw-bold status-badge-btn" 
+                                                    id="badge-{{ quote.id }}"
+                                                    data-bs-toggle="dropdown" 
+                                                    aria-expanded="false"
+                                                    data-status="{{ quote.status }}">
+                                                {{ quote.status|capfirst }}
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-3 p-1">
+                                                <li>
+                                                    <button class="dropdown-item d-flex align-items-center gap-2 rounded-2 py-2" onclick="changeQuoteStatus({{ quote.id }}, 'pending')">
+                                                        <span class="status-indicator bg-warning"></span> Pending
+                                                    </button>
+                                                </li>
+                                                <li>
+                                                    <button class="dropdown-item d-flex align-items-center gap-2 rounded-2 py-2" onclick="changeQuoteStatus({{ quote.id }}, 'responded')">
+                                                        <span class="status-indicator bg-success"></span> Responded
+                                                    </button>
+                                                </li>
+                                                <li>
+                                                    <button class="dropdown-item d-flex align-items-center gap-2 rounded-2 py-2" onclick="changeQuoteStatus({{ quote.id }}, 'cancelled')">
+                                                        <span class="status-indicator bg-secondary"></span> Cancelled
+                                                    </button>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </td>
+                                    <td class="small text-muted">
+                                        {{ quote.created_at|date:"M d, Y" }}
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="d-flex gap-1 justify-content-end flex-wrap">
+                                            <a href="{% url 'proforma_invoice' quote.id %}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                                                <i class="bi bi-file-earmark-pdf me-1"></i> Proforma
+                                            </a>
+                                            <button class="btn btn-sm btn-outline-primary rounded-pill px-3" 
+                                                    onclick="openQuoteModal({{ quote.id }}, '{{ quote.name }}', '{{ quote.total_amount }}', '{{ quote.notes|escapejs|default:"" }}')"
+                                                    id="view-btn-{{ quote.id }}"
+                                                    data-items="[ {% for item in quote.items.all %}{&quot;name&quot;:&quot;{{ item.product_name }}&quot;,&quot;price&quot;:{{ item.price }},&quot;quantity&quot;:{{ item.quantity }},&quot;unit&quot;:&quot;{{ item.unit_label|default:item.product.get_unit_label|default:"" }}&quot;,&quot;packaging&quot;:&quot;{{ item.packaging_detail|escapejs }}&quot;}{% if not forloop.last %},{% endif %}{% endfor %} ]">
+                                                <i class="bi bi-eye-fill me-1"></i> Items
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-5 text-muted">
+                                        <i class="bi bi-folder2-open display-4 mb-3 d-block text-muted"></i>
+                                        No quotation requests found in the system.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Product Catalog Panel -->
+            <div class="tab-pane fade" id="products-panel" role="tabpanel" aria-labelledby="products-tab">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                    <div class="p-4 border-bottom d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <h4 class="fw-bold text-dark mb-0"><i class="bi bi-box-seam me-2 text-primary"></i>Stationery Products</h4>
+                        <div class="d-flex gap-2 flex-wrap align-items-center">
+                            <input type="text" id="productSearch" class="form-control rounded-pill px-3 py-2 form-control-sm border-0 bg-light" placeholder="Search product name..." style="max-width: 250px;">
+                            <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm" onclick="openProductFormModal('create')">
+                                <i class="bi bi-plus-lg me-1"></i> Add Product
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive table-mobile-scroll">
+                        <table class="table table-hover align-middle mb-0" id="productsTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Product Image</th>
+                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Sale Unit</th>
+                                    <th>Availability</th>
+                                    <th class="text-end pe-4">Catalog Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in products %}
+                                <tr class="product-row" id="product-row-{{ product.id }}" data-name="{{ product.name }}" data-product-id="{{ product.id }}">
+                                    <td class="ps-4">
+                                        <img src="{{ product.get_image_url }}" alt="{{ product.name }}" class="rounded-3 shadow-sm border" style="width: 50px; height: 50px; object-fit: cover;">
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold text-dark">{{ product.name }}</div>
+                                        <div class="small text-muted">{{ product.short_description }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary-soft text-secondary px-3 py-1 rounded-pill fw-bold">{{ product.category.name }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-dark">{{ product.price }} RWF</span>
+                                    </td>
+                                    <td class="text-muted small">
+                                        <span class="fw-semibold text-dark">{{ product.get_unit_label }}</span>
+                                        {% if product.short_description %}
+                                        <span class="d-block x-small">{{ product.short_description }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input product-toggle" 
+                                                   type="checkbox" 
+                                                   role="switch" 
+                                                   id="toggle-{{ product.id }}"
+                                                   {% if product.is_available %}checked{% endif %}
+                                                   onchange="toggleProductAvailability({{ product.id }})">
+                                            <label class="form-check-label small text-muted" id="label-toggle-{{ product.id }}">
+                                                {% if product.is_available %}Available{% else %}Hidden{% endif %}
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="d-flex gap-1 justify-content-end flex-wrap">
+                                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="openProductFormModal('edit', {{ product.id }})">
+                                                <i class="bi bi-pencil me-1"></i> Edit
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="confirmDeleteProduct({{ product.id }}, '{{ product.name|escapejs }}')">
+                                                <i class="bi bi-trash me-1"></i> Delete
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-5 text-muted">
+                                        <i class="bi bi-basket display-4 mb-3 d-block text-muted"></i>
+                                        No stationery products registered in the database.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Media Gallery Panel -->
+            <div class="tab-pane fade" id="gallery-panel" role="tabpanel" aria-labelledby="gallery-tab">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                    <div class="p-4 border-bottom d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div>
+                            <h4 class="fw-bold text-dark mb-0"><i class="bi bi-images me-2 text-primary"></i>Media Gallery</h4>
+                            <p class="small text-muted mb-0 mt-1">{{ published_gallery|default:0 }} published of {{ total_gallery|default:0 }} items</p>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap align-items-center">
+                            <input type="text" id="gallerySearch" class="form-control rounded-pill px-3 py-2 form-control-sm border-0 bg-light" placeholder="Search title..." style="max-width: 250px;">
+                            <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm" onclick="openGalleryFormModal('create')">
+                                <i class="bi bi-plus-lg me-1"></i> Add Gallery Item
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive table-mobile-scroll">
+                        <table class="table table-hover align-middle mb-0" id="galleryTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Preview</th>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Order</th>
+                                    <th>Published</th>
+                                    <th class="text-end pe-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in gallery_items %}
+                                <tr class="gallery-row" id="gallery-row-{{ item.id }}" data-name="{{ item.title }}" data-gallery-id="{{ item.id }}">
+                                    <td class="ps-4">
+                                        <img src="{{ item.get_image_url }}" alt="{{ item.title }}" class="rounded-3 shadow-sm border" style="width: 50px; height: 50px; object-fit: cover;">
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold text-dark">{{ item.title }}</div>
+                                        {% if item.description %}
+                                        <div class="small text-muted">{{ item.description }}</div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge {{ item.get_badge_class }} px-3 py-1 rounded-pill fw-bold">{{ item.get_badge_label }}</span>
+                                    </td>
+                                    <td class="text-muted fw-semibold">{{ item.order }}</td>
+                                    <td>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input gallery-toggle" type="checkbox" role="switch"
+                                                   id="gallery-toggle-{{ item.id }}"
+                                                   {% if item.is_published %}checked{% endif %}
+                                                   onchange="toggleGalleryPublish({{ item.id }})">
+                                            <label class="form-check-label small text-muted" id="label-gallery-toggle-{{ item.id }}">
+                                                {% if item.is_published %}Published{% else %}Hidden{% endif %}
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="d-flex gap-1 justify-content-end flex-wrap">
+                                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="openGalleryFormModal('edit', {{ item.id }})">
+                                                <i class="bi bi-pencil me-1"></i> Edit
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="confirmDeleteGalleryItem({{ item.id }}, '{{ item.title|escapejs }}')">
+                                                <i class="bi bi-trash me-1"></i> Delete
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-5 text-muted">
+                                        <i class="bi bi-images display-4 mb-3 d-block text-muted"></i>
+                                        No gallery items yet. Add your first portfolio entry.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            {% include 'partials/dashboard_pricing.html' %}
+            {% include 'partials/dashboard_divisions.html' %}
+        </div>
+    </div>
+</div>
+
+<!-- Product Create/Edit Modal -->
+<div class="modal fade" id="productFormModal" tabindex="-1" aria-labelledby="productFormModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-bottom p-4">
+                <h5 class="modal-title fw-bold text-dark" id="productFormModalLabel">
+                    <i class="bi bi-box-seam text-primary me-2"></i><span id="productFormModalTitle">Add Product</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="productForm" class="dashboard-modal-form" enctype="multipart/form-data" novalidate>
+                <div class="modal-body p-4 pb-3">
+                    <input type="hidden" id="productFormId" name="product_id" value="">
+                    <div id="productFormErrors" class="alert alert-danger d-none rounded-3" role="alert"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="productCategory" class="form-label fw-bold small text-uppercase text-muted">Category</label>
+                            <select class="form-select" id="productCategory" name="category" required>
+                                <option value="">Select category...</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}">{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="productName" class="form-label fw-bold small text-uppercase text-muted">Product Name</label>
+                            <input type="text" class="form-control" id="productName" name="name" required maxlength="200">
+                        </div>
+                        <div class="col-12">
+                            <label for="productShortDesc" class="form-label fw-bold small text-uppercase text-muted">Packaging / Specs</label>
+                            <input type="text" class="form-control" id="productShortDesc" name="short_description" required maxlength="255" placeholder="e.g. 96 Pages, Ruled / 500 Sheets">
+                            <div class="form-text">Shown under product name on the proforma (not the Unit column).</div>
+                        </div>
+                        <div class="col-12">
+                            <label for="productDesc" class="form-label fw-bold small text-uppercase text-muted">Full Description</label>
+                            <textarea class="form-control" id="productDesc" name="description" rows="3" placeholder="Optional detailed description"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="productPrice" class="form-label fw-bold small text-uppercase text-muted">Unity Price (RWF)</label>
+                            <input type="number" class="form-control" id="productPrice" name="price" required min="0" step="1">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="productUnitType" class="form-label fw-bold small text-uppercase text-muted">Sale Unit</label>
+                            <select class="form-select" id="productUnitType" name="unit_type" required>
+                                <option value="piece">piece</option>
+                                <option value="box">Box</option>
+                                <option value="pack">Pack</option>
+                                <option value="ream">Ream</option>
+                                <option value="carton">Carton</option>
+                                <option value="dozen">Dozen</option>
+                                <option value="set">Set</option>
+                                <option value="roll">Roll</option>
+                                <option value="rim">Rim</option>
+                                <option value="pad">Pad</option>
+                                <option value="book">Book</option>
+                                <option value="bottle">Bottle</option>
+                                <option value="bag">Bag</option>
+                                <option value="cartridge">Cartridge</option>
+                                <option value="bundle">Bundle</option>
+                                <option value="other">Other</option>
+                            </select>
+                            <div class="form-text">How the item is counted on the invoice (Box, Ream, piece…).</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="productImage" class="form-label fw-bold small text-uppercase text-muted">Upload Image</label>
+                            <input type="file" class="form-control" id="productImage" name="image" accept="image/*">
+                            <div class="form-text">Optional. Leave empty when editing to keep current image.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="productImageUrl" class="form-label fw-bold small text-uppercase text-muted">Or Image URL</label>
+                            <input type="url" class="form-control" id="productImageUrl" name="image_url" placeholder="https://...">
+                        </div>
+                        <div class="col-12" id="productImagePreviewWrap" class="d-none">
+                            <label class="form-label fw-bold small text-uppercase text-muted">Current Preview</label>
+                            <div class="d-flex align-items-center gap-3">
+                                <img id="productImagePreview" src="" alt="Preview" class="rounded-3 border shadow-sm" style="width: 80px; height: 80px; object-fit: cover;">
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="productAvailable" name="is_available" checked>
+                                <label class="form-check-label fw-semibold" for="productAvailable">Available on storefront</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top p-3 justify-content-between gap-2 flex-shrink-0 bg-white">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold" id="productFormSubmitBtn">
+                        <i class="bi bi-check-lg me-1"></i> Save Product
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Product Delete Confirmation Modal -->
+<div class="modal fade" id="productDeleteModal" tabindex="-1" aria-labelledby="productDeleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-bottom p-4">
+                <h5 class="modal-title fw-bold text-dark" id="productDeleteModalLabel">
+                    <i class="bi bi-exclamation-triangle text-danger me-2"></i>Delete Product
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="mb-0 text-muted">Are you sure you want to permanently delete <strong id="deleteProductName" class="text-dark"></strong>? This cannot be undone.</p>
+            </div>
+            <div class="modal-footer border-top p-3 justify-content-end gap-2">
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger rounded-pill px-4 fw-bold" id="confirmDeleteProductBtn">
+                    <i class="bi bi-trash me-1"></i> Delete
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gallery Create/Edit Modal -->
+<div class="modal fade" id="galleryFormModal" tabindex="-1" aria-labelledby="galleryFormModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-bottom p-4">
+                <h5 class="modal-title fw-bold text-dark" id="galleryFormModalLabel">
+                    <i class="bi bi-images text-primary me-2"></i><span id="galleryFormModalTitle">Add Gallery Item</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="galleryForm" class="dashboard-modal-form" enctype="multipart/form-data" novalidate>
+                <div class="modal-body p-4 pb-3">
+                    <input type="hidden" id="galleryFormId" name="item_id" value="">
+                    <div id="galleryFormErrors" class="alert alert-danger d-none rounded-3" role="alert"></div>
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label for="galleryTitle" class="form-label fw-bold small text-uppercase text-muted">Title</label>
+                            <input type="text" class="form-control" id="galleryTitle" name="title" required maxlength="200">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="galleryOrder" class="form-label fw-bold small text-uppercase text-muted">Display Order</label>
+                            <input type="number" class="form-control" id="galleryOrder" name="order" min="0" value="0">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="galleryCategory" class="form-label fw-bold small text-uppercase text-muted">Category</label>
+                            <select class="form-select" id="galleryCategory" name="category" required>
+                                {% for value, label in gallery_category_choices %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="galleryBadge" class="form-label fw-bold small text-uppercase text-muted">Badge Label (optional)</label>
+                            <input type="text" class="form-control" id="galleryBadge" name="badge_label" maxlength="50" placeholder="e.g. IT Services, Studio">
+                        </div>
+                        <div class="col-12">
+                            <label for="galleryDescription" class="form-label fw-bold small text-uppercase text-muted">Short Description</label>
+                            <input type="text" class="form-control" id="galleryDescription" name="description" maxlength="255" placeholder="Optional caption or alt text">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="galleryImage" class="form-label fw-bold small text-uppercase text-muted">Upload Image</label>
+                            <input type="file" class="form-control" id="galleryImage" name="image" accept="image/*">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="galleryImageUrl" class="form-label fw-bold small text-uppercase text-muted">Or Image URL</label>
+                            <input type="url" class="form-control" id="galleryImageUrl" name="image_url" placeholder="/static/images/gallery/... or https://...">
+                        </div>
+                        <div class="col-12" id="galleryImagePreviewWrap" class="d-none">
+                            <label class="form-label fw-bold small text-uppercase text-muted">Current Preview</label>
+                            <img id="galleryImagePreview" src="" alt="Preview" class="rounded-3 border shadow-sm" style="width: 120px; height: 80px; object-fit: cover;">
+                        </div>
+                        <div class="col-12">
+                            <label for="galleryWhatsapp" class="form-label fw-bold small text-uppercase text-muted">WhatsApp Message (optional)</label>
+                            <textarea class="form-control" id="galleryWhatsapp" name="whatsapp_message" rows="3" placeholder="Leave blank for auto-generated inquiry text"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="galleryPublished" name="is_published" checked>
+                                <label class="form-check-label fw-semibold" for="galleryPublished">Published on public gallery</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top p-3 justify-content-between gap-2 flex-shrink-0 bg-white">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold" id="galleryFormSubmitBtn">
+                        <i class="bi bi-check-lg me-1"></i> Save Gallery Item
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% include 'partials/dashboard_pricing_modals.html' %}
+
+<!-- Gallery Delete Confirmation Modal -->
+<div class="modal fade" id="galleryDeleteModal" tabindex="-1" aria-labelledby="galleryDeleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-bottom p-4">
+                <h5 class="modal-title fw-bold text-dark" id="galleryDeleteModalLabel">
+                    <i class="bi bi-exclamation-triangle text-danger me-2"></i>Delete Gallery Item
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="mb-0 text-muted">Remove <strong id="deleteGalleryTitle" class="text-dark"></strong> from the gallery? This cannot be undone.</p>
+            </div>
+            <div class="modal-footer border-top p-3 justify-content-end gap-2">
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger rounded-pill px-4 fw-bold" id="confirmDeleteGalleryBtn">
+                    <i class="bi bi-trash me-1"></i> Delete
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contact Message Modal -->
+<div class="modal fade" id="contactDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-bottom p-4">
+                <h5 class="modal-title fw-bold"><i class="bi bi-envelope-open me-2 text-primary"></i>Contact Message</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="bg-light rounded-3 p-3 mb-4">
+                    <div class="row g-3 small">
+                        <div class="col-sm-6"><span class="text-muted">From</span><div class="fw-bold" id="contactModalName">—</div></div>
+                        <div class="col-sm-6"><span class="text-muted">Subject</span><div class="fw-bold" id="contactModalSubject">—</div></div>
+                        <div class="col-sm-6"><span class="text-muted">Phone</span><div class="fw-bold" id="contactModalPhone">—</div></div>
+                        <div class="col-sm-6"><span class="text-muted">Email</span><div class="fw-bold" id="contactModalEmail">—</div></div>
+                        <div class="col-12"><span class="text-muted">Received</span><div class="fw-bold" id="contactModalDate">—</div></div>
+                    </div>
+                </div>
+                <h6 class="fw-bold">Message</h6>
+                <p class="text-muted mb-0" id="contactModalBody" style="white-space: pre-wrap;"></p>
+            </div>
+            <div class="modal-footer border-top p-3 flex-wrap gap-2">
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+                <a href="#" id="contactModalReplyWa" target="_blank" rel="noopener" class="btn btn-outline-success rounded-pill px-4 fw-bold d-none">
+                    <i class="bi bi-whatsapp me-1"></i> Reply to Client
+                </a>
+                <a href="#" id="contactModalStaffWa" target="_blank" rel="noopener" class="btn btn-warning rounded-pill px-4 fw-bold text-dark">
+                    <i class="bi bi-whatsapp me-1"></i> Open in WhatsApp
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quotation Details Modal -->
+<div class="modal fade" id="quoteDetailsModal" tabindex="-1" aria-labelledby="quoteDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-fullscreen-sm-down">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-bottom p-4">
+                <h5 class="modal-title fw-bold text-dark" id="quoteDetailsModalLabel">
+                    <i class="bi bi-file-earmark-text text-primary me-2"></i>Quotation Items
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <!-- Client summary inside modal -->
+                <div class="bg-light p-3 rounded-3 mb-4">
+                    <div class="row">
+                        <div class="col-sm-6 mb-2 mb-sm-0">
+                            <span class="text-muted small">Client Name:</span>
+                            <div class="fw-bold text-dark" id="modalClientName">-</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <span class="text-muted small">Total Quotation Value:</span>
+                            <div class="fw-bold text-primary" id="modalTotalValue">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Items list table -->
+                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-cart3 me-1"></i>Selected Items:</h6>
+                <div class="table-responsive mb-4">
+                    <table class="table table-bordered align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product Item</th>
+                                <th class="text-end">Unit Price</th>
+                                <th class="text-center">Quantity</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modalItemsBody">
+                            <!-- Injected dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Client notes -->
+                <div id="modalNotesSection" class="d-none">
+                    <h6 class="fw-bold text-dark mb-2"><i class="bi bi-chat-left-text me-1"></i>Client Notes:</h6>
+                    <blockquote class="blockquote bg-light p-3 rounded-3 border-start border-warning border-4 small text-dark" id="modalClientNotes">
+                        <!-- Notes -->
+                    </blockquote>
+                </div>
+            </div>
+            <div class="modal-footer border-top p-3 justify-content-end">
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Close Details</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Dashboard Override Styles -->
+<style>
+    /* Light styles for dashboard */
+    .bg-success-soft {
+        background-color: rgba(25, 135, 84, 0.1) !important;
+    }
+    .bg-primary-soft {
+        background-color: rgba(10, 37, 64, 0.1) !important;
+    }
+    .bg-warning-soft {
+        background-color: rgba(255, 193, 7, 0.1) !important;
+    }
+    .bg-info-soft {
+        background-color: rgba(13, 202, 240, 0.1) !important;
+    }
+    .bg-secondary-soft {
+        background-color: rgba(108, 117, 125, 0.1) !important;
+    }
+    
+    .metric-card {
+        transition: var(--transition);
+        border: 1px solid rgba(0,0,0,0.03) !important;
+    }
+    .metric-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--hover-shadow) !important;
+    }
+    
+    /* Navigation sub-pills */
+    #dashboardTabs .nav-link {
+        background-color: var(--abib-white) !important;
+        color: var(--abib-dark) !important;
+        border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        transition: var(--transition) !important;
+    }
+    #dashboardTabs .nav-link::after {
+        display: none !important;
+    }
+    #dashboardTabs .nav-link.active {
+        background-color: var(--abib-blue) !important;
+        color: var(--abib-white) !important;
+        border-color: var(--abib-blue) !important;
+    }
+    #dashboardTabs .nav-link:hover:not(.active) {
+        background-color: var(--abib-gray) !important;
+        color: var(--abib-blue) !important;
+        transform: translateY(-2px) !important;
+    }
+
+    /* Status indicators inside dropdowns */
+    .status-indicator {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 5px;
+    }
+
+    /* Status badges styling */
+    .status-badge-btn {
+        border: none !important;
+    }
+    .status-badge-btn[data-status="pending"] {
+        background-color: rgba(255, 193, 7, 0.15) !important;
+        color: #b58100 !important;
+    }
+    .status-badge-btn[data-status="responded"] {
+        background-color: rgba(25, 135, 84, 0.15) !important;
+        color: #198754 !important;
+    }
+    .status-badge-btn[data-status="cancelled"] {
+        background-color: rgba(108, 117, 125, 0.15) !important;
+        color: #6c757d !important;
+    }
+    .contact-status-btn[data-status="new"] {
+        background-color: rgba(255, 193, 7, 0.15) !important;
+        color: #b58100 !important;
+    }
+    .contact-status-btn[data-status="read"] {
+        background-color: rgba(13, 202, 240, 0.15) !important;
+        color: #0a6ebd !important;
+    }
+    .contact-status-btn[data-status="responded"] {
+        background-color: rgba(25, 135, 84, 0.15) !important;
+        color: #198754 !important;
+    }
+
+    /* Scrollable modals: keep Save/Cancel footer visible (form wraps body + footer) */
+    .modal-dialog-scrollable .modal-content {
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100vh - 2rem);
+        overflow: hidden;
+    }
+    .modal-dialog-scrollable .modal-content > form {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+    }
+    .modal-dialog-scrollable .modal-content > form .modal-body {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .modal-dialog-scrollable .modal-content > form .modal-footer {
+        flex-shrink: 0;
+        background: var(--abib-white);
+        border-top: 1px solid rgba(0, 0, 0, 0.08) !important;
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+    }
+</style>
+
+<!-- Dashboard Management Script -->
+<script>
+    // --- CSRF Utility helper ---
+    function getCSRFToken() {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, 10) === 'csrftoken=') {
+                    cookieValue = decodeURIComponent(cookie.substring(10));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // --- Search Filters ---
+    document.addEventListener('DOMContentLoaded', function() {
+        // Quotation Search
+        const quoteSearch = document.getElementById('quoteSearch');
+        if (quoteSearch) {
+            quoteSearch.addEventListener('keyup', function() {
+                const query = this.value.toLowerCase();
+                document.querySelectorAll('.quote-row').forEach(row => {
+                    const name = row.getAttribute('data-name').toLowerCase();
+                    if (name.includes(query)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        // Product Search
+        const productSearch = document.getElementById('productSearch');
+        if (productSearch) {
+            productSearch.addEventListener('keyup', function() {
+                const query = this.value.toLowerCase();
+                document.querySelectorAll('.product-row').forEach(row => {
+                    const name = row.getAttribute('data-name').toLowerCase();
+                    row.style.display = name.includes(query) ? '' : 'none';
+                });
+            });
+        }
+
+        const contactSearch = document.getElementById('contactSearch');
+        if (contactSearch) {
+            contactSearch.addEventListener('keyup', function() {
+                const query = this.value.toLowerCase();
+                document.querySelectorAll('.contact-msg-row').forEach(row => {
+                    const name = row.getAttribute('data-name').toLowerCase();
+                    row.style.display = name.includes(query) ? '' : 'none';
+                });
+            });
+        }
+
+        const divisionSearch = document.getElementById('divisionSearch');
+        if (divisionSearch) {
+            divisionSearch.addEventListener('keyup', function() {
+                const q = this.value.toLowerCase();
+                document.querySelectorAll('.division-row').forEach(row => {
+                    row.style.display = row.getAttribute('data-name').toLowerCase().includes(q) ? '' : 'none';
+                });
+            });
+        }
+
+        const gallerySearch = document.getElementById('gallerySearch');
+        if (gallerySearch) {
+            gallerySearch.addEventListener('keyup', function() {
+                const query = this.value.toLowerCase();
+                document.querySelectorAll('.gallery-row').forEach(row => {
+                    const name = row.getAttribute('data-name').toLowerCase();
+                    row.style.display = name.includes(query) ? '' : 'none';
+                });
+            });
+        }
+    });
+
+    // --- Contact Inbox ---
+    let contactModalInstance = null;
+
+    function getContactModal() {
+        if (!contactModalInstance) {
+            contactModalInstance = new bootstrap.Modal(document.getElementById('contactDetailsModal'));
+        }
+        return contactModalInstance;
+    }
+
+    function fillContactModal(data) {
+        document.getElementById('contactModalName').textContent = data.name;
+        document.getElementById('contactModalSubject').textContent = data.subject_label;
+        document.getElementById('contactModalPhone').textContent = data.phone || '—';
+        document.getElementById('contactModalEmail').textContent = data.email || '—';
+        document.getElementById('contactModalDate').textContent = data.created_at;
+        document.getElementById('contactModalBody').textContent = data.message;
+        const staffWa = document.getElementById('contactModalStaffWa');
+        staffWa.href = data.company_whatsapp_url;
+        const replyWa = document.getElementById('contactModalReplyWa');
+        if (data.phone) {
+            replyWa.href = data.reply_whatsapp_url;
+            replyWa.classList.remove('d-none');
+        } else {
+            replyWa.classList.add('d-none');
+        }
+        const badge = document.getElementById(`contact-badge-${data.id}`);
+        if (badge && data.status !== 'new') {
+            badge.setAttribute('data-status', data.status);
+            badge.textContent = data.status.charAt(0).toUpperCase() + data.status.slice(1);
+        }
+    }
+
+    function openContactModal(messageId) {
+        fetch(`/dashboard/contact/${messageId}/`)
+            .then(r => r.json())
+            .then(res => {
+                if (!res.success) return alert('Could not load message.');
+                fillContactModal(res.message);
+                getContactModal().show();
+            });
+    }
+
+    function openContactWhatsApp(messageId) {
+        fetch(`/dashboard/contact/${messageId}/`)
+            .then(r => r.json())
+            .then(res => {
+                if (res.success && res.message.company_whatsapp_url) {
+                    window.open(res.message.company_whatsapp_url, '_blank', 'noopener');
+                }
+            });
+    }
+
+    function changeContactStatus(messageId, newStatus) {
+        fetch(`/dashboard/contact/${messageId}/status/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({ status: newStatus })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                const btn = document.getElementById(`contact-badge-${messageId}`);
+                if (btn) {
+                    btn.setAttribute('data-status', newStatus);
+                    btn.textContent = newStatus.charAt(0).toUpperCase() + newStatus.slice(1);
+                }
+            } else {
+                alert(data.error || 'Could not update status.');
+            }
+        });
+    }
+
+    // --- Quotation Status AJAX Trigger ---
+    function changeQuoteStatus(quoteId, newStatus) {
+        const url = `/dashboard/quotation/${quoteId}/status/`;
+        
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({ status: newStatus })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update badge text and datasets
+                const btn = document.getElementById(`badge-${quoteId}`);
+                btn.setAttribute('data-status', newStatus);
+                btn.textContent = newStatus.charAt(0).toUpperCase() + newStatus.slice(1);
+                
+                // Optional: show a quick success message banner
+                alert(`Quotation #${quoteId} set to '${newStatus}' successfully.`);
+            } else {
+                alert(`Error: ${data.error}`);
+            }
+        })
+        .catch(error => {
+            console.error('Error changing status:', error);
+            alert('Could not update status. Please try again.');
+        });
+    }
+
+    // --- Product Availability Switch AJAX Trigger ---
+    function toggleProductAvailability(productId) {
+        const url = `/dashboard/product/${productId}/toggle/`;
+        const toggleEl = document.getElementById(`toggle-${productId}`);
+        const labelEl = document.getElementById(`label-toggle-${productId}`);
+        
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update label
+                if (data.is_available) {
+                    labelEl.textContent = 'Available';
+                    toggleEl.checked = true;
+                } else {
+                    labelEl.textContent = 'Hidden';
+                    toggleEl.checked = false;
+                }
+            } else {
+                alert(`Error: ${data.error}`);
+                toggleEl.checked = !toggleEl.checked; // Revert switch toggle
+            }
+        })
+        .catch(error => {
+            console.error('Error toggling availability:', error);
+            alert('Could not toggle product availability.');
+            toggleEl.checked = !toggleEl.checked; // Revert
+        });
+    }
+
+    // --- Quotation Item Modal Generator ---
+    function openQuoteModal(quoteId, clientName, totalAmount, notes) {
+        const viewBtn = document.getElementById(`view-btn-${quoteId}`);
+        const items = JSON.parse(viewBtn.getAttribute('data-items'));
+        
+        // Fill client details
+        document.getElementById('modalClientName').textContent = clientName;
+        document.getElementById('modalTotalValue').textContent = `${parseFloat(totalAmount).toLocaleString()} RWF`;
+        
+        // Fill items list
+        const tbody = document.getElementById('modalItemsBody');
+        tbody.innerHTML = '';
+        
+        if (items && items.length > 0) {
+            items.forEach(item => {
+                const tr = document.createElement('tr');
+                const nameTd = document.createElement('td');
+                const spec = item.packaging ? `<span class="text-muted small d-block">${item.packaging}</span>` : '';
+                nameTd.innerHTML = `<div class="fw-bold text-dark">${item.name}</div>${spec}<span class="text-muted small">${item.quantity} × ${item.unit || 'piece'}</span>`;
+                
+                const priceTd = document.createElement('td');
+                priceTd.className = 'text-end fw-semibold text-dark';
+                priceTd.textContent = `${item.price.toLocaleString()} RWF`;
+                
+                const qtyTd = document.createElement('td');
+                qtyTd.className = 'text-center fw-bold';
+                qtyTd.textContent = item.quantity;
+                
+                const totalTd = document.createElement('td');
+                totalTd.className = 'text-end fw-bold text-primary';
+                totalTd.textContent = `${(item.price * item.quantity).toLocaleString()} RWF`;
+                
+                tr.appendChild(nameTd);
+                tr.appendChild(priceTd);
+                tr.appendChild(qtyTd);
+                tr.appendChild(totalTd);
+                tbody.appendChild(tr);
+            });
+        } else {
+            tbody.innerHTML = `<tr><td colspan="4" class="text-center py-3 text-muted">No items in this request</td></tr>`;
+        }
+
+        // Fill client notes
+        const notesSection = document.getElementById('modalNotesSection');
+        const notesEl = document.getElementById('modalClientNotes');
+        if (notes && notes.trim() !== '') {
+            notesEl.textContent = notes;
+            notesSection.classList.remove('d-none');
+        } else {
+            notesSection.classList.add('d-none');
+        }
+
+        // Display modal
+        const myModal = new bootstrap.Modal(document.getElementById('quoteDetailsModal'));
+        myModal.show();
+    }
+
+    // --- Product CRUD ---
+    let productFormMode = 'create';
+    let productFormModalInstance = null;
+    let productDeleteModalInstance = null;
+    let pendingDeleteProductId = null;
+
+    function getProductFormModal() {
+        if (!productFormModalInstance) {
+            productFormModalInstance = new bootstrap.Modal(document.getElementById('productFormModal'));
+        }
+        return productFormModalInstance;
+    }
+
+    function getProductDeleteModal() {
+        if (!productDeleteModalInstance) {
+            productDeleteModalInstance = new bootstrap.Modal(document.getElementById('productDeleteModal'));
+        }
+        return productDeleteModalInstance;
+    }
+
+    function clearProductFormErrors() {
+        const errEl = document.getElementById('productFormErrors');
+        errEl.classList.add('d-none');
+        errEl.innerHTML = '';
+    }
+
+    function showProductFormErrors(errors) {
+        const errEl = document.getElementById('productFormErrors');
+        let html = '<ul class="mb-0 ps-3">';
+        if (typeof errors === 'string') {
+            html += `<li>${errors}</li>`;
+        } else {
+            for (const [field, msgs] of Object.entries(errors)) {
+                const label = field === '__all__' ? 'General' : field.replace(/_/g, ' ');
+                msgs.forEach(msg => {
+                    html += `<li><strong>${label}:</strong> ${msg}</li>`;
+                });
+            }
+        }
+        html += '</ul>';
+        errEl.innerHTML = html;
+        errEl.classList.remove('d-none');
+    }
+
+    function resetProductForm() {
+        const form = document.getElementById('productForm');
+        form.reset();
+        document.getElementById('productFormId').value = '';
+        document.getElementById('productAvailable').checked = true;
+        document.getElementById('productImagePreviewWrap').classList.add('d-none');
+        clearProductFormErrors();
+    }
+
+    function openProductFormModal(mode, productId = null) {
+        productFormMode = mode;
+        resetProductForm();
+
+        const titleEl = document.getElementById('productFormModalTitle');
+        const submitBtn = document.getElementById('productFormSubmitBtn');
+
+        if (mode === 'create') {
+            titleEl.textContent = 'Add New Product';
+            submitBtn.innerHTML = '<i class="bi bi-plus-lg me-1"></i> Create Product';
+            getProductFormModal().show();
+            return;
+        }
+
+        titleEl.textContent = 'Edit Product';
+        submitBtn.innerHTML = '<i class="bi bi-check-lg me-1"></i> Save Changes';
+        submitBtn.disabled = true;
+
+        fetch(`/dashboard/product/${productId}/`)
+            .then(response => response.json())
+            .then(data => {
+                if (!data.success) {
+                    alert('Could not load product details.');
+                    return;
+                }
+                const p = data.product;
+                document.getElementById('productFormId').value = p.id;
+                document.getElementById('productCategory').value = p.category_id;
+                document.getElementById('productName').value = p.name;
+                document.getElementById('productShortDesc').value = p.short_description;
+                document.getElementById('productDesc').value = p.description || '';
+                document.getElementById('productPrice').value = p.price;
+                document.getElementById('productUnitType').value = p.unit_type || 'piece';
+                document.getElementById('productImageUrl').value = p.image_url || '';
+                document.getElementById('productAvailable').checked = p.is_available;
+
+                const previewWrap = document.getElementById('productImagePreviewWrap');
+                const previewImg = document.getElementById('productImagePreview');
+                const previewSrc = p.display_image_url || p.image_url;
+                if (previewSrc) {
+                    previewImg.src = previewSrc;
+                    previewWrap.classList.remove('d-none');
+                } else {
+                    previewWrap.classList.add('d-none');
+                }
+
+                getProductFormModal().show();
+            })
+            .catch(() => alert('Could not load product details.'))
+            .finally(() => { submitBtn.disabled = false; });
+    }
+
+    function buildProductFormData() {
+        const formData = new FormData();
+        formData.append('category', document.getElementById('productCategory').value);
+        formData.append('name', document.getElementById('productName').value.trim());
+        formData.append('short_description', document.getElementById('productShortDesc').value.trim());
+        formData.append('description', document.getElementById('productDesc').value.trim());
+        formData.append('price', document.getElementById('productPrice').value);
+        formData.append('unit_type', document.getElementById('productUnitType').value);
+        formData.append('image_url', document.getElementById('productImageUrl').value.trim());
+
+        const imageInput = document.getElementById('productImage');
+        if (imageInput.files.length > 0) {
+            formData.append('image', imageInput.files[0]);
+        }
+
+        if (document.getElementById('productAvailable').checked) {
+            formData.append('is_available', 'on');
+        }
+
+        return formData;
+    }
+
+    function formatProductPrice(price) {
+        return `${Number(price).toLocaleString()} RWF`;
+    }
+
+    function upsertProductRow(product) {
+        const existing = document.getElementById(`product-row-${product.id}`);
+        const imgSrc = product.display_image_url || product.image_url || '/static/images/placeholder.png';
+        const rowHtml = `
+            <td class="ps-4">
+                <img src="${imgSrc}" alt="${product.name}" class="rounded-3 shadow-sm border" style="width: 50px; height: 50px; object-fit: cover;">
+            </td>
+            <td>
+                <div class="fw-bold text-dark">${escapeHtml(product.name)}</div>
+                <div class="small text-muted">${escapeHtml(product.short_description)}</div>
+            </td>
+            <td>
+                <span class="badge bg-secondary-soft text-secondary px-3 py-1 rounded-pill fw-bold">${escapeHtml(product.category_name)}</span>
+            </td>
+            <td><span class="fw-bold text-dark">${formatProductPrice(product.price)}</span></td>
+            <td class="text-muted small">
+                <span class="fw-semibold text-dark">${escapeHtml(product.unit)}</span>
+                ${product.short_description ? `<span class="d-block x-small">${escapeHtml(product.short_description)}</span>` : ''}
+            </td>
+            <td>
+                <div class="form-check form-switch">
+                    <input class="form-check-input product-toggle" type="checkbox" role="switch"
+                           id="toggle-${product.id}" ${product.is_available ? 'checked' : ''}
+                           onchange="toggleProductAvailability(${product.id})">
+                    <label class="form-check-label small text-muted" id="label-toggle-${product.id}">
+                        ${product.is_available ? 'Available' : 'Hidden'}
+                    </label>
+                </div>
+            </td>
+            <td class="text-end pe-4">
+                <div class="d-flex gap-1 justify-content-end flex-wrap">
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="openProductFormModal('edit', ${product.id})">
+                        <i class="bi bi-pencil me-1"></i> Edit
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="confirmDeleteProduct(${product.id}, '${escapeJs(product.name)}')">
+                        <i class="bi bi-trash me-1"></i> Delete
+                    </button>
+                </div>
+            </td>
+        `;
+
+        if (existing) {
+            existing.setAttribute('data-name', product.name);
+            existing.innerHTML = rowHtml;
+            return;
+        }
+
+        const tbody = document.querySelector('#productsTable tbody');
+        const emptyRow = tbody.querySelector('tr:not(.product-row)');
+        if (emptyRow) emptyRow.remove();
+
+        const tr = document.createElement('tr');
+        tr.className = 'product-row';
+        tr.id = `product-row-${product.id}`;
+        tr.setAttribute('data-name', product.name);
+        tr.setAttribute('data-product-id', product.id);
+        tr.innerHTML = rowHtml;
+        tbody.insertBefore(tr, tbody.firstChild);
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function escapeJs(text) {
+        return String(text).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function confirmDeleteProduct(productId, productName) {
+        pendingDeleteProductId = productId;
+        document.getElementById('deleteProductName').textContent = productName;
+        getProductDeleteModal().show();
+    }
+
+    document.getElementById('productForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        clearProductFormErrors();
+
+        const submitBtn = document.getElementById('productFormSubmitBtn');
+        submitBtn.disabled = true;
+
+        const formData = buildProductFormData();
+        let url = '/dashboard/product/create/';
+        if (productFormMode === 'edit') {
+            const productId = document.getElementById('productFormId').value;
+            url = `/dashboard/product/${productId}/update/`;
+        }
+
+        fetch(url, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCSRFToken() },
+            body: formData
+        })
+        .then(response => response.json().then(data => ({ ok: response.ok, data })))
+        .then(({ ok, data }) => {
+            if (ok && data.success) {
+                upsertProductRow(data.product);
+                getProductFormModal().hide();
+                alert(data.message);
+            } else {
+                showProductFormErrors(data.errors || data.error || 'Could not save product.');
+            }
+        })
+        .catch(() => showProductFormErrors('Network error. Please try again.'))
+        .finally(() => { submitBtn.disabled = false; });
+    });
+
+    document.getElementById('confirmDeleteProductBtn').addEventListener('click', function() {
+        if (!pendingDeleteProductId) return;
+
+        const btn = this;
+        btn.disabled = true;
+
+        fetch(`/dashboard/product/${pendingDeleteProductId}/delete/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const row = document.getElementById(`product-row-${pendingDeleteProductId}`);
+                if (row) row.remove();
+                getProductDeleteModal().hide();
+                alert(data.message);
+                pendingDeleteProductId = null;
+
+                const tbody = document.querySelector('#productsTable tbody');
+                if (!tbody.querySelector('.product-row')) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-basket display-4 mb-3 d-block text-muted"></i>
+                                No stationery products registered in the database.
+                            </td>
+                        </tr>
+                    `;
+                }
+            } else {
+                alert(`Error: ${data.error || 'Could not delete product.'}`);
+            }
+        })
+        .catch(() => alert('Could not delete product. Please try again.'))
+        .finally(() => { btn.disabled = false; });
+    });
+
+    // --- Gallery CRUD ---
+    let galleryFormMode = 'create';
+    let galleryFormModalInstance = null;
+    let galleryDeleteModalInstance = null;
+    let pendingDeleteGalleryId = null;
+
+    function getGalleryFormModal() {
+        if (!galleryFormModalInstance) {
+            galleryFormModalInstance = new bootstrap.Modal(document.getElementById('galleryFormModal'));
+        }
+        return galleryFormModalInstance;
+    }
+
+    function getGalleryDeleteModal() {
+        if (!galleryDeleteModalInstance) {
+            galleryDeleteModalInstance = new bootstrap.Modal(document.getElementById('galleryDeleteModal'));
+        }
+        return galleryDeleteModalInstance;
+    }
+
+    function clearGalleryFormErrors() {
+        const errEl = document.getElementById('galleryFormErrors');
+        errEl.classList.add('d-none');
+        errEl.innerHTML = '';
+    }
+
+    function showGalleryFormErrors(errors) {
+        const errEl = document.getElementById('galleryFormErrors');
+        let html = '<ul class="mb-0 ps-3">';
+        if (typeof errors === 'string') {
+            html += `<li>${errors}</li>`;
+        } else {
+            for (const [field, msgs] of Object.entries(errors)) {
+                const label = field === '__all__' ? 'General' : field.replace(/_/g, ' ');
+                msgs.forEach(msg => { html += `<li><strong>${label}:</strong> ${msg}</li>`; });
+            }
+        }
+        html += '</ul>';
+        errEl.innerHTML = html;
+        errEl.classList.remove('d-none');
+    }
+
+    function resetGalleryForm() {
+        document.getElementById('galleryForm').reset();
+        document.getElementById('galleryFormId').value = '';
+        document.getElementById('galleryPublished').checked = true;
+        document.getElementById('galleryOrder').value = '0';
+        document.getElementById('galleryImagePreviewWrap').classList.add('d-none');
+        clearGalleryFormErrors();
+    }
+
+    function openGalleryFormModal(mode, itemId = null) {
+        galleryFormMode = mode;
+        resetGalleryForm();
+        const titleEl = document.getElementById('galleryFormModalTitle');
+        const submitBtn = document.getElementById('galleryFormSubmitBtn');
+
+        if (mode === 'create') {
+            titleEl.textContent = 'Add Gallery Item';
+            submitBtn.innerHTML = '<i class="bi bi-plus-lg me-1"></i> Create Item';
+            getGalleryFormModal().show();
+            return;
+        }
+
+        titleEl.textContent = 'Edit Gallery Item';
+        submitBtn.innerHTML = '<i class="bi bi-check-lg me-1"></i> Save Changes';
+        submitBtn.disabled = true;
+
+        fetch(`/dashboard/gallery/${itemId}/`)
+            .then(response => response.json())
+            .then(data => {
+                if (!data.success) {
+                    alert('Could not load gallery item.');
+                    return;
+                }
+                const item = data.item;
+                document.getElementById('galleryFormId').value = item.id;
+                document.getElementById('galleryTitle').value = item.title;
+                document.getElementById('galleryCategory').value = item.category;
+                document.getElementById('galleryBadge').value = item.badge_label || '';
+                document.getElementById('galleryDescription').value = item.description || '';
+                document.getElementById('galleryImageUrl').value = item.image_url || '';
+                document.getElementById('galleryWhatsapp').value = item.whatsapp_message || '';
+                document.getElementById('galleryOrder').value = item.order;
+                document.getElementById('galleryPublished').checked = item.is_published;
+
+                const previewWrap = document.getElementById('galleryImagePreviewWrap');
+                const previewImg = document.getElementById('galleryImagePreview');
+                if (item.display_image_url) {
+                    previewImg.src = item.display_image_url;
+                    previewWrap.classList.remove('d-none');
+                } else {
+                    previewWrap.classList.add('d-none');
+                }
+                getGalleryFormModal().show();
+            })
+            .catch(() => alert('Could not load gallery item.'))
+            .finally(() => { submitBtn.disabled = false; });
+    }
+
+    function buildGalleryFormData() {
+        const formData = new FormData();
+        formData.append('title', document.getElementById('galleryTitle').value.trim());
+        formData.append('category', document.getElementById('galleryCategory').value);
+        formData.append('badge_label', document.getElementById('galleryBadge').value.trim());
+        formData.append('description', document.getElementById('galleryDescription').value.trim());
+        formData.append('image_url', document.getElementById('galleryImageUrl').value.trim());
+        formData.append('whatsapp_message', document.getElementById('galleryWhatsapp').value.trim());
+        formData.append('order', document.getElementById('galleryOrder').value || '0');
+        const imageInput = document.getElementById('galleryImage');
+        if (imageInput.files.length > 0) {
+            formData.append('image', imageInput.files[0]);
+        }
+        if (document.getElementById('galleryPublished').checked) {
+            formData.append('is_published', 'on');
+        }
+        return formData;
+    }
+
+    function upsertGalleryRow(item) {
+        const existing = document.getElementById(`gallery-row-${item.id}`);
+        const imgSrc = item.display_image_url || item.image_url || '/static/images/placeholder.png';
+        const rowHtml = `
+            <td class="ps-4">
+                <img src="${imgSrc}" alt="${escapeHtml(item.title)}" class="rounded-3 shadow-sm border" style="width: 50px; height: 50px; object-fit: cover;">
+            </td>
+            <td>
+                <div class="fw-bold text-dark">${escapeHtml(item.title)}</div>
+                ${item.description ? `<div class="small text-muted">${escapeHtml(item.description)}</div>` : ''}
+            </td>
+            <td><span class="badge ${item.badge_class} px-3 py-1 rounded-pill fw-bold">${escapeHtml(item.badge_label)}</span></td>
+            <td class="text-muted fw-semibold">${item.order}</td>
+            <td>
+                <div class="form-check form-switch">
+                    <input class="form-check-input gallery-toggle" type="checkbox" role="switch"
+                           id="gallery-toggle-${item.id}" ${item.is_published ? 'checked' : ''}
+                           onchange="toggleGalleryPublish(${item.id})">
+                    <label class="form-check-label small text-muted" id="label-gallery-toggle-${item.id}">
+                        ${item.is_published ? 'Published' : 'Hidden'}
+                    </label>
+                </div>
+            </td>
+            <td class="text-end pe-4">
+                <div class="d-flex gap-1 justify-content-end flex-wrap">
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="openGalleryFormModal('edit', ${item.id})">
+                        <i class="bi bi-pencil me-1"></i> Edit
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="confirmDeleteGalleryItem(${item.id}, '${escapeJs(item.title)}')">
+                        <i class="bi bi-trash me-1"></i> Delete
+                    </button>
+                </div>
+            </td>
+        `;
+        if (existing) {
+            existing.setAttribute('data-name', item.title);
+            existing.innerHTML = rowHtml;
+            return;
+        }
+        const tbody = document.querySelector('#galleryTable tbody');
+        const emptyRow = tbody.querySelector('tr:not(.gallery-row)');
+        if (emptyRow) emptyRow.remove();
+        const tr = document.createElement('tr');
+        tr.className = 'gallery-row';
+        tr.id = `gallery-row-${item.id}`;
+        tr.setAttribute('data-name', item.title);
+        tr.setAttribute('data-gallery-id', item.id);
+        tr.innerHTML = rowHtml;
+        tbody.insertBefore(tr, tbody.firstChild);
+    }
+
+    function toggleGalleryPublish(itemId) {
+        const toggleEl = document.getElementById(`gallery-toggle-${itemId}`);
+        const labelEl = document.getElementById(`label-gallery-toggle-${itemId}`);
+        fetch(`/dashboard/gallery/${itemId}/toggle/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                labelEl.textContent = data.is_published ? 'Published' : 'Hidden';
+                toggleEl.checked = data.is_published;
+            } else {
+                alert(data.error || 'Could not update publish status.');
+                toggleEl.checked = !toggleEl.checked;
+            }
+        })
+        .catch(() => {
+            alert('Could not update publish status.');
+            toggleEl.checked = !toggleEl.checked;
+        });
+    }
+
+    function confirmDeleteGalleryItem(itemId, title) {
+        pendingDeleteGalleryId = itemId;
+        document.getElementById('deleteGalleryTitle').textContent = title;
+        getGalleryDeleteModal().show();
+    }
+
+    document.getElementById('galleryForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        clearGalleryFormErrors();
+        const submitBtn = document.getElementById('galleryFormSubmitBtn');
+        submitBtn.disabled = true;
+        const formData = buildGalleryFormData();
+        let url = '/dashboard/gallery/create/';
+        if (galleryFormMode === 'edit') {
+            url = `/dashboard/gallery/${document.getElementById('galleryFormId').value}/update/`;
+        }
+        fetch(url, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCSRFToken() },
+            body: formData
+        })
+        .then(response => response.json().then(data => ({ ok: response.ok, data })))
+        .then(({ ok, data }) => {
+            if (ok && data.success) {
+                upsertGalleryRow(data.item);
+                getGalleryFormModal().hide();
+                alert(data.message);
+            } else {
+                showGalleryFormErrors(data.errors || data.error || 'Could not save gallery item.');
+            }
+        })
+        .catch(() => showGalleryFormErrors('Network error. Please try again.'))
+        .finally(() => { submitBtn.disabled = false; });
+    });
+
+    document.getElementById('confirmDeleteGalleryBtn').addEventListener('click', function() {
+        if (!pendingDeleteGalleryId) return;
+        const btn = this;
+        btn.disabled = true;
+        fetch(`/dashboard/gallery/${pendingDeleteGalleryId}/delete/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const row = document.getElementById(`gallery-row-${pendingDeleteGalleryId}`);
+                if (row) row.remove();
+                getGalleryDeleteModal().hide();
+                alert(data.message);
+                pendingDeleteGalleryId = null;
+                const tbody = document.querySelector('#galleryTable tbody');
+                if (!tbody.querySelector('.gallery-row')) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-images display-4 mb-3 d-block text-muted"></i>
+                                No gallery items yet. Add your first portfolio entry.
+                            </td>
+                        </tr>
+                    `;
+                }
+            } else {
+                alert(data.error || 'Could not delete gallery item.');
+            }
+        })
+        .catch(() => alert('Could not delete gallery item.'))
+        .finally(() => { btn.disabled = false; });
+    });
+
+    // --- Packages & Pricing CRUD ---
+    let pricingGroupModal, pricingItemModal, pricingGroupDeleteModal, pricingItemDeleteModal;
+    let pricingGroupMode = 'create', pricingItemMode = 'create';
+    let pendingDeletePricingGroupId = null, pendingDeletePricingItemId = null;
+
+    function showFormErrors(elId, errors) {
+        const errEl = document.getElementById(elId);
+        let html = '<ul class="mb-0 ps-3">';
+        if (typeof errors === 'string') html += `<li>${errors}</li>`;
+        else for (const [field, msgs] of Object.entries(errors)) {
+            msgs.forEach(msg => { html += `<li><strong>${field}:</strong> ${msg}</li>`; });
+        }
+        html += '</ul>';
+        errEl.innerHTML = html;
+        errEl.classList.remove('d-none');
+    }
+
+    function buildPricingGroupFormData() {
+        const fd = new FormData();
+        fd.append('tab', document.getElementById('pricingGroupTab').value);
+        fd.append('title', document.getElementById('pricingGroupTitle').value.trim());
+        fd.append('header_icon', document.getElementById('pricingGroupIcon').value.trim() || 'bi-tag-fill');
+        fd.append('display_style', document.getElementById('pricingGroupStyle').value);
+        fd.append('table_details_header', document.getElementById('pricingGroupTableHeader').value.trim());
+        fd.append('footer_note', document.getElementById('pricingGroupFooter').value.trim());
+        fd.append('order', document.getElementById('pricingGroupOrder').value || '0');
+        if (document.getElementById('pricingGroupPublished').checked) fd.append('is_published', 'on');
+        return fd;
+    }
+
+    function buildPricingItemFormData() {
+        const fd = new FormData();
+        fd.append('group', document.getElementById('pricingItemGroup').value);
+        fd.append('tier_label', document.getElementById('pricingItemTier').value.trim());
+        fd.append('badge_style', document.getElementById('pricingItemBadge').value);
+        fd.append('title', document.getElementById('pricingItemTitle').value.trim());
+        fd.append('details', document.getElementById('pricingItemDetails').value.trim());
+        fd.append('price_amount', document.getElementById('pricingItemPrice').value);
+        fd.append('price_display', document.getElementById('pricingItemPriceDisplay').value.trim());
+        fd.append('options_heading', document.getElementById('pricingItemOptionsHeading').value.trim());
+        fd.append('options_text', document.getElementById('pricingItemOptions').value.trim());
+        fd.append('book_button_text', document.getElementById('pricingItemBookBtn').value.trim());
+        fd.append('whatsapp_message', document.getElementById('pricingItemWhatsapp').value.trim());
+        fd.append('order', document.getElementById('pricingItemOrder').value || '0');
+        if (document.getElementById('pricingItemPublished').checked) fd.append('is_published', 'on');
+        return fd;
+    }
+
+    function openPricingGroupModal(mode, id = null) {
+        pricingGroupMode = mode;
+        document.getElementById('pricingGroupForm').reset();
+        document.getElementById('pricingGroupId').value = '';
+        document.getElementById('pricingGroupPublished').checked = true;
+        document.getElementById('pricingGroupFormErrors').classList.add('d-none');
+        if (!pricingGroupModal) pricingGroupModal = new bootstrap.Modal(document.getElementById('pricingGroupModal'));
+        if (mode === 'create') {
+            document.getElementById('pricingGroupModalTitle').textContent = 'Add Pricing Section';
+            pricingGroupModal.show();
+            return;
+        }
+        fetch(`/dashboard/pricing/group/${id}/`).then(r => r.json()).then(data => {
+            if (!data.success) return alert('Could not load section.');
+            const g = data.group;
+            document.getElementById('pricingGroupId').value = g.id;
+            document.getElementById('pricingGroupTab').value = g.tab;
+            document.getElementById('pricingGroupTitle').value = g.title;
+            document.getElementById('pricingGroupIcon').value = g.header_icon;
+            document.getElementById('pricingGroupStyle').value = g.display_style;
+            document.getElementById('pricingGroupTableHeader').value = g.table_details_header;
+            document.getElementById('pricingGroupFooter').value = g.footer_note || '';
+            document.getElementById('pricingGroupOrder').value = g.order;
+            document.getElementById('pricingGroupPublished').checked = g.is_published;
+            document.getElementById('pricingGroupModalTitle').textContent = 'Edit Pricing Section';
+            pricingGroupModal.show();
+        });
+    }
+
+    function openPricingItemModal(mode, id = null) {
+        pricingItemMode = mode;
+        document.getElementById('pricingItemForm').reset();
+        document.getElementById('pricingItemId').value = '';
+        document.getElementById('pricingItemPublished').checked = true;
+        document.getElementById('pricingItemFormErrors').classList.add('d-none');
+        if (!pricingItemModal) pricingItemModal = new bootstrap.Modal(document.getElementById('pricingItemModal'));
+        if (mode === 'create') {
+            document.getElementById('pricingItemModalTitle').textContent = 'Add Package';
+            pricingItemModal.show();
+            return;
+        }
+        fetch(`/dashboard/pricing/item/${id}/`).then(r => r.json()).then(data => {
+            if (!data.success) return alert('Could not load package.');
+            const it = data.item;
+            document.getElementById('pricingItemId').value = it.id;
+            document.getElementById('pricingItemGroup').value = it.group_id;
+            document.getElementById('pricingItemTier').value = it.tier_label || '';
+            document.getElementById('pricingItemBadge').value = it.badge_style;
+            document.getElementById('pricingItemTitle').value = it.title || '';
+            document.getElementById('pricingItemDetails').value = it.details || '';
+            document.getElementById('pricingItemPrice').value = it.price_amount ?? '';
+            document.getElementById('pricingItemPriceDisplay').value = it.price_display || '';
+            document.getElementById('pricingItemOptionsHeading').value = it.options_heading || 'Options';
+            document.getElementById('pricingItemOptions').value = it.options_text || '';
+            document.getElementById('pricingItemBookBtn').value = it.book_button_text || 'Book';
+            document.getElementById('pricingItemWhatsapp').value = it.whatsapp_message || '';
+            document.getElementById('pricingItemOrder').value = it.order;
+            document.getElementById('pricingItemPublished').checked = it.is_published;
+            document.getElementById('pricingItemModalTitle').textContent = 'Edit Package';
+            pricingItemModal.show();
+        });
+    }
+
+    function confirmDeletePricingGroup(id, name) {
+        pendingDeletePricingGroupId = id;
+        document.getElementById('deletePricingGroupName').textContent = name;
+        if (!pricingGroupDeleteModal) pricingGroupDeleteModal = new bootstrap.Modal(document.getElementById('pricingGroupDeleteModal'));
+        pricingGroupDeleteModal.show();
+    }
+
+    function confirmDeletePricingItem(id, name) {
+        pendingDeletePricingItemId = id;
+        document.getElementById('deletePricingItemName').textContent = name;
+        if (!pricingItemDeleteModal) pricingItemDeleteModal = new bootstrap.Modal(document.getElementById('pricingItemDeleteModal'));
+        pricingItemDeleteModal.show();
+    }
+
+    function togglePricingGroupPublish(id) {
+        fetch(`/dashboard/pricing/group/${id}/toggle/`, { method: 'POST', headers: { 'X-CSRFToken': getCSRFToken() } })
+            .then(r => r.json()).then(data => {
+                if (data.success) {
+                    document.getElementById(`label-pricing-group-toggle-${id}`).textContent = data.is_published ? 'Yes' : 'Hidden';
+                } else location.reload();
+            });
+    }
+
+    function togglePricingItemPublish(id) {
+        fetch(`/dashboard/pricing/item/${id}/toggle/`, { method: 'POST', headers: { 'X-CSRFToken': getCSRFToken() } })
+            .then(r => r.json()).then(data => {
+                if (data.success) {
+                    document.getElementById(`label-pricing-item-toggle-${id}`).textContent = data.is_published ? 'Yes' : 'Hidden';
+                } else location.reload();
+            });
+    }
+
+    document.getElementById('pricingGroupForm')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const errEl = document.getElementById('pricingGroupFormErrors');
+        errEl.classList.add('d-none');
+        let url = '/dashboard/pricing/group/create/';
+        if (pricingGroupMode === 'edit') url = `/dashboard/pricing/group/${document.getElementById('pricingGroupId').value}/update/`;
+        fetch(url, { method: 'POST', headers: { 'X-CSRFToken': getCSRFToken() }, body: buildPricingGroupFormData() })
+            .then(r => r.json().then(d => ({ ok: r.ok, d })))
+            .then(({ ok, d }) => {
+                if (ok && d.success) { pricingGroupModal.hide(); alert(d.message); location.reload(); }
+                else showFormErrors('pricingGroupFormErrors', d.errors || 'Save failed.');
+            });
+    });
+
+    document.getElementById('pricingItemForm')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        document.getElementById('pricingItemFormErrors').classList.add('d-none');
+        let url = '/dashboard/pricing/item/create/';
+        if (pricingItemMode === 'edit') url = `/dashboard/pricing/item/${document.getElementById('pricingItemId').value}/update/`;
+        fetch(url, { method: 'POST', headers: { 'X-CSRFToken': getCSRFToken() }, body: buildPricingItemFormData() })
+            .then(r => r.json().then(d => ({ ok: r.ok, d })))
+            .then(({ ok, d }) => {
+                if (ok && d.success) { pricingItemModal.hide(); alert(d.message); location.reload(); }
+                else showFormErrors('pricingItemFormErrors', d.errors || 'Save failed.');
+            });
+    });
+
+    document.getElementById('confirmDeletePricingGroupBtn')?.addEventListener('click', function() {
+        if (!pendingDeletePricingGroupId) return;
+        fetch(`/dashboard/pricing/group/${pendingDeletePricingGroupId}/delete/`, { method: 'POST', headers: { 'X-CSRFToken': getCSRFToken() } })
+            .then(r => r.json()).then(d => { if (d.success) { pricingGroupDeleteModal.hide(); alert(d.message); location.reload(); } });
+    });
+
+    document.getElementById('confirmDeletePricingItemBtn')?.addEventListener('click', function() {
+        if (!pendingDeletePricingItemId) return;
+        fetch(`/dashboard/pricing/item/${pendingDeletePricingItemId}/delete/`, { method: 'POST', headers: { 'X-CSRFToken': getCSRFToken() } })
+            .then(r => r.json()).then(d => { if (d.success) { pricingItemDeleteModal.hide(); alert(d.message); location.reload(); } });
+    });
+
+    // --- Homepage Divisions CRUD ---
+    let divisionFormMode = 'create';
+    let divisionFormModalInstance = null;
+    let divisionDeleteModalInstance = null;
+    let pendingDeleteDivisionId = null;
+
+    function toggleDivisionCustomUrl() {
+        const wrap = document.getElementById('divisionCustomUrlWrap');
+        const show = document.getElementById('divisionLinkType').value === 'custom';
+        wrap.classList.toggle('d-none', !show);
+    }
+    document.getElementById('divisionLinkType')?.addEventListener('change', toggleDivisionCustomUrl);
+
+    function getDivisionFormModal() {
+        if (!divisionFormModalInstance) {
+            divisionFormModalInstance = new bootstrap.Modal(document.getElementById('divisionFormModal'));
+        }
+        return divisionFormModalInstance;
+    }
+    function getDivisionDeleteModal() {
+        if (!divisionDeleteModalInstance) {
+            divisionDeleteModalInstance = new bootstrap.Modal(document.getElementById('divisionDeleteModal'));
+        }
+        return divisionDeleteModalInstance;
+    }
+
+    function openDivisionFormModal(mode, id = null) {
+        divisionFormMode = mode;
+        document.getElementById('divisionForm').reset();
+        document.getElementById('divisionFormId').value = '';
+        document.getElementById('divisionPublished').checked = true;
+        document.getElementById('divisionBadge').value = 'Division';
+        document.getElementById('divisionOrder').value = '0';
+        document.getElementById('divisionFormErrors').classList.add('d-none');
+        document.getElementById('divisionImagePreviewWrap').classList.add('d-none');
+        toggleDivisionCustomUrl();
+        if (mode === 'create') {
+            document.getElementById('divisionFormModalTitle').textContent = 'Add Division';
+            document.getElementById('divisionFormSubmitBtn').innerHTML = '<i class="bi bi-plus-lg me-1"></i> Create Division';
+            getDivisionFormModal().show();
+            return;
+        }
+        document.getElementById('divisionFormModalTitle').textContent = 'Edit Division';
+        document.getElementById('divisionFormSubmitBtn').innerHTML = '<i class="bi bi-check-lg me-1"></i> Save Changes';
+        fetch(`/dashboard/division/${id}/`).then(r => r.json()).then(data => {
+            if (!data.success) return alert('Could not load division.');
+            const d = data.division;
+            document.getElementById('divisionFormId').value = d.id;
+            document.getElementById('divisionTitle').value = d.title;
+            document.getElementById('divisionSubtitle').value = d.subtitle;
+            document.getElementById('divisionBadge').value = d.badge_label;
+            document.getElementById('divisionLinkType').value = d.link_type;
+            document.getElementById('divisionCustomUrl').value = d.custom_url || '';
+            document.getElementById('divisionImageUrl').value = d.image_url || '';
+            document.getElementById('divisionOrder').value = d.order;
+            document.getElementById('divisionPublished').checked = d.is_published;
+            toggleDivisionCustomUrl();
+            if (d.display_image_url) {
+                document.getElementById('divisionImagePreview').src = d.display_image_url;
+                document.getElementById('divisionImagePreviewWrap').classList.remove('d-none');
+            }
+            getDivisionFormModal().show();
+        });
+    }
+
+    function buildDivisionFormData() {
+        const fd = new FormData();
+        fd.append('title', document.getElementById('divisionTitle').value.trim());
+        fd.append('subtitle', document.getElementById('divisionSubtitle').value.trim());
+        fd.append('badge_label', document.getElementById('divisionBadge').value.trim());
+        fd.append('link_type', document.getElementById('divisionLinkType').value);
+        fd.append('custom_url', document.getElementById('divisionCustomUrl').value.trim());
+        fd.append('image_url', document.getElementById('divisionImageUrl').value.trim());
+        fd.append('order', document.getElementById('divisionOrder').value || '0');
+        const img = document.getElementById('divisionImage');
+        if (img.files.length) fd.append('image', img.files[0]);
+        if (document.getElementById('divisionPublished').checked) fd.append('is_published', 'on');
+        return fd;
+    }
+
+    function upsertDivisionRow(d) {
+        const rowHtml = `
+            <td class="ps-4"><img src="${d.display_image_url}" alt="${escapeHtml(d.title)}" class="rounded-3 border" style="width:56px;height:56px;object-fit:cover;"></td>
+            <td><div class="fw-bold">${escapeHtml(d.title)}</div><div class="small text-muted">${escapeHtml(d.subtitle)}</div></td>
+            <td class="small text-muted">${escapeHtml(d.link_type_label)}</td>
+            <td>${d.order}</td>
+            <td><div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="division-toggle-${d.id}" ${d.is_published ? 'checked' : ''} onchange="toggleDivisionPublish(${d.id})">
+                <label class="form-check-label small text-muted" id="label-division-toggle-${d.id}">${d.is_published ? 'Yes' : 'Hidden'}</label>
+            </div></td>
+            <td class="text-end pe-4">
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="openDivisionFormModal('edit', ${d.id})">Edit</button>
+                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="confirmDeleteDivision(${d.id}, '${escapeJs(d.title)}')">Delete</button>
+            </td>`;
+        const existing = document.getElementById(`division-row-${d.id}`);
+        if (existing) {
+            existing.setAttribute('data-name', d.title);
+            existing.innerHTML = rowHtml;
+            return;
+        }
+        const tbody = document.querySelector('#divisionsTable tbody');
+        const empty = tbody.querySelector('tr:not(.division-row)');
+        if (empty) empty.remove();
+        const tr = document.createElement('tr');
+        tr.className = 'division-row';
+        tr.id = `division-row-${d.id}`;
+        tr.setAttribute('data-name', d.title);
+        tr.innerHTML = rowHtml;
+        tbody.insertBefore(tr, tbody.firstChild);
+    }
+
+    function toggleDivisionPublish(id) {
+        fetch(`/dashboard/division/${id}/toggle/`, { method: 'POST', headers: { 'X-CSRFToken': getCSRFToken() } })
+            .then(r => r.json()).then(data => {
+                if (data.success) {
+                    document.getElementById(`label-division-toggle-${id}`).textContent = data.is_published ? 'Yes' : 'Hidden';
+                }
+            });
+    }
+
+    function confirmDeleteDivision(id, title) {
+        pendingDeleteDivisionId = id;
+        document.getElementById('deleteDivisionName').textContent = title;
+        getDivisionDeleteModal().show();
+    }
+
+    document.getElementById('divisionForm')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        document.getElementById('divisionFormErrors').classList.add('d-none');
+        const btn = document.getElementById('divisionFormSubmitBtn');
+        btn.disabled = true;
+        let url = '/dashboard/division/create/';
+        if (divisionFormMode === 'edit') url = `/dashboard/division/${document.getElementById('divisionFormId').value}/update/`;
+        fetch(url, { method: 'POST', headers: { 'X-CSRFToken': getCSRFToken() }, body: buildDivisionFormData() })
+            .then(r => r.json().then(data => ({ ok: r.ok, data })))
+            .then(({ ok, data }) => {
+                if (ok && data.success) {
+                    upsertDivisionRow(data.division);
+                    getDivisionFormModal().hide();
+                    alert(data.message);
+                } else {
+                    showFormErrors('divisionFormErrors', data.errors || 'Save failed.');
+                }
+            })
+            .finally(() => { btn.disabled = false; });
+    });
+
+    document.getElementById('confirmDeleteDivisionBtn')?.addEventListener('click', function() {
+        if (!pendingDeleteDivisionId) return;
+        fetch(`/dashboard/division/${pendingDeleteDivisionId}/delete/`, {
+            method: 'POST', headers: { 'X-CSRFToken': getCSRFToken() }
+        }).then(r => r.json()).then(data => {
+            if (data.success) {
+                document.getElementById(`division-row-${pendingDeleteDivisionId}`)?.remove();
+                getDivisionDeleteModal().hide();
+                alert(data.message);
+            }
+        });
+    });
+
+    ['pricingGroupSearch', 'pricingItemSearch'].forEach((id, idx) => {
+        const input = document.getElementById(id);
+        const rowClass = idx === 0 ? '.pricing-group-row' : '.pricing-item-row';
+        if (input) input.addEventListener('keyup', function() {
+            const q = this.value.toLowerCase();
+            document.querySelectorAll(rowClass).forEach(row => {
+                row.style.display = row.getAttribute('data-name').toLowerCase().includes(q) ? '' : 'none';
+            });
+        });
+    });
+</script>
+{% endblock %}

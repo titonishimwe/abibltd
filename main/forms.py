@@ -1,0 +1,458 @@
+from django import forms
+
+from .models import (
+    StationeryProduct,
+    GalleryItem,
+    MediaPricingGroup,
+    MediaPricingItem,
+    ContactMessage,
+    CompanyDivision,
+)
+from .contact_messages import CONTACT_SUBJECT_CHOICES, normalize_phone
+from .division_links import DIVISION_LINK_CHOICES
+
+from .stationery_units import UNIT_TYPE_CHOICES
+
+from .gallery_categories import GALLERY_CATEGORY_CHOICES
+
+from .pricing_config import PRICING_TAB_CHOICES, DISPLAY_STYLE_CHOICES, BADGE_STYLE_CHOICES
+
+
+
+
+
+class StationeryProductForm(forms.ModelForm):
+
+    class Meta:
+
+        model = StationeryProduct
+
+        fields = [
+
+            'category',
+
+            'name',
+
+            'short_description',
+
+            'description',
+
+            'price',
+
+            'unit_type',
+
+            'image',
+
+            'image_url',
+
+            'is_available',
+
+        ]
+
+        widgets = {
+
+            'category': forms.Select(attrs={'class': 'form-select'}),
+
+            'name': forms.TextInput(attrs={'class': 'form-control'}),
+
+            'short_description': forms.TextInput(attrs={
+
+                'class': 'form-control',
+
+                'placeholder': 'e.g. 96 Pages, Ruled / 500 Sheets',
+
+            }),
+
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+
+            'price': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
+
+            'unit_type': forms.Select(attrs={'class': 'form-select'}),
+
+            'image': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+
+            'image_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://...'}),
+
+            'is_available': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+
+        }
+
+
+
+    def __init__(self, *args, **kwargs):
+
+        super().__init__(*args, **kwargs)
+
+        self.fields['unit_type'].choices = UNIT_TYPE_CHOICES
+
+        self.fields['short_description'].help_text = (
+
+            'Packaging or specs shown under the product name on the proforma (not the Unit column).'
+
+        )
+
+        self.fields['unit_type'].help_text = (
+
+            'Sale unit on the invoice: piece, Box, Ream, Pack, etc. Price is per this unit.'
+
+        )
+
+
+
+    def clean_price(self):
+
+        price = self.cleaned_data.get('price')
+
+        if price is not None and price < 0:
+
+            raise forms.ValidationError('Price cannot be negative.')
+
+        return price
+
+
+
+
+
+class GalleryItemForm(forms.ModelForm):
+
+    class Meta:
+
+        model = GalleryItem
+
+        fields = [
+
+            'title',
+
+            'category',
+
+            'badge_label',
+
+            'description',
+
+            'image',
+
+            'image_url',
+
+            'whatsapp_message',
+
+            'is_published',
+
+            'order',
+
+        ]
+
+        widgets = {
+
+            'title': forms.TextInput(attrs={'class': 'form-control'}),
+
+            'category': forms.Select(attrs={'class': 'form-select'}),
+
+            'badge_label': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Optional, e.g. IT Services'}),
+
+            'description': forms.TextInput(attrs={'class': 'form-control'}),
+
+            'image': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+
+            'image_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://...'}),
+
+            'whatsapp_message': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+
+            'order': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
+
+            'is_published': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+
+        }
+
+
+
+    def __init__(self, *args, **kwargs):
+
+        super().__init__(*args, **kwargs)
+
+        self.fields['category'].choices = GALLERY_CATEGORY_CHOICES
+
+        self.fields['image'].required = False
+
+        self.fields['image_url'].required = False
+
+
+
+    def clean(self):
+
+        cleaned = super().clean()
+
+        if not cleaned.get('image') and not cleaned.get('image_url'):
+
+            if not self.instance.pk or not self.instance.image:
+
+                raise forms.ValidationError('Upload an image or provide an image URL.')
+
+        return cleaned
+
+
+
+
+
+class MediaPricingGroupForm(forms.ModelForm):
+
+    class Meta:
+
+        model = MediaPricingGroup
+
+        fields = [
+
+            'tab',
+
+            'title',
+
+            'header_icon',
+
+            'display_style',
+
+            'table_details_header',
+
+            'footer_note',
+
+            'order',
+
+            'is_published',
+
+        ]
+
+        widgets = {
+
+            'tab': forms.Select(attrs={'class': 'form-select'}),
+
+            'title': forms.TextInput(attrs={'class': 'form-control'}),
+
+            'header_icon': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'bi-camera-fill'}),
+
+            'display_style': forms.Select(attrs={'class': 'form-select'}),
+
+            'table_details_header': forms.TextInput(attrs={'class': 'form-control'}),
+
+            'footer_note': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
+
+            'order': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
+
+            'is_published': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+
+        }
+
+
+
+    def __init__(self, *args, **kwargs):
+
+        super().__init__(*args, **kwargs)
+
+        self.fields['tab'].choices = PRICING_TAB_CHOICES
+
+
+
+
+
+class MediaPricingItemForm(forms.ModelForm):
+
+    class Meta:
+
+        model = MediaPricingItem
+
+        fields = [
+
+            'group',
+
+            'tier_label',
+
+            'badge_style',
+
+            'title',
+
+            'details',
+
+            'price_amount',
+
+            'price_display',
+
+            'options_heading',
+
+            'options_text',
+
+            'book_button_text',
+
+            'whatsapp_message',
+
+            'order',
+
+            'is_published',
+
+        ]
+
+        widgets = {
+
+            'group': forms.Select(attrs={'class': 'form-select'}),
+
+            'tier_label': forms.TextInput(attrs={'class': 'form-control'}),
+
+            'badge_style': forms.Select(attrs={'class': 'form-select'}),
+
+            'title': forms.TextInput(attrs={'class': 'form-control'}),
+
+            'details': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
+
+            'price_amount': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
+
+            'price_display': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Optional, e.g. From 600,000'}),
+
+            'options_heading': forms.TextInput(attrs={'class': 'form-control'}),
+
+            'options_text': forms.Textarea(attrs={
+
+                'class': 'form-control',
+
+                'rows': 5,
+
+                'placeholder': 'Half-Day (4 hrs)|120,000 Rwf|Photos + 1 Videographer...',
+
+            }),
+
+            'book_button_text': forms.TextInput(attrs={'class': 'form-control'}),
+
+            'whatsapp_message': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
+
+            'order': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
+
+            'is_published': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+
+        }
+
+
+
+    def __init__(self, *args, **kwargs):
+
+        super().__init__(*args, **kwargs)
+
+        self.fields['group'].queryset = MediaPricingGroup.objects.order_by('tab', 'order', 'title')
+
+        self.fields['badge_style'].choices = BADGE_STYLE_CHOICES
+
+        self.fields['price_amount'].required = False
+
+
+
+    def clean(self):
+
+        cleaned = super().clean()
+
+        group = cleaned.get('group')
+
+        if not group:
+
+            return cleaned
+
+        if group.display_style == 'table':
+
+            if not cleaned.get('tier_label') and not cleaned.get('price_amount') and not cleaned.get('price_display'):
+
+                raise forms.ValidationError(
+
+                    'Table packages need a tier label and a price (amount or display text).'
+
+                )
+
+        elif group.display_style == 'cards':
+
+            if not cleaned.get('title'):
+
+                raise forms.ValidationError('Card packages need a title.')
+
+        return cleaned
+
+
+class ContactMessageForm(forms.ModelForm):
+    class Meta:
+        model = ContactMessage
+        fields = ['name', 'email', 'phone', 'subject', 'message']
+        widgets = {
+            'name': forms.TextInput(attrs={
+                'class': 'form-control rounded-3',
+                'placeholder': 'Enter your name',
+                'autocomplete': 'name',
+            }),
+            'email': forms.EmailInput(attrs={
+                'class': 'form-control rounded-3',
+                'placeholder': 'Enter your email',
+                'autocomplete': 'email',
+            }),
+            'phone': forms.TelInput(attrs={
+                'class': 'form-control rounded-3',
+                'placeholder': '+250 7XX XXX XXX',
+                'autocomplete': 'tel',
+            }),
+            'subject': forms.Select(attrs={'class': 'form-select rounded-3'}),
+            'message': forms.Textarea(attrs={
+                'class': 'form-control rounded-3',
+                'rows': 5,
+                'placeholder': 'How can we help you?',
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['subject'].choices = CONTACT_SUBJECT_CHOICES
+        self.fields['email'].required = False
+        self.fields['phone'].required = False
+
+    def clean_phone(self):
+        phone = self.cleaned_data.get('phone', '').strip()
+        if phone:
+            return normalize_phone(phone) or phone
+        return ''
+
+    def clean_message(self):
+        message = (self.cleaned_data.get('message') or '').strip()
+        if len(message) < 10:
+            raise forms.ValidationError('Please enter at least 10 characters in your message.')
+        return message
+
+
+class CompanyDivisionForm(forms.ModelForm):
+    class Meta:
+        model = CompanyDivision
+        fields = [
+            'title',
+            'subtitle',
+            'badge_label',
+            'link_type',
+            'custom_url',
+            'image',
+            'image_url',
+            'order',
+            'is_published',
+        ]
+        widgets = {
+            'title': forms.TextInput(attrs={'class': 'form-control'}),
+            'subtitle': forms.TextInput(attrs={'class': 'form-control'}),
+            'badge_label': forms.TextInput(attrs={'class': 'form-control'}),
+            'link_type': forms.Select(attrs={'class': 'form-select'}),
+            'custom_url': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '/page/ or https://...'}),
+            'image': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            'image_url': forms.URLInput(attrs={'class': 'form-control'}),
+            'order': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
+            'is_published': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['link_type'].choices = DIVISION_LINK_CHOICES
+        self.fields['image'].required = False
+        self.fields['image_url'].required = False
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get('link_type') == 'custom' and not cleaned.get('custom_url', '').strip():
+            raise forms.ValidationError('Enter a custom URL when link type is Custom URL.')
+        if not cleaned.get('image') and not cleaned.get('image_url'):
+            if not self.instance.pk or not self.instance.image:
+                raise forms.ValidationError('Upload an image or provide an image URL.')
+        return cleaned
+

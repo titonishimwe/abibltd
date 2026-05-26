@@ -1,0 +1,14 @@
+<div class="col-12 col-sm-6 col-lg-4">
+    <a href="{{ division.get_link_href }}" class="category-card shadow-sm division-card" style="height: 300px;">
+        <img src="{{ division.get_image_url }}" alt="{{ division.title }}" loading="lazy">
+        <div class="category-overlay">
+            {% if division.badge_label %}
+            <span class="badge bg-warning text-dark mb-2 align-self-start">{{ division.badge_label }}</span>
+            {% endif %}
+            <h3>{{ division.title }}</h3>
+            {% if division.subtitle %}
+            <p class="small text-white-50 mb-0">{{ division.subtitle }}</p>
+            {% endif %}
+        </div>
+    </a>
+</div>

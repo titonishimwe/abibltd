@@ -1,0 +1,124 @@
+            <!-- Tab: Packages & Pricing -->
+            <div class="tab-pane fade" id="pricing-panel" role="tabpanel" aria-labelledby="pricing-tab">
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                            <div class="p-4 border-bottom d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                                <div>
+                                    <h4 class="fw-bold text-dark mb-0"><i class="bi bi-tags me-2 text-primary"></i>Pricing Sections</h4>
+                                    <p class="small text-muted mb-0">{{ total_pricing_groups }} sections on media page</p>
+                                </div>
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <input type="text" id="pricingGroupSearch" class="form-control rounded-pill form-control-sm border-0 bg-light px-3" placeholder="Search section..." style="max-width: 220px;">
+                                    <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold" onclick="openPricingGroupModal('create')">
+                                        <i class="bi bi-plus-lg me-1"></i> Add Section
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="table-responsive table-mobile-scroll">
+                                <table class="table table-hover align-middle mb-0" id="pricingGroupsTable">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="ps-4">Tab</th>
+                                            <th>Section Title</th>
+                                            <th>Layout</th>
+                                            <th>Order</th>
+                                            <th>Published</th>
+                                            <th class="text-end pe-4">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for group in pricing_groups %}
+                                        <tr class="pricing-group-row" id="pricing-group-row-{{ group.id }}" data-name="{{ group.title }}">
+                                            <td class="ps-4 small fw-semibold">{{ group.get_tab_display }}</td>
+                                            <td>
+                                                <div class="fw-bold">{{ group.title }}</div>
+                                                <div class="small text-muted">{{ group.items.count }} package(s)</div>
+                                            </td>
+                                            <td><span class="badge bg-secondary-soft text-secondary rounded-pill px-3">{{ group.get_display_style_display }}</span></td>
+                                            <td>{{ group.order }}</td>
+                                            <td>
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="pricing-group-toggle-{{ group.id }}"
+                                                           {% if group.is_published %}checked{% endif %}
+                                                           onchange="togglePricingGroupPublish({{ group.id }})">
+                                                    <label class="form-check-label small text-muted" id="label-pricing-group-toggle-{{ group.id }}">
+                                                        {% if group.is_published %}Yes{% else %}Hidden{% endif %}
+                                                    </label>
+                                                </div>
+                                            </td>
+                                            <td class="text-end pe-4">
+                                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="openPricingGroupModal('edit', {{ group.id }})">Edit</button>
+                                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="confirmDeletePricingGroup({{ group.id }}, '{{ group.title|escapejs }}')">Delete</button>
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr><td colspan="6" class="text-center py-4 text-muted">No pricing sections yet.</td></tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                            <div class="p-4 border-bottom d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                                <div>
+                                    <h4 class="fw-bold text-dark mb-0"><i class="bi bi-currency-exchange me-2 text-warning"></i>Packages &amp; Price Rows</h4>
+                                    <p class="small text-muted mb-0">{{ total_pricing_items }} items (table rows or card packages)</p>
+                                </div>
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <input type="text" id="pricingItemSearch" class="form-control rounded-pill form-control-sm border-0 bg-light px-3" placeholder="Search package..." style="max-width: 220px;">
+                                    <button type="button" class="btn btn-warning rounded-pill px-4 fw-bold text-dark" onclick="openPricingItemModal('create')">
+                                        <i class="bi bi-plus-lg me-1"></i> Add Package
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="table-responsive table-mobile-scroll">
+                                <table class="table table-hover align-middle mb-0" id="pricingItemsTable">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="ps-4">Section</th>
+                                            <th>Package</th>
+                                            <th>Price</th>
+                                            <th>Order</th>
+                                            <th>Published</th>
+                                            <th class="text-end pe-4">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in pricing_items %}
+                                        <tr class="pricing-item-row" id="pricing-item-row-{{ item.id }}" data-name="{{ item.title|default:item.tier_label }}">
+                                            <td class="ps-4 small">{{ item.group.title }}</td>
+                                            <td>
+                                                <div class="fw-bold">{{ item.title|default:item.tier_label|default:"—" }}</div>
+                                                {% if item.tier_label and item.title %}<div class="small text-muted">{{ item.tier_label }}</div>{% endif %}
+                                            </td>
+                                            <td class="fw-semibold text-primary">{{ item.get_price_display|default:"—" }}</td>
+                                            <td>{{ item.order }}</td>
+                                            <td>
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="pricing-item-toggle-{{ item.id }}"
+                                                           {% if item.is_published %}checked{% endif %}
+                                                           onchange="togglePricingItemPublish({{ item.id }})">
+                                                    <label class="form-check-label small text-muted" id="label-pricing-item-toggle-{{ item.id }}">
+                                                        {% if item.is_published %}Yes{% else %}Hidden{% endif %}
+                                                    </label>
+                                                </div>
+                                            </td>
+                                            <td class="text-end pe-4">
+                                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="openPricingItemModal('edit', {{ item.id }})">Edit</button>
+                                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="confirmDeletePricingItem({{ item.id }}, '{{ item|escapejs }}')">Delete</button>
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr><td colspan="6" class="text-center py-4 text-muted">No packages yet. Create a section first, then add packages.</td></tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>

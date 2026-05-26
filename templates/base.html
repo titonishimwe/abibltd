@@ -1,329 +1,178 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>{% block title %}PapterieRwanda - Office, School & Printing Supplies{% endblock %}</title>
-    <!-- Bootstrap 5 CSS + Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ABIB Ltd | Digital & Creative Service Hub Rwanda</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
-    <style>
-        /* Color Palette */
-        :root {
-            --primary-yellow: #FFD600;
-            --primary-yellow-dark: #FFB300;
-            --gradient-start: #0F3D2E;
-            --gradient-mid: #145A3A;
-            --gradient-end: #1B6B45;
-            --dark-bg: #0B2E22;
-            --black: #000000;
-            --white: #FFFFFF;
-            --light-gray: #F5F5F5;
-            --text-light: #E6E6E6;
-            --text-muted: #B0B0B0;
-            --success-green: #28A745;
-            --error-red: #DC3545;
-            --info-blue: #007BFF;
-        }
-        
-        * {
-            font-family: 'Inter', sans-serif;
-        }
-        
-        body {
-            background: var(--light-gray);
-            color: var(--black);
-        }
-        
-        /* Header / Navbar */
-        .navbar-custom {
-            background: var(--white);
-            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-            padding: 1rem 0;
-            border-bottom: 3px solid var(--primary-yellow);
-        }
-        
-        .navbar-brand {
-            font-weight: 800;
-            font-size: 1.5rem;
-            color: var(--black) !important;
-        }
-        
-        .brand-accent {
-            color: var(--primary-yellow);
-        }
-        
-        .nav-link {
-            font-weight: 500;
-            color: var(--black) !important;
-        }
-        
-        .nav-link:hover {
-            color: var(--primary-yellow) !important;
-        }
-        
-        /* Category Pills */
-        .category-pills {
-            background: var(--white);
-            padding: 1rem 0;
-            border-bottom: 1px solid #e0e0e0;
-        }
-        
-        .category-item {
-            display: inline-block;
-            padding: 0.5rem 1.2rem;
-            margin: 0 0.25rem;
-            background: var(--light-gray);
-            border-radius: 30px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            color: var(--black);
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        
-        .category-item:hover {
-            background: var(--primary-yellow);
-            color: var(--black);
-        }
-        
-        /* Hero Section */
-        .hero-section {
-            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
-            padding: 3rem 0;
-            color: white;
-        }
-        
-        .hero-title {
-            font-size: 2.5rem;
-            font-weight: 700;
-            margin-bottom: 1rem;
-        }
-        
-        .feature-badge {
-            display: inline-block;
-            background: rgba(255,255,255,0.2);
-            padding: 0.5rem 1rem;
-            border-radius: 30px;
-            margin: 0.5rem 0.5rem 0 0;
-            font-size: 0.85rem;
-        }
-        
-        /* Product Card */
-        .product-card {
-            background: var(--white);
-            border-radius: 12px;
-            padding: 1rem;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            transition: transform 0.2s;
-            border: 1px solid #e0e0e0;
-        }
-        
-        .product-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-        
-        .product-image {
-            background: var(--light-gray);
-            height: 120px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 0.8rem;
-        }
-        
-        .product-title {
-            font-weight: 700;
-            font-size: 1rem;
-            color: var(--black);
-            margin-bottom: 0.25rem;
-        }
-        
-        .product-vendor {
-            font-size: 0.75rem;
-            color: #666;
-            margin-bottom: 0.5rem;
-        }
-        
-        .product-price {
-            font-weight: 700;
-            color: var(--gradient-end);
-            font-size: 1rem;
-            margin-bottom: 0.5rem;
-        }
-        
-        .btn-add {
-            background: var(--primary-yellow);
-            border: none;
-            border-radius: 20px;
-            padding: 0.3rem 1rem;
-            font-size: 0.8rem;
-            font-weight: 600;
-            width: 100%;
-        }
-        
-        .btn-add:hover {
-            background: var(--primary-yellow-dark);
-        }
-        
-        /* Order Form Card */
-        .order-card, .cart-card {
-            background: var(--white);
-            border-radius: 12px;
-            padding: 1.5rem;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            border: 1px solid #e0e0e0;
-            height: 100%;
-        }
-        
-        .card-title {
-            font-weight: 700;
-            font-size: 1.2rem;
-            color: var(--black);
-            margin-bottom: 1.2rem;
-            padding-bottom: 0.5rem;
-            border-bottom: 2px solid var(--primary-yellow);
-            display: inline-block;
-        }
-        
-        .form-label {
-            font-weight: 500;
-            font-size: 0.85rem;
-            color: var(--black);
-            margin-bottom: 0.3rem;
-        }
-        
-        .form-control, .form-select {
-            border-radius: 8px;
-            border: 1px solid #ddd;
-            padding: 0.6rem;
-            font-size: 0.9rem;
-        }
-        
-        .form-control:focus, .form-select:focus {
-            border-color: var(--primary-yellow);
-            box-shadow: 0 0 0 0.2rem rgba(255,214,0,0.2);
-        }
-        
-        .cart-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.6rem 0;
-            border-bottom: 1px solid #eee;
-        }
-        
-        .cart-item-name {
-            font-size: 0.85rem;
-            font-weight: 500;
-            color: var(--black);
-        }
-        
-        .cart-item-price {
-            font-weight: 600;
-            color: var(--gradient-end);
-        }
-        
-        .cart-total {
-            display: flex;
-            justify-content: space-between;
-            padding: 1rem 0;
-            border-top: 2px solid var(--primary-yellow);
-            margin-top: 0.5rem;
-            font-weight: 700;
-            font-size: 1.1rem;
-        }
-        
-        .btn-view-cart {
-            background: var(--info-blue);
-            color: white;
-            border: none;
-            border-radius: 25px;
-            padding: 0.5rem;
-            font-size: 0.85rem;
-            margin-top: 0.5rem;
-            width: 48%;
-        }
-        
-        .btn-checkout {
-            background: var(--success-green);
-            color: white;
-            border: none;
-            border-radius: 25px;
-            padding: 0.5rem;
-            font-size: 0.85rem;
-            margin-top: 0.5rem;
-            width: 48%;
-        }
-        
-        .cta-box {
-            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
-            border-radius: 12px;
-            padding: 2rem;
-            text-align: center;
-            color: white;
-            margin: 2rem 0;
-        }
-        
-        .btn-quote {
-            background: var(--primary-yellow);
-            color: var(--black);
-            border: none;
-            border-radius: 30px;
-            padding: 0.7rem 2rem;
-            font-weight: 600;
-            margin-top: 1rem;
-        }
-        
-        .btn-quote:hover {
-            background: var(--primary-yellow-dark);
-        }
-        
-        /* Footer */
-        .footer {
-            background: var(--black);
-            color: var(--text-muted);
-            padding: 2rem 0;
-            margin-top: 2rem;
-            text-align: center;
-        }
-        
-        .section-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 1.5rem;
-            color: var(--black);
-        }
-        
-        @media (max-width: 768px) {
-            .hero-title {
-                font-size: 1.8rem;
-            }
-            .category-item {
-                font-size: 0.7rem;
-                padding: 0.3rem 0.8rem;
-            }
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/mobile.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
-<body>
 
-    {% include 'navbar.html' %}
+<body class="{% block body_class %}{% endblock %}">
 
-    <main>
-        {% block content %}
-        {% endblock %}
-    </main>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg sticky-top bg-white shadow-sm py-3">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+                <div class="brand-logo me-2">
+                    <span class="text-yellow fw-800 fs-2">A</span><span class="text-dark fw-600 fs-3">bib</span>
+                </div>
+                <div class="brand-text border-start ps-2 d-none d-sm-block">
+                    <span class="d-block lh-1 fw-bold text-uppercase small tracking-wider">Digital Hub</span>
+                    <span class="d-block lh-1 fw-light x-small text-muted">Services</span>
+                </div>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="bi bi-list fs-1"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center fw-600">
+                    <li class="nav-item"><a class="nav-link px-3" href="{% url 'home' %}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link px-3" href="{% url 'about' %}">About</a></li>
+                    <li class="nav-item"><a class="nav-link px-3" href="{% url 'stationery' %}">Stationery</a></li>
+                    <li class="nav-item"><a class="nav-link px-3" href="{% url 'media' %}">Media Services</a></li>
+                    <li class="nav-item"><a class="nav-link px-3" href="{% url 'gallery' %}">Gallery</a></li>
+                    <li class="nav-item"><a class="nav-link px-3" href="{% url 'tech' %}">IT Services</a></li>
+                    <li class="nav-item"><a class="nav-link px-3" href="{% url 'contact' %}">Contact</a></li>
+                    <li class="nav-item ms-lg-3">
+                        <a href="{% url 'contact' %}" class="btn btn-warning rounded-pill px-4 py-2 fw-bold shadow-sm">
+                            <i class="bi bi-chat-dots me-1"></i> Get a Quote
+                        </a>
+                    </li>
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown ms-lg-3 my-2 my-lg-0">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle fs-5 text-primary"></i>
+                                <span class="fw-bold">{{ user.username }}</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg mt-2 p-2 rounded-3">
+                                <li class="dropdown-header text-uppercase small tracking-wider fw-bold text-muted mb-1">User Account</li>
+                                {% if user.is_staff or user.is_superuser %}
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center gap-2 rounded-2 py-2" href="{% url 'admin_dashboard' %}">
+                                            <i class="bi bi-speedometer2 text-primary fs-5"></i>
+                                            <span class="fw-bold">Admin Dashboard</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center gap-2 rounded-2 py-2" href="{% url 'register' %}">
+                                            <i class="bi bi-person-plus text-warning fs-5"></i>
+                                            <span>Register User</span>
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider my-2"></li>
+                                {% endif %}
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center gap-2 rounded-2 py-2 text-danger" href="{% url 'logout' %}">
+                                        <i class="bi bi-box-arrow-right fs-5"></i>
+                                        <span>Log Out</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item ms-lg-3 my-2 my-lg-0">
+                            <a href="{% url 'login' %}" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-bold shadow-sm">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
 
-    {% include 'footer.html' %}
+    <!-- Global Messages Container -->
+    <div class="container mt-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show rounded-3 shadow-sm" role="alert">
+                    {% if message.tags == 'success' %}
+                        <i class="bi bi-check-circle-fill me-2 text-success"></i>
+                    {% elif message.tags == 'error' or message.tags == 'danger' %}
+                        <i class="bi bi-exclamation-triangle-fill me-2 text-danger"></i>
+                    {% else %}
+                        <i class="bi bi-info-circle-fill me-2 text-info"></i>
+                    {% endif %}
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
-    {% block extra_js %}{% endblock %}
+    {% block content %}
+    {% endblock %}
+
+    <!-- Footer -->
+    <footer class="footer bg-dark text-white pt-5 mt-5">
+        <div class="container py-4">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="footer-brand mb-4">
+                        <span class="text-yellow fw-800 fs-2">A</span><span class="text-white fw-600 fs-3">bib</span>
+                        <span class="text-white-50 ms-1 fw-light">Ltd</span>
+                    </div>
+                    <p class="text-white-50 mb-4">A digital and creative service hub supporting education, business operations, media production, and technology skills in Rwanda.</p>
+                    <div class="social-links d-flex gap-3">
+                        <a href="#" class="btn btn-outline-light btn-sm rounded-circle"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="btn btn-outline-light btn-sm rounded-circle"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="btn btn-outline-light btn-sm rounded-circle"><i class="bi bi-whatsapp"></i></a>
+                        <a href="#" class="btn btn-outline-light btn-sm rounded-circle"><i class="bi bi-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="col-6 col-md-6 col-lg-2">
+                    <h6 class="text-white fw-bold mb-3 mb-md-4">Divisions</h6>
+                    <ul class="list-unstyled footer-links">
+                        <li class="mb-2"><a href="{% url 'stationery' %}" class="text-white-50 text-decoration-none">ABIB Supplies</a></li>
+                        <li class="mb-2"><a href="{% url 'media' %}" class="text-white-50 text-decoration-none">ABIB Media</a></li>
+                        <li class="mb-2"><a href="{% url 'tech' %}" class="text-white-50 text-decoration-none">ABIB Tech</a></li>
+                        <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">ABIB Academy</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md-6 col-lg-2">
+                    <h6 class="text-white fw-bold mb-3 mb-md-4">Company</h6>
+                    <ul class="list-unstyled footer-links">
+                        <li class="mb-2"><a href="{% url 'about' %}" class="text-white-50 text-decoration-none">About Us</a></li>
+                        <li class="mb-2"><a href="{% url 'gallery' %}" class="text-white-50 text-decoration-none">Media Gallery</a></li>
+                        <li class="mb-2"><a href="{% url 'contact' %}" class="text-white-50 text-decoration-none">Contact Support</a></li>
+                        <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Privacy Policy</a></li>
+                        <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Terms of Service</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <h6 class="text-white fw-bold mb-4">Stay Updated</h6>
+                    <p class="text-white-50 small mb-4">Subscribe to get the latest updates on our services, products, and tech insights.</p>
+                    <div class="input-group mb-3 custom-newsletter flex-column flex-sm-row">
+                        <input type="text" class="form-control bg-transparent border-secondary text-white" placeholder="Email address">
+                        <button class="btn btn-warning fw-bold px-4" type="button">Join</button>
+                    </div>
+                </div>
+            </div>
+            <hr class="border-secondary my-5">
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="text-white-50 small mb-0">&copy; 2026 Abib Ltd Rwanda. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end mt-3 mt-md-0">
+                    <p class="text-white-50 small mb-0">Designed for Clarity & Trust</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>
