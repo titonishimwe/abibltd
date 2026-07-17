@@ -204,6 +204,31 @@
     min-height: 1.5rem;
 }
 
+.proforma-terms {
+    border: 1px solid #000;
+    border-top: none;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.8rem;
+    color: #222;
+}
+
+.proforma-terms strong {
+    display: block;
+    margin-bottom: 0.35rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.proforma-terms ol {
+    margin: 0;
+    padding-left: 1.1rem;
+}
+
+.proforma-terms li {
+    margin-bottom: 0.2rem;
+    line-height: 1.4;
+}
+
 .proforma-draft-banner {
     background: #fff3cd;
     border: 1px solid #ffc107;

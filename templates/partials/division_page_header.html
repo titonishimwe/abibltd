@@ -1,15 +1,9 @@
-{# division_page_header: badge, title, subtitle #}
-<section class="division-page-header" aria-labelledby="division-page-title">
-    <div class="division-page-header__pattern" aria-hidden="true"></div>
-    <div class="container position-relative">
-        <div class="division-page-header__copy">
-            {% if badge %}
-            <span class="division-page-header__badge">{{ badge }}</span>
-            {% endif %}
-            <h1 id="division-page-title" class="division-page-header__title">{{ title }}</h1>
-            {% if subtitle %}
-            <p class="division-page-header__subtitle">{{ subtitle }}</p>
-            {% endif %}
-        </div>
+{# division_page_header: title, subtitle (optional badge ignored for contact-style layout) #}
+<section class="py-4 py-lg-5 bg-light border-bottom" aria-labelledby="division-page-title">
+    <div class="container py-3 py-lg-5 text-center">
+        <h1 id="division-page-title" class="display-5 fw-bold mb-3">{{ title }}</h1>
+        {% if subtitle %}
+        <p class="lead text-muted mx-auto px-2 mb-0" style="max-width: 600px;">{{ subtitle }}</p>
+        {% endif %}
     </div>
 </section>

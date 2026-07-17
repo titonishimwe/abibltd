@@ -27,7 +27,7 @@
 <section class="py-5 mt-4">
     <div class="container py-4">
         <div class="text-center mb-5">
-            <span class="text-yellow fw-bold tracking-wider text-uppercase small">Our Ecosystem</span>
+            <span class="text-muted fw-bold tracking-wider text-uppercase small">Our Ecosystem</span>
             <h2 class="display-6 fw-800 mb-0">Explore Our Divisions</h2>
         </div>
         <div class="row g-4 justify-content-center">
@@ -47,15 +47,15 @@
     <div class="container py-5">
         <div class="row align-items-center g-5">
             <div class="col-lg-6">
-                <span class="text-yellow fw-bold tracking-wider text-uppercase small">{{ site.advantage_eyebrow }}</span>
+                <span class="text-muted fw-bold tracking-wider text-uppercase small">{{ site.advantage_eyebrow }}</span>
                 <h2 class="display-6 fw-800 mb-4">{{ site.advantage_title }}</h2>
                 <p class="lead text-muted mb-4">{{ site.advantage_lead }}</p>
                 
                 {% for item in site.get_advantage_items %}
                 <div class="d-flex {% if not forloop.last %}mb-4{% endif %}">
                     <div class="me-3 me-md-4 mt-1 why-choose-icon">
-                        <div class="bg-light shadow-sm p-3 rounded-circle text-primary fs-3 border">
-                            <i class="bi {{ item.icon }}"></i>
+                        <div class="why-choose-icon-circle bg-light shadow-sm text-primary border">
+                            <i class="{{ item.icon_class }}"></i>
                         </div>
                     </div>
                     <div>
@@ -66,17 +66,8 @@
                 {% endfor %}
             </div>
             <div class="col-lg-6">
-                <div class="position-relative">
-                    <img src="{{ site.get_advantage_image_url }}" alt="{{ site.advantage_title }}" class="img-fluid rounded-4 shadow-lg border border-5 border-white">
-                    <div class="position-absolute bottom-0 start-0 translate-middle-x mb-5 bg-white p-4 rounded-4 shadow-lg d-none d-md-block">
-                        <div class="d-flex align-items-center gap-3">
-                            <i class="bi bi-lightning-charge text-warning display-4"></i>
-                            <div>
-                                <div class="fw-bold fs-5">{{ site.advantage_card_title }}</div>
-                                <div class="text-muted small">{{ site.advantage_card_subtitle }}</div>
-                            </div>
-                        </div>
-                    </div>
+                <div class="advantage-image-wrap rounded-4 shadow-lg border border-5 border-white overflow-hidden">
+                    <img src="{{ site.get_advantage_image_url }}" alt="{{ site.advantage_title }}" class="advantage-image">
                 </div>
             </div>
         </div>
@@ -86,8 +77,8 @@
 <!-- Call to Action -->
 <section class="py-5 bg-dark text-white text-center">
     <div class="container py-5">
-        <h2 class="display-6 fw-800 mb-4">{{ site.home_cta_title }}</h2>
-        <p class="lead text-white-50 mb-5 max-w-700 mx-auto">{{ site.home_cta_subtitle }}</p>
+        <h2 class="display-6 fw-800 mb-4 text-white">{{ site.home_cta_title }}</h2>
+        <p class="lead text-white opacity-75 mb-5 max-w-700 mx-auto">{{ site.home_cta_subtitle }}</p>
         <a href="{{ site.get_home_cta_href }}" class="btn btn-warning btn-lg fw-bold px-5 rounded-pill shadow-sm">{{ site.home_cta_button_label }}</a>
     </div>
 </section>

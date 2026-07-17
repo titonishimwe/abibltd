@@ -1,37 +1,38 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static catalog_tags %}
 
 {% block content %}
-<!-- Hero Section -->
-<div class="bg-primary text-white py-5 page-hero">
-    <div class="container py-3 py-md-4 text-center">
-        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-3 text-uppercase tracking-wider">Showcase</span>
-        <h1 class="display-4 fw-800">Media & Services Gallery</h1>
-        <p class="lead opacity-75">Explore our professional portfolio across photography, videography, livestreaming, and IT solutions.</p>
+<section class="py-4 py-lg-5 bg-light border-bottom">
+    <div class="container py-3 py-lg-5 text-center">
+        <h1 class="display-5 fw-bold mb-3">Media & Services Gallery</h1>
+        <p class="lead text-muted mx-auto px-2 mb-0" style="max-width: 600px;">Explore our professional portfolio across photography, videography, livestreaming, and IT solutions.</p>
     </div>
-</div>
+</section>
 
 <div class="container py-4 py-md-5 page-content">
     <!-- Filter Navigation -->
     <div class="d-flex flex-nowrap gap-2 mb-4 mb-md-5 pills-scroll px-1" id="galleryFilters">
         {% for filter in gallery_filters %}
-        <button class="btn filter-btn {% if filter.slug == 'all' %}active{% endif %} px-4 py-2 rounded-pill fw-bold shadow-sm" data-filter="{{ filter.slug }}">
+        <a href="?{% catalog_query gallery_category=filter.slug gallery_page=None %}"
+           class="btn filter-btn {% if filter.slug == gallery_active_filter %}active{% endif %} px-4 py-2 rounded-pill fw-bold shadow-sm"
+           data-filter="{{ filter.slug }}">
             <i class="bi {{ filter.icon }} me-2"></i>{{ filter.label }}
-        </button>
+        </a>
         {% endfor %}
     </div>
 
     <!-- Gallery Grid -->
-    <div class="row g-4" id="galleryGrid">
+    <div class="gallery-masonry" id="galleryGrid">
         {% for item in gallery_items %}
             {% include 'partials/gallery_item_card.html' %}
         {% empty %}
-        <div class="col-12 text-center py-5 text-muted">
+        <div class="gallery-empty text-center py-5 text-muted">
             <i class="bi bi-images display-4 mb-3 d-block"></i>
             <p class="mb-0">Gallery items will appear here once published by our team.</p>
         </div>
         {% endfor %}
     </div>
+    {% pagination gallery_page 'gallery_page' %}
 </div>
 
 <!-- Custom Lightbox Modal -->
@@ -52,15 +53,77 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        const grid = document.getElementById('galleryGrid');
+        const emptyState = grid.querySelector('.gallery-empty');
+        const allItems = emptyState ? [] : Array.from(grid.querySelectorAll('.gallery-item'));
         const filterButtons = document.querySelectorAll('.filter-btn');
-        const galleryItems = document.querySelectorAll('.gallery-item');
+        let layoutTimer;
+
+        function getColumnCount() {
+            if (window.innerWidth >= 1400) return 5;
+            if (window.innerWidth >= 992) return 4;
+            if (window.innerWidth >= 768) return 3;
+            return 1;
+        }
+
+        function waitForImages(items) {
+            return Promise.all(items.map(item => {
+                const img = item.querySelector('.gallery-img');
+                if (!img || img.complete) return Promise.resolve();
+                return new Promise(resolve => {
+                    img.addEventListener('load', resolve, { once: true });
+                    img.addEventListener('error', resolve, { once: true });
+                });
+            }));
+        }
+
+        async function layoutMasonry() {
+            if (!allItems.length) return;
+
+            grid.querySelectorAll('.gallery-masonry__column').forEach(col => col.remove());
+
+            const columns = Array.from({ length: getColumnCount() }, () => {
+                const col = document.createElement('div');
+                col.className = 'gallery-masonry__column';
+                grid.appendChild(col);
+                return col;
+            });
+
+            const visibleItems = allItems.filter(item => !item.classList.contains('hidden-item'));
+            await waitForImages(visibleItems);
+
+            visibleItems.forEach((item, index) => {
+                let shortest = columns[0];
+                let minHeight = shortest.offsetHeight;
+                columns.forEach(col => {
+                    if (col.offsetHeight < minHeight) {
+                        minHeight = col.offsetHeight;
+                        shortest = col;
+                    }
+                });
+                if (columns.every(col => col.offsetHeight === minHeight)) {
+                    shortest = columns[index % columns.length];
+                }
+                shortest.appendChild(item);
+            });
+        }
+
+        function scheduleMasonryLayout() {
+            clearTimeout(layoutTimer);
+            layoutTimer = setTimeout(layoutMasonry, 80);
+        }
+
+        allItems.forEach(item => {
+            const img = item.querySelector('.gallery-img');
+            if (img) img.addEventListener('load', scheduleMasonryLayout, { once: true });
+        });
 
         filterButtons.forEach(btn => {
             btn.addEventListener('click', () => {
                 filterButtons.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 const filterValue = btn.getAttribute('data-filter');
-                galleryItems.forEach(item => {
+                allItems.forEach(item => {
                     const category = item.getAttribute('data-category');
                     if (filterValue === 'all' || category === filterValue) {
                         item.classList.remove('hidden-item');
@@ -68,8 +131,12 @@
                         item.classList.add('hidden-item');
                     }
                 });
+                scheduleMasonryLayout();
             });
         });
+
+        layoutMasonry();
+        window.addEventListener('resize', scheduleMasonryLayout);
 
         const lightbox = document.getElementById('lightboxModal');
         const lightboxImg = document.getElementById('lightboxImg');

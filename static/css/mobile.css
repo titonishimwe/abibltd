@@ -121,6 +121,12 @@ html {
         font-size: 1rem;
     }
 
+    /* fs-4 is an !important Bootstrap utility, so it needs an explicit mobile override */
+    .hero-section .lead.fs-4 {
+        font-size: 1.05rem !important;
+        margin-bottom: 2rem !important;
+    }
+
     .hero-section {
         min-height: 65vh;
         background-attachment: scroll !important;
@@ -152,6 +158,54 @@ html {
 
 .table-mobile-scroll table {
     min-width: 640px;
+}
+
+/* Shared server-side pagination */
+.abib-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 1rem;
+    background: var(--abib-white);
+}
+
+.abib-pagination .pagination {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.2rem;
+}
+
+.abib-pagination .page-link {
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50rem !important;
+    color: var(--abib-dark);
+    border-color: rgba(0, 0, 0, 0.1);
+}
+
+.abib-pagination .page-item.active .page-link {
+    background: var(--abib-surface-dark);
+    border-color: var(--abib-surface-dark);
+    color: var(--abib-white);
+}
+
+@media (max-width: 575.98px) {
+    .abib-pagination {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .abib-pagination .pagination {
+        justify-content: center;
+    }
+
+    .pagination-summary {
+        text-align: center;
+    }
 }
 
 /* Dashboard */
@@ -372,17 +426,23 @@ html {
 @media (max-width: 575.98px) {
     .custom-newsletter {
         flex-direction: column;
+        align-items: stretch;
     }
 
+    /* Bootstrap input-group sets width:1% on the control; restore it when stacked */
     .custom-newsletter .form-control {
+        width: 100% !important;
+        flex: 0 0 auto;
         border-radius: 8px !important;
         border-right: 1px solid #6c757d !important;
         margin-bottom: 0.5rem;
+        min-height: 48px;
     }
 
     .custom-newsletter .btn {
         width: 100%;
         border-radius: 8px !important;
+        min-height: 48px;
     }
 }
 
@@ -413,25 +473,8 @@ img {
     }
 }
 
-/* ========== Shared page heroes ========== */
-.page-hero {
-    background: linear-gradient(to right, var(--abib-blue), #1e3a8a);
-}
-
+/* ========== Shared page content spacing ========== */
 @media (max-width: 767.98px) {
-    .page-hero {
-        padding-top: 1.5rem !important;
-        padding-bottom: 1.5rem !important;
-    }
-
-    .page-hero .display-4 {
-        font-size: clamp(1.5rem, 7vw, 2.25rem);
-    }
-
-    .page-hero .lead {
-        font-size: 0.95rem;
-    }
-
     .page-content {
         padding-top: 1.5rem !important;
         padding-bottom: 2rem !important;
@@ -505,9 +548,9 @@ img {
 }
 
 .pricing-catalog .nav-pills .nav-link.active {
-    background-color: var(--abib-blue) !important;
+    background-color: var(--abib-surface-dark) !important;
     color: var(--abib-white) !important;
-    border-color: var(--abib-blue) !important;
+    border-color: var(--abib-surface-dark) !important;
 }
 
 .pricing-card {
@@ -532,13 +575,13 @@ img {
 }
 
 .table-premium thead th {
-    background-color: var(--abib-blue);
+    background-color: var(--abib-surface-dark);
     color: white !important;
     border: none;
 }
 
 .price-tag {
-    color: var(--abib-blue);
+    color: var(--abib-surface-dark);
     font-weight: 800;
 }
 
@@ -563,7 +606,7 @@ img {
     font-family: "bootstrap-icons";
     position: absolute;
     left: 0;
-    color: #198754;
+    color: var(--abib-surface-dark);
     font-weight: bold;
 }
 
@@ -629,13 +672,42 @@ img {
 }
 
 .filter-btn.active {
-    background-color: var(--abib-blue) !important;
+    background-color: var(--abib-surface-dark) !important;
     color: var(--abib-white) !important;
-    border-color: var(--abib-blue) !important;
+    border-color: var(--abib-surface-dark) !important;
+}
+
+.gallery-masonry {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.35rem;
+}
+
+.gallery-masonry__column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+@media (min-width: 768px) {
+    .gallery-masonry {
+        gap: 0.5rem;
+    }
+
+    .gallery-masonry__column {
+        gap: 0.5rem;
+    }
+}
+
+.gallery-empty {
+    width: 100%;
 }
 
 .gallery-item {
-    transition: transform 0.4s ease, opacity 0.4s ease;
+    width: 100%;
+    transition: opacity 0.35s ease;
 }
 
 .gallery-item.hidden-item {
@@ -643,33 +715,29 @@ img {
 }
 
 .gallery-card {
-    border-radius: 16px;
+    border-radius: 0;
     overflow: hidden;
-    box-shadow: var(--card-shadow);
     background: var(--abib-white);
 }
 
 .gallery-img-container {
     position: relative;
     width: 100%;
-    aspect-ratio: 4 / 5;
     overflow: hidden;
     background-color: #e9ecef;
 }
 
 .gallery-img {
-    position: absolute;
-    inset: 0;
+    display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
     cursor: pointer;
 }
 
 .gallery-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgba(10, 37, 64, 0.92) 0%, rgba(10, 37, 64, 0.35) 55%, transparent 100%);
+    background: linear-gradient(to top, rgba(var(--bs-primary-rgb), 0.92) 0%, rgba(var(--bs-primary-rgb), 0.35) 55%, transparent 100%);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -692,12 +760,19 @@ img {
     }
 }
 
+/* Phones: clean image-only gallery — tap a photo to view/book it in the lightbox */
+@media (max-width: 767.98px) {
+    .gallery-overlay {
+        display: none !important;
+    }
+}
+
 .lightbox-modal {
     display: none;
     position: fixed;
     z-index: 9999;
     inset: 0;
-    background-color: rgba(10, 37, 64, 0.95);
+    background-color: rgba(var(--bs-primary-rgb), 0.95);
     justify-content: center;
     align-items: center;
     flex-direction: column;
@@ -718,7 +793,7 @@ img {
 .lightbox-img {
     max-width: 100%;
     max-height: 65vh;
-    border-radius: 12px;
+    border-radius: 0;
     object-fit: contain;
 }
 
@@ -797,11 +872,35 @@ img {
 }
 
 /* ========== Contact ========== */
-@media (max-width: 767.98px) {
-    .contact-info-block .rounded-circle {
-        flex-shrink: 0;
-    }
+.contact-info-block .d-flex.align-items-start {
+    align-items: flex-start !important;
+}
 
+.contact-info-icon {
+    box-sizing: border-box;
+    width: 3.25rem;
+    height: 3.25rem;
+    min-width: 3.25rem;
+    max-width: 3.25rem;
+    min-height: 3.25rem;
+    max-height: 3.25rem;
+    flex: 0 0 3.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    padding: 0;
+    line-height: 1;
+}
+
+.contact-info-icon .bi {
+    font-size: 1.125rem;
+    line-height: 1;
+    display: block;
+}
+
+@media (max-width: 767.98px) {
     .contact-map-placeholder {
         min-height: 220px !important;
         padding: 2rem 1rem !important;
@@ -812,7 +911,7 @@ img {
 .auth-card {
     background: var(--abib-white);
     border-radius: 16px;
-    box-shadow: 0 15px 35px rgba(18, 26, 47, 0.08);
+    box-shadow: 0 15px 35px rgba(33, 37, 41, 0.08);
     border: 1px solid rgba(0, 0, 0, 0.02);
 }
 
@@ -827,9 +926,9 @@ img {
 }
 
 .auth-card input:focus {
-    border-color: var(--abib-blue);
+    border-color: var(--abib-surface-dark);
     outline: 0;
-    box-shadow: 0 0 0 4px rgba(10, 37, 64, 0.1);
+    box-shadow: 0 0 0 4px rgba(33, 37, 41, 0.1);
 }
 
 .auth-card .errorlist {
@@ -841,37 +940,46 @@ img {
 }
 
 /* ========== Index / home sections ========== */
+/* "Why Choose Us" image — landscape rectangle, vertically centered beside the text */
+.advantage-image-wrap {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+}
+
+.advantage-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.why-choose-icon {
+    flex-shrink: 0;
+}
+
+.why-choose-icon-circle {
+    width: 3.5rem;
+    height: 3.5rem;
+    min-width: 3.5rem;
+    min-height: 3.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 1.4rem;
+    line-height: 1;
+}
+
+.why-choose-icon-circle .bi {
+    line-height: 1;
+    display: block;
+}
+
 @media (max-width: 575.98px) {
     section.py-5 .container.py-5,
     section.py-5 .container.py-4 {
         padding-top: 1.5rem !important;
         padding-bottom: 1.5rem !important;
-    }
-
-    .why-choose-icon {
-        flex-shrink: 0;
-    }
-}
-
-/* ========== Property / vehicle lists (if used) ========== */
-@media (max-width: 991.98px) {
-    .listing-sidebar {
-        position: static !important;
-    }
-}
-
-@media (max-width: 575.98px) {
-    .detail-top-actions {
-        flex-direction: column;
-        align-items: flex-start !important;
-        gap: 0.75rem;
-    }
-
-    .detail-top-actions .d-flex.gap-2 {
-        width: 100%;
-    }
-
-    .detail-top-actions .btn {
-        flex: 1;
     }
 }

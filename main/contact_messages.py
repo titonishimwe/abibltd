@@ -1,8 +1,11 @@
 """Contact form helpers — WhatsApp notification text for ABIB staff."""
-import re
 import urllib.parse
 
-from .models import SiteSettings
+from .whatsapp import (
+    CONTACT_SUBJECT_ROUTES,
+    build_whatsapp_url,
+    normalize_whatsapp_number,
+)
 
 
 CONTACT_SUBJECT_CHOICES = [
@@ -15,11 +18,8 @@ CONTACT_SUBJECT_CHOICES = [
 
 
 def normalize_phone(phone):
-    """Digits only; Rwanda local 07… → 2507…"""
-    digits = re.sub(r'\D', '', phone or '')
-    if digits.startswith('0') and len(digits) >= 9:
-        digits = '250' + digits[1:]
-    return digits
+    """Backward-compatible alias for centralized normalization."""
+    return normalize_whatsapp_number(phone)
 
 
 def build_inquiry_whatsapp_text(inquiry):
@@ -41,8 +41,8 @@ def build_inquiry_whatsapp_text(inquiry):
 
 def build_company_whatsapp_url(inquiry):
     text = build_inquiry_whatsapp_text(inquiry)
-    whatsapp = SiteSettings.load().contact_whatsapp
-    return f"https://wa.me/{whatsapp}?text={urllib.parse.quote(text)}"
+    route = CONTACT_SUBJECT_ROUTES.get(inquiry.subject)
+    return build_whatsapp_url(text, route=route)
 
 
 def build_reply_whatsapp_url(inquiry):

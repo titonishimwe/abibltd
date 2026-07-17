@@ -15,7 +15,6 @@ from .division_links import (
     SITE_LINK_URL_NAMES,
 )
 from django.urls import reverse
-import urllib.parse
 
 class StationeryCategory(models.Model):
     name = models.CharField(max_length=100, unique=True)
@@ -46,6 +45,8 @@ class StationeryProduct(models.Model):
     short_description = models.CharField(max_length=255, help_text="Shown in list view and quick view")
     description = models.TextField(blank=True, help_text="Full description of the product")
     price = models.IntegerField(help_text="Price in RWF per unit below (per piece, per box, per ream, etc.)")
+    cost_price = models.IntegerField(default=0, help_text="Purchase/cost price in RWF per unit (internal, not shown to customers)")
+    stock_quantity = models.IntegerField(default=0, help_text="Quantity currently in stock")
     unit_type = models.CharField(
         max_length=20,
         choices=UNIT_TYPE_CHOICES,
@@ -59,6 +60,12 @@ class StationeryProduct(models.Model):
     )
     image = models.ImageField(upload_to='stationery/', null=True, blank=True)
     image_url = models.URLField(max_length=500, blank=True, null=True, help_text="External image URL (fallback if file is not uploaded)")
+    whatsapp_number = models.CharField(
+        max_length=20,
+        blank=True,
+        default='',
+        help_text='Digits only, no +. Leave blank to use the admin WhatsApp from Site Settings.',
+    )
     is_available = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -85,6 +92,23 @@ class StationeryProduct(models.Model):
         elif self.image_url:
             return self.image_url
         return "/static/images/placeholder.png"
+
+    def get_order_whatsapp_number(self):
+        """Product override, then Supplies endpoint, then global default."""
+        from .whatsapp import resolve_whatsapp_number
+        return resolve_whatsapp_number('supplies', override=self.whatsapp_number)
+
+    def get_order_whatsapp_url(self):
+        message = (
+            f"Hello ABIB Ltd, I would like to request a quotation for: "
+            f"{self.name} ({self.get_unit_label()}) — estimated {self.price} RWF"
+        )
+        from .whatsapp import build_whatsapp_url
+        return build_whatsapp_url(
+            message,
+            route='supplies',
+            override=self.whatsapp_number,
+        )
 
 class GalleryItem(models.Model):
     title = models.CharField(max_length=200)
@@ -128,18 +152,18 @@ class GalleryItem(models.Model):
         return '/static/images/placeholder.png'
 
     def get_whatsapp_url(self):
+        is_tech = self.category == 'studio-tech' and 'server' in self.title.lower()
+        division = 'ABIB Tech' if is_tech else 'ABIB Media'
         if self.whatsapp_message.strip():
             message = self.whatsapp_message.strip()
         else:
-            division = 'ABIB Media'
-            if self.category == 'studio-tech' and 'server' in self.title.lower():
-                division = 'ABIB Tech'
             message = (
                 f"Hello {division}, I saw your {self.title} work in the gallery "
                 f"and would like to inquire about your services."
             )
-        whatsapp = SiteSettings.load().contact_whatsapp
-        return f"https://wa.me/{whatsapp}?text={urllib.parse.quote(message)}"
+        from .whatsapp import build_whatsapp_url
+        route = 'tech' if is_tech else 'media'
+        return build_whatsapp_url(message, route=route)
 
 
 class MediaPricingGroup(models.Model):
@@ -267,8 +291,8 @@ class MediaPricingItem(models.Model):
             else:
                 name = self.title or group_title
                 message = f"Hello ABIB Media, I am interested in booking a {name} package."
-        whatsapp = SiteSettings.load().contact_whatsapp
-        return f"https://wa.me/{whatsapp}?text={urllib.parse.quote(message)}"
+        from .whatsapp import build_whatsapp_url
+        return build_whatsapp_url(message, route='media')
 
 
 class CompanyDivision(models.Model):
@@ -313,6 +337,39 @@ class CompanyDivision(models.Model):
         if url_name:
             return reverse(url_name)
         return reverse('home')
+
+
+class WhatsAppEndpoint(models.Model):
+    ROUTE_CHOICES = [
+        ('supplies', 'Shop / Supplies'),
+        ('media', 'Media'),
+        ('tech', 'Tech / IT'),
+    ]
+
+    route = models.CharField(max_length=20, choices=ROUTE_CHOICES, unique=True)
+    whatsapp_number = models.CharField(
+        max_length=20,
+        blank=True,
+        default='',
+        help_text='Leave blank to use the global default WhatsApp number.',
+    )
+    is_active = models.BooleanField(
+        default=True,
+        help_text='When disabled, this division uses the global default.',
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['route']
+        verbose_name = 'WhatsApp endpoint'
+        verbose_name_plural = 'WhatsApp endpoints'
+
+    def __str__(self):
+        return self.get_route_display()
+
+    def get_effective_number(self):
+        from .whatsapp import resolve_whatsapp_number
+        return resolve_whatsapp_number(self.route)
 
 
 class SiteSettings(models.Model):
@@ -365,8 +422,6 @@ class SiteSettings(models.Model):
     advantage_item3_title = models.CharField(max_length=120, default='')
     advantage_item3_text = models.TextField(blank=True, default='')
     advantage_item3_icon = models.CharField(max_length=50, default='bi-mortarboard')
-    advantage_card_title = models.CharField(max_length=120, default='Empowering Rwanda')
-    advantage_card_subtitle = models.CharField(max_length=120, default='One Solution at a Time')
 
     # Contact page & company details
     contact_page_title = models.CharField(max_length=200, default='Get in Touch')
@@ -389,6 +444,28 @@ class SiteSettings(models.Model):
     company_legal_name = models.CharField(max_length=120, default='ABIB Ltd')
     company_address = models.CharField(max_length=255, default='')
     company_tin = models.CharField(max_length=50, blank=True, default='')
+    quotation_payment_accounts = models.TextField(
+        blank=True,
+        default=(
+            'Bank of Kigali Account No: 100099262782\n'
+            'Equity Bank Account No: 4002101314271\n'
+            'MOMO PAY Account No: 082138'
+        ),
+        help_text='One bank account or payment method per line.',
+    )
+    quotation_terms = models.TextField(
+        blank=True,
+        default=(
+            'This quotation is valid for 7 days from the issue date.\n'
+            'Prices are subject to product availability.\n'
+            'Delivery charges, where applicable, are calculated separately.\n'
+            'Final prices may be adjusted after confirmation and mutual agreement.\n'
+            'This quotation does not constitute a tax invoice or proof of payment.'
+        ),
+        help_text='One quotation term per line.',
+    )
+    quotation_prepared_by = models.CharField(max_length=120, default='NISHIMWE Tito')
+    quotation_prepared_title = models.CharField(max_length=120, default='Operations Manager')
 
     # Social media (full URLs; leave blank to hide)
     social_facebook_url = models.URLField(max_length=500, blank=True, default='')
@@ -476,9 +553,16 @@ class SiteSettings(models.Model):
         for i in range(1, 4):
             title = getattr(self, f'advantage_item{i}_title', '').strip()
             text = getattr(self, f'advantage_item{i}_text', '').strip()
-            icon = getattr(self, f'advantage_item{i}_icon', 'bi-star') or 'bi-star'
+            icon = (getattr(self, f'advantage_item{i}_icon', '') or '').strip() or 'bi-star'
+            # Support both icon libraries: "fa-..." (Font Awesome) and "bi-..." (Bootstrap Icons)
+            if icon.startswith('fa-') or icon.startswith('fa '):
+                icon_class = f'fa-solid {icon}' if icon.startswith('fa-') else icon
+            elif icon.startswith(('fa-solid', 'fa-regular', 'fa-brands')):
+                icon_class = icon
+            else:
+                icon_class = f'bi {icon}'
             if title or text:
-                items.append({'title': title, 'text': text, 'icon': icon})
+                items.append({'title': title, 'text': text, 'icon': icon, 'icon_class': icon_class})
         return items
 
     def get_social_links(self):
@@ -512,14 +596,15 @@ class SiteSettings(models.Model):
             'email': self.contact_email,
             'address': self.company_address,
             'whatsapp': self.contact_whatsapp,
-            'payments': [
-                'Bank of Kigali Account No: 100099262782',
-                'Equity Bank Account No: 4002101314271',
-                'MOMO PAY Account No: 082138',
-            ],
-            'prepared_by': 'NISHIMWE Tito',
-            'prepared_title': 'Operations Manager',
+            'payments': self._nonempty_lines(self.quotation_payment_accounts),
+            'terms': self._nonempty_lines(self.quotation_terms),
+            'prepared_by': self.quotation_prepared_by,
+            'prepared_title': self.quotation_prepared_title,
         }
+
+    @staticmethod
+    def _nonempty_lines(value):
+        return [line.strip() for line in (value or '').splitlines() if line.strip()]
 
 
 class ContactMessage(models.Model):
@@ -552,12 +637,41 @@ class ContactMessage(models.Model):
         return f"Contact from {self.name} — {self.get_subject_display()}"
 
 
+class Customer(models.Model):
+    name = models.CharField(max_length=100)
+    tin = models.CharField(max_length=50, blank=True, default='')
+    whatsapp_number = models.CharField(max_length=20, unique=True)
+    email = models.EmailField(blank=True, default='')
+    address = models.CharField(max_length=255, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['name']
+
+    def __str__(self):
+        return f"{self.name} ({self.whatsapp_number})"
+
+
 class Quotation(models.Model):
     STATUS_CHOICES = [
+        ('draft', 'Draft'),
         ('pending', 'Pending'),
-        ('responded', 'Responded/Completed'),
+        ('negotiating', 'Negotiating'),
+        ('approved', 'Approved'),
+        ('converted', 'Converted to Invoice'),
+        ('completed', 'Completed'),
         ('cancelled', 'Cancelled'),
     ]
+    customer = models.ForeignKey(
+        Customer,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='quotations',
+    )
+    quote_number = models.CharField(max_length=30, unique=True, null=True, blank=True, editable=False)
+    # Customer details are intentionally snapshotted for historical quotation accuracy.
     name = models.CharField(max_length=100)
     client_tin = models.CharField(max_length=50, blank=True, default='', help_text="Client TIN for quotation")
     whatsapp_number = models.CharField(max_length=20)
@@ -565,13 +679,24 @@ class Quotation(models.Model):
     notes = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
-    total_amount = models.IntegerField(default=0)
 
     class Meta:
         ordering = ['-created_at']
 
+    def save(self, *args, **kwargs):
+        needs_number = not self.quote_number
+        super().save(*args, **kwargs)
+        if needs_number:
+            self.quote_number = f'ABIB-Q-{self.created_at.year}-{self.pk:05d}'
+            type(self).objects.filter(pk=self.pk).update(quote_number=self.quote_number)
+
+    @property
+    def total_amount(self):
+        """Always calculate from immutable quotation-item price snapshots."""
+        return sum(item.price * item.quantity for item in self.items.all())
+
     def __str__(self):
-        return f"Quote Request #{self.id} by {self.name}"
+        return f"{self.quote_number or f'Quote #{self.pk}'} by {self.name}"
 
 class QuotationItem(models.Model):
     quotation = models.ForeignKey(Quotation, on_delete=models.CASCADE, related_name='items')
@@ -583,5 +708,9 @@ class QuotationItem(models.Model):
     price = models.IntegerField(help_text="Unity price in RWF at time of quote")
     quantity = models.PositiveIntegerField(default=1)
 
+    @property
+    def line_total(self):
+        return self.price * self.quantity
+
     def __str__(self):
-        return f"{self.quantity} x {self.product_name} in Quote #{self.quotation.id}"
+        return f"{self.quantity} x {self.product_name} in {self.quotation.quote_number}"

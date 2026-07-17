@@ -8,10 +8,10 @@ GALLERY_CATEGORY_CHOICES = [
 ]
 
 GALLERY_BADGE_CLASSES = {
-    'photography': 'bg-warning text-dark',
-    'videography': 'bg-danger text-white',
-    'livestreaming': 'bg-info text-white',
-    'studio-tech': 'bg-success text-white',
+    'photography': 'badge-brand',
+    'videography': 'badge-brand',
+    'livestreaming': 'badge-brand',
+    'studio-tech': 'badge-brand',
 }
 
 GALLERY_FILTER_BUTTONS = [

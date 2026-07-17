@@ -2,12 +2,11 @@
 {% load static catalog_tags %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/division-header.css' %}">
 <link rel="stylesheet" href="{% static 'css/stationery-catalog.css' %}">
 {% endblock %}
 
 {% block content %}
-{% include 'partials/division_page_header.html' with badge="ABIB Supplies" title="Office & School Materials" subtitle="Compare prices, request quotations, and order office or school supplies in bulk." %}
+{% include 'partials/division_page_header.html' with title="Office & School Materials" subtitle="Browse products, compare prices, and request a quotation for office or school supplies in bulk." %}
 
 <div class="container py-3 py-lg-5 page-stationery">
     <div class="row g-4">
@@ -49,7 +48,7 @@
                 <div class="card-body p-4 text-center">
                     <h6 class="fw-bold">Need a Bulk Order?</h6>
                     <p class="small text-muted mb-3">Schools, NGOs &amp; offices — special pricing available.</p>
-                    <a href="https://wa.me/{{ site.contact_whatsapp }}" target="_blank" rel="noopener" class="btn btn-warning btn-sm fw-bold w-100 rounded-pill">Request Quote</a>
+                    <a href="https://wa.me/{{ whatsapp_numbers.supplies }}" target="_blank" rel="noopener" class="btn btn-warning btn-sm fw-bold w-100 rounded-pill">Request Quote</a>
                 </div>
             </div>
         </div>
@@ -188,6 +187,7 @@
                 <a href="{% url 'stationery' %}" class="btn btn-primary rounded-pill px-4 fw-bold">View full catalog</a>
             </div>
             {% endif %}
+            {% pagination products_page 'catalog_page' %}
         </div>
     </div>
 </div>
@@ -248,14 +248,14 @@
     </div>
 </div>
 
-<!-- Desktop / tablet: floating cart -->
+<!-- Desktop / tablet: floating quotation list -->
 <div class="position-fixed bottom-0 end-0 float-cart-wrap d-none d-md-block">
     <button class="btn btn-primary rounded-circle shadow-lg d-flex align-items-center justify-content-center position-relative float-cart-btn"
             type="button"
             data-bs-toggle="offcanvas"
             data-bs-target="#cartOffcanvas"
             aria-controls="cartOffcanvas"
-            aria-label="Open cart">
+            aria-label="Open quotation list">
         <i class="bi bi-cart3 fs-3 text-white"></i>
         <span id="cart-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger {% if cart_count == 0 %}d-none{% endif %}" style="font-size: 0.75rem;">
             {{ cart_count }}
@@ -264,11 +264,11 @@
 </div>
 
 <!-- Smartphone: bottom action bar (no overlap with product buttons) -->
-<nav class="mobile-stationery-bar d-md-none" aria-label="Cart and quotation">
+<nav class="mobile-stationery-bar d-md-none" aria-label="Quotation list">
     <button type="button" class="btn btn-outline-primary rounded-3 fw-bold flex-shrink-0 mobile-bar-cart"
             data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas" aria-controls="cartOffcanvas">
-        <i class="bi bi-cart3 me-1"></i>
-        <span>Cart</span>
+        <i class="bi bi-file-earmark-text me-1"></i>
+        <span>Quote</span>
         <span id="cart-badge-mobile" class="badge bg-danger ms-1 {% if cart_count == 0 %}d-none{% endif %}">{{ cart_count }}</span>
     </button>
     <a href="{% url 'quotation_preview' %}" id="view-quotation-btn-mobile"
@@ -281,17 +281,17 @@
 <div class="offcanvas offcanvas-end border-0 shadow-lg cart-offcanvas" tabindex="-1" id="cartOffcanvas" aria-labelledby="cartOffcanvasLabel">
     <div class="offcanvas-header bg-white border-bottom py-3">
         <h5 class="offcanvas-title fw-bold d-flex align-items-center" id="cartOffcanvasLabel">
-            <i class="bi bi-cart3 text-primary me-2"></i> Your Quotation Cart
+            <i class="bi bi-file-earmark-text text-primary me-2"></i> Your Quotation List
         </h5>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
     
     <div class="offcanvas-body p-3">
-        <!-- Empty Cart Message -->
+        <!-- Empty quotation list message -->
         <div id="cart-empty-message" class="text-center py-5 {% if cart_count > 0 %}d-none{% endif %}">
-            <i class="bi bi-bag-plus text-muted" style="font-size: 4rem;"></i>
-            <h6 class="fw-bold mt-3">Your cart is empty</h6>
-            <p class="text-muted small">Select stationery products and build your quotation list.</p>
+            <i class="bi bi-file-earmark-plus text-muted" style="font-size: 4rem;"></i>
+            <h6 class="fw-bold mt-3">Your quotation list is empty</h6>
+            <p class="text-muted small">Add stationery products to build your quotation request.</p>
         </div>
         
         <!-- Cart Items List -->
@@ -329,20 +329,21 @@
     
     <!-- Cart Footer (Sticky) -->
     <div id="cart-footer" class="bg-white border-top p-4 {% if cart_count == 0 %}d-none{% endif %}">
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-1">
             <span class="fw-semibold text-muted">Estimated Total:</span>
             <span id="cart-total-amount" class="fs-4 fw-800 text-primary">{{ cart_total }} RWF</span>
         </div>
+        <p class="text-muted x-small mb-3">Estimate only — final prices are confirmed after review.</p>
         <div class="d-grid gap-2">
             <a href="{% url 'quotation_preview' %}" id="view-quotation-btn" class="btn btn-warning py-3 fw-bold rounded-3 shadow-sm d-flex align-items-center justify-content-center {% if cart_count == 0 %}disabled{% endif %}">
-                <i class="bi bi-file-earmark-spreadsheet me-2"></i> View Quotation
+                <i class="bi bi-file-earmark-spreadsheet me-2"></i> Request Quotation
             </a>
             <button type="button" id="whatsapp-pdf-btn" class="btn btn-success py-3 fw-bold rounded-3 shadow-sm d-flex align-items-center justify-content-center {% if cart_count == 0 %}disabled{% endif %}"
                     onclick="sendCartViaWhatsAppPdf()" {% if cart_count == 0 %}disabled{% endif %}>
-                <i class="bi bi-whatsapp me-2"></i> Send on WhatsApp (PDF)
+                <i class="bi bi-whatsapp me-2"></i> Send Quote on WhatsApp (PDF)
             </button>
             <button class="btn btn-outline-secondary py-2 border-0 btn-sm text-muted rounded-3" type="button" onclick="clearCart()">
-                <i class="bi bi-trash-fill me-1"></i> Clear Cart
+                <i class="bi bi-trash-fill me-1"></i> Clear List
             </button>
         </div>
     </div>
@@ -393,15 +394,15 @@
                                 </select>
                             </div>
                             <div class="col-8 col-sm-9">
-                                <button id="modal-add-to-cart-btn" class="btn btn-primary w-100 py-2 rounded-3 fw-bold d-flex align-items-center justify-content-center" style="background-color: var(--abib-blue); border: none;">
-                                    <i class="bi bi-cart-plus me-2"></i> Add to Cart
+                                <button id="modal-add-to-cart-btn" class="btn btn-primary w-100 py-2 rounded-3 fw-bold d-flex align-items-center justify-content-center">
+                                    <i class="bi bi-plus-lg me-2"></i> Add to Quote
                                 </button>
                             </div>
                         </div>
                         
                         <div class="border-top mt-4 pt-3 text-center">
                             <a id="modal-whatsapp-btn" href="#" target="_blank" class="btn btn-success btn-sm w-100 py-2 rounded-3 fw-bold d-flex align-items-center justify-content-center">
-                                <i class="bi bi-whatsapp me-2"></i> Order Immediately via WhatsApp
+                                <i class="bi bi-whatsapp me-2"></i> Order via WhatsApp
                             </a>
                         </div>
                     </div>
@@ -430,7 +431,7 @@
 }
 .product-card:hover { 
     transform: translateY(-6px); 
-    box-shadow: 0 15px 35px rgba(10, 37, 64, 0.08) !important; 
+    box-shadow: 0 15px 35px rgba(33, 37, 41, 0.08) !important; 
 }
 html { scroll-behavior: smooth; }
 .text-truncate-2 {
@@ -447,13 +448,13 @@ html { scroll-behavior: smooth; }
 .float-cart-btn {
     width: 60px; 
     height: 60px; 
-    background-color: var(--abib-blue) !important; 
+    background-color: var(--abib-surface-dark) !important; 
     border: none !important;
     transition: all 0.3s ease;
 }
 .float-cart-btn:hover {
     transform: scale(1.1);
-    box-shadow: 0 8px 25px rgba(10, 37, 64, 0.35) !important;
+    box-shadow: 0 8px 25px rgba(33, 37, 41, 0.35) !important;
 }
 .cart-item-card {
     transition: var(--transition);
@@ -465,7 +466,7 @@ html { scroll-behavior: smooth; }
 </style>
 
 <script>
-const ABIB_WHATSAPP = '{{ site.contact_whatsapp|escapejs }}';
+const ABIB_WHATSAPP = '{{ whatsapp_numbers.supplies|escapejs }}';
 const QUOTATION_PDF_URL = '{{ quotation_pdf_url|default:"/stationery/quotation/pdf/" }}';
 const QUOTATION_WHATSAPP_URL = '{{ quotation_whatsapp_url|default:"/stationery/quotation/whatsapp/" }}';
 
@@ -530,7 +531,7 @@ async function sendCartViaWhatsAppPdf() {
     } finally {
         if (btn) {
             btn.disabled = false;
-            btn.innerHTML = '<i class="bi bi-whatsapp me-2"></i> Send on WhatsApp (PDF)';
+            btn.innerHTML = '<i class="bi bi-whatsapp me-2"></i> Send Quote on WhatsApp (PDF)';
         }
     }
 }
@@ -593,9 +594,9 @@ async function addToCart(productId, quantity = 1) {
         const data = await response.json();
         if (data.success) {
             updateCartUI(data);
-            showToast(data.message + ' — Open cart to view your quotation.', 'success');
+            showToast(data.message + ' — Open your quotation list to review.', 'success');
         } else {
-            showToast('Failed to add product to cart', 'danger');
+            showToast('Failed to add product to your quotation list', 'danger');
         }
     } catch (err) {
         showToast('Error communicating with server.', 'danger');
@@ -635,7 +636,7 @@ async function clearCart() {
         const data = await response.json();
         if (data.success) {
             updateCartUI(data);
-            showToast('Cart cleared successfully', 'info');
+            showToast('Quotation list cleared', 'info');
         }
     } catch (err) {
         showToast('Error communicating with server.', 'danger');
@@ -738,9 +739,11 @@ async function showProductDetails(productId) {
         document.getElementById('modal-product-desc').innerText = product.description || 'No detailed description available.';
         document.getElementById('modal-product-image').src = product.image_url;
         
-        // Single order link builder
-        const whatsappMsg = `Hello ABIB Ltd,\n\nI would like to order the product:\n- ${product.name} (${product.unit || 'piece'}) priced at ${product.price.toLocaleString()} RWF.`;
-        document.getElementById('modal-whatsapp-btn').href = `https://wa.me/${ABIB_WHATSAPP}?text=${encodeURIComponent(whatsappMsg)}`;
+        // Single order link — uses product WhatsApp (falls back to admin number)
+        const whatsappMsg = `Hello ABIB Ltd,\n\nI would like to request a quotation for:\n- ${product.name} (${product.unit || 'piece'}) — estimated ${product.price.toLocaleString()} RWF.`;
+        const waNumber = product.whatsapp_number || ABIB_WHATSAPP;
+        document.getElementById('modal-whatsapp-btn').href = product.order_whatsapp_url
+            || `https://wa.me/${waNumber}?text=${encodeURIComponent(whatsappMsg)}`;
         
         // Setup cart action
         const addBtn = document.getElementById('modal-add-to-cart-btn');

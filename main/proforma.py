@@ -1,32 +1,9 @@
 from datetime import date
-import urllib.parse
-
 from .stationery_units import (
     assign_line_numbers,
     line_item_from_cart_entry,
     line_item_from_quotation_item,
 )
-
-COMPANY = {
-    'legal_name': 'ABIB Ltd',
-    'phone': '(+250) 783558316',
-    'tin': '119668447',
-    'email': 'Abibltd10@gmail.com',
-    'address': 'Near 172 KK 31 Ave Kigali',
-    'whatsapp': '250783558316',
-    'payments': [
-        'Bank of Kigali Account No: 100099262782',
-        'Equity Bank Account No: 4002101314271',
-        'MOMO PAY Account No: 082138',
-    ],
-    'prepared_by': 'NISHIMWE Tito',
-    'prepared_title': 'Operations Manager',
-}
-
-
-def format_invoice_number(quotation_id):
-    return f'{quotation_id:04d}'
-
 
 def cart_to_line_items(cart):
     items = [line_item_from_cart_entry(item_data) for item_data in cart.values()]
@@ -57,10 +34,9 @@ def build_cart_whatsapp_message(line_items=None, total_amount=None):
 
 
 def build_cart_whatsapp_url(line_items, total_amount):
-    from .models import SiteSettings
+    from .whatsapp import build_whatsapp_url
     message = build_cart_whatsapp_message(line_items, total_amount)
-    whatsapp = SiteSettings.load().contact_whatsapp
-    return f"https://wa.me/{whatsapp}?text={urllib.parse.quote(message)}"
+    return build_whatsapp_url(message, route='supplies')
 
 
 def build_proforma_context(

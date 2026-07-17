@@ -9,13 +9,13 @@
 
 .catalog-sidebar .list-group-item:hover {
     background: var(--abib-gray);
-    color: var(--abib-blue);
+    color: var(--abib-surface-dark);
 }
 
 .catalog-sidebar .list-group-item.active {
-    background: rgba(10, 37, 64, 0.08);
-    color: var(--abib-blue);
-    border-left: 3px solid var(--abib-blue);
+    background: rgba(33, 37, 41, 0.08);
+    color: var(--abib-surface-dark);
+    border-left: 3px solid var(--abib-surface-dark);
 }
 
 .catalog-count {
@@ -61,13 +61,13 @@
 }
 
 .catalog-chip:hover {
-    border-color: var(--abib-blue);
-    color: var(--abib-blue);
+    border-color: var(--abib-surface-dark);
+    color: var(--abib-surface-dark);
 }
 
 .catalog-chip.active {
-    background: var(--abib-blue);
-    border-color: var(--abib-blue);
+    background: var(--abib-surface-dark);
+    border-color: var(--abib-surface-dark);
     color: var(--abib-white);
 }
 
@@ -281,7 +281,7 @@
         border-top: 1px solid rgba(0, 0, 0, 0.08);
         padding: 0.45rem 0.65rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
         gap: 0.5rem;
-        box-shadow: 0 -6px 24px rgba(10, 37, 64, 0.12);
+        box-shadow: 0 -6px 24px rgba(33, 37, 41, 0.12);
     }
 
     .mobile-stationery-bar .mobile-bar-cart {

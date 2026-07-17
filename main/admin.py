@@ -2,6 +2,7 @@ from django.contrib import admin
 from .models import (
     StationeryCategory,
     StationeryProduct,
+    Customer,
     Quotation,
     QuotationItem,
     GalleryItem,
@@ -9,6 +10,7 @@ from .models import (
     MediaPricingItem,
     ContactMessage,
     CompanyDivision,
+    WhatsAppEndpoint,
     SiteSettings,
 )
 
@@ -16,6 +18,19 @@ from .models import (
 class SiteSettingsAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return not SiteSettings.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(WhatsAppEndpoint)
+class WhatsAppEndpointAdmin(admin.ModelAdmin):
+    list_display = ('route', 'whatsapp_number', 'is_active', 'updated_at')
+    list_editable = ('whatsapp_number', 'is_active')
+    readonly_fields = ('route', 'updated_at')
+
+    def has_add_permission(self, request):
+        return False
 
     def has_delete_permission(self, request, obj=None):
         return False
@@ -93,9 +108,16 @@ class QuotationItemInline(admin.TabularInline):
 
 @admin.register(Quotation)
 class QuotationAdmin(admin.ModelAdmin):
-    list_display = ('id', 'name', 'client_tin', 'whatsapp_number', 'total_amount', 'status', 'created_at')
+    list_display = ('quote_number', 'name', 'client_tin', 'whatsapp_number', 'total_amount', 'status', 'created_at')
     list_filter = ('status', 'created_at')
     list_editable = ('status',)
-    search_fields = ('name', 'whatsapp_number', 'email')
-    readonly_fields = ('created_at', 'total_amount')
+    search_fields = ('quote_number', 'name', 'whatsapp_number', 'email')
+    readonly_fields = ('quote_number', 'created_at', 'total_amount')
     inlines = [QuotationItemInline]
+
+
+@admin.register(Customer)
+class CustomerAdmin(admin.ModelAdmin):
+    list_display = ('name', 'whatsapp_number', 'email', 'tin', 'updated_at')
+    search_fields = ('name', 'whatsapp_number', 'email', 'tin')
+    readonly_fields = ('created_at', 'updated_at')

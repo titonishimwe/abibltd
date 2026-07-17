@@ -1,6 +1,7 @@
 from django import forms
 
 from .models import (
+    StationeryCategory,
     StationeryProduct,
     GalleryItem,
     MediaPricingGroup,
@@ -19,7 +20,33 @@ from .gallery_categories import GALLERY_CATEGORY_CHOICES
 from .pricing_config import PRICING_TAB_CHOICES, DISPLAY_STYLE_CHOICES, BADGE_STYLE_CHOICES
 
 
+class StationeryCategoryForm(forms.ModelForm):
+    class Meta:
+        model = StationeryCategory
+        fields = ['name', 'icon', 'description', 'order']
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control', 'maxlength': 100}),
+            'icon': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'e.g. bi-journal-text',
+            }),
+            'description': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Short line for the catalog sidebar',
+            }),
+            'order': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
+        }
 
+    def clean_name(self):
+        name = (self.cleaned_data.get('name') or '').strip()
+        if not name:
+            raise forms.ValidationError('Category name is required.')
+        qs = StationeryCategory.objects.filter(name__iexact=name)
+        if self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise forms.ValidationError('A category with this name already exists.')
+        return name
 
 
 class StationeryProductForm(forms.ModelForm):
@@ -40,7 +67,13 @@ class StationeryProductForm(forms.ModelForm):
 
             'price',
 
+            'cost_price',
+
+            'stock_quantity',
+
             'unit_type',
+
+            'whatsapp_number',
 
             'image',
 
@@ -68,7 +101,21 @@ class StationeryProductForm(forms.ModelForm):
 
             'price': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
 
+            'cost_price': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
+
+            'stock_quantity': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
+
             'unit_type': forms.Select(attrs={'class': 'form-select'}),
+
+            'whatsapp_number': forms.TextInput(attrs={
+
+                'class': 'form-control',
+
+                'placeholder': '250783558316',
+
+                'inputmode': 'tel',
+
+            }),
 
             'image': forms.ClearableFileInput(attrs={'class': 'form-control'}),
 
@@ -86,19 +133,35 @@ class StationeryProductForm(forms.ModelForm):
 
         self.fields['unit_type'].choices = UNIT_TYPE_CHOICES
 
+        self.fields['cost_price'].required = False
+
+        self.fields['stock_quantity'].required = False
+
+        self.fields['whatsapp_number'].required = False
+
         self.fields['short_description'].help_text = (
 
             'Packaging or specs shown under the product name on the quotation (not the Unit column).'
 
         )
 
-        self.fields['unit_type'].help_text = (
+    def clean_cost_price(self):
 
-            'Sale unit on the invoice: piece, Box, Ream, Pack, etc. Price is per this unit.'
+        value = self.cleaned_data.get('cost_price')
 
-        )
+        return 0 if value in (None, '') else value
 
+    def clean_stock_quantity(self):
 
+        value = self.cleaned_data.get('stock_quantity')
+
+        return 0 if value in (None, '') else value
+
+    def clean_whatsapp_number(self):
+
+        from .contact_messages import normalize_phone
+
+        return normalize_phone(self.cleaned_data.get('whatsapp_number') or '')
 
     def clean_price(self):
 
@@ -472,6 +535,8 @@ class SiteSettingsForm(forms.ModelForm):
             'advantage_item2_text': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
             'advantage_item3_text': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
             'contact_page_subtitle': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
+            'quotation_payment_accounts': forms.Textarea(attrs={'class': 'form-control', 'rows': 5}),
+            'quotation_terms': forms.Textarea(attrs={'class': 'form-control', 'rows': 7}),
             'hero_bg_image': forms.ClearableFileInput(attrs={'class': 'form-control'}),
             'about_image': forms.ClearableFileInput(attrs={'class': 'form-control'}),
             'advantage_image': forms.ClearableFileInput(attrs={'class': 'form-control'}),
@@ -496,7 +561,7 @@ class SiteSettingsForm(forms.ModelForm):
 
     def clean_contact_whatsapp(self):
         raw = (self.cleaned_data.get('contact_whatsapp') or '').strip()
-        digits = ''.join(c for c in raw if c.isdigit())
+        digits = normalize_phone(raw)
         if len(digits) < 9:
             raise forms.ValidationError('Enter a valid WhatsApp number (digits only, e.g. 250783558316).')
         return digits

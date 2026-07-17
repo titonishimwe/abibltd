@@ -140,6 +140,17 @@
                 <span class="text-muted small">Signature</span>
             </div>
         </div>
+
+        {% if company.terms %}
+        <div class="proforma-terms">
+            <strong>Terms &amp; Conditions</strong>
+            <ol>
+                {% for term in company.terms %}
+                <li>{{ term }}</li>
+                {% endfor %}
+            </ol>
+        </div>
+        {% endif %}
     </article>
 
     {% if is_draft %}

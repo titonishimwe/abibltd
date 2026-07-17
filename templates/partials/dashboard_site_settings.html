@@ -3,7 +3,7 @@
                     <div class="p-4 border-bottom d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
                         <div>
                             <h4 class="fw-bold text-dark mb-0"><i class="bi bi-sliders me-2 text-primary"></i>Site Settings</h4>
-                            <p class="small text-muted mb-0">Hero, mission &amp; vision, Our Advantage, and contact details · Last saved: <span id="siteSettingsUpdated">—</span></p>
+                            <p class="small text-muted mb-0">Website content, contact details, and quotation settings · Last saved: <span id="siteSettingsUpdated">—</span></p>
                         </div>
                         <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold" id="siteSettingsSaveBtn" onclick="saveSiteSettings()">
                             <i class="bi bi-check2-circle me-1"></i> Save All Settings
@@ -159,20 +159,12 @@
                                                     <input type="text" class="form-control form-control-sm" name="advantage_item{{ n }}_title" placeholder="Title" maxlength="120">
                                                 </div>
                                                 <div class="col-md-2">
-                                                    <input type="text" class="form-control form-control-sm" name="advantage_item{{ n }}_icon" placeholder="bi-icon" maxlength="50">
+                                                    <input type="text" class="form-control form-control-sm" name="advantage_item{{ n }}_icon" placeholder="bi-star or fa-gears" maxlength="50" title="Bootstrap Icons (bi-...) or Font Awesome (fa-...) name">
                                                 </div>
                                                 <div class="col-md-6">
                                                     <textarea class="form-control form-control-sm" name="advantage_item{{ n }}_text" rows="2" placeholder="Description"></textarea>
                                                 </div>
                                                 {% endfor %}
-                                                <div class="col-md-6">
-                                                    <label class="form-label small text-muted">Floating card title</label>
-                                                    <input type="text" class="form-control" name="advantage_card_title" maxlength="120">
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <label class="form-label small text-muted">Floating card subtitle</label>
-                                                    <input type="text" class="form-control" name="advantage_card_subtitle" maxlength="120">
-                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -205,8 +197,9 @@
                                                     <input type="text" class="form-control" name="contact_phone_display" maxlength="80">
                                                 </div>
                                                 <div class="col-md-6">
-                                                    <label class="form-label small fw-bold text-muted text-uppercase">WhatsApp (digits only)</label>
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Global fallback WhatsApp</label>
                                                     <input type="text" class="form-control" name="contact_whatsapp" maxlength="20" placeholder="250783558316">
+                                                    <div class="form-text">General contact number and fallback when a division number is blank or disabled.</div>
                                                 </div>
                                                 <div class="col-md-6">
                                                     <label class="form-label small fw-bold text-muted text-uppercase">Email</label>
@@ -271,6 +264,42 @@
                                                 <div class="col-md-6">
                                                     <label class="form-label small text-muted">TikTok</label>
                                                     <input type="url" class="form-control" name="social_tiktok_url" placeholder="https://tiktok.com/...">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Quotation -->
+                                <div class="accordion-item border rounded-3 mb-3 overflow-hidden">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#settingsQuotation">
+                                            <i class="bi bi-file-earmark-text me-2 text-primary"></i> Quotation Details
+                                        </button>
+                                    </h2>
+                                    <div id="settingsQuotation" class="accordion-collapse collapse" data-bs-parent="#siteSettingsAccordion">
+                                        <div class="accordion-body">
+                                            <p class="small text-muted">
+                                                These details appear on generated and downloaded quotations. Add one payment method or term per line.
+                                            </p>
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Prepared by</label>
+                                                    <input type="text" class="form-control" name="quotation_prepared_by" maxlength="120">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Prepared by title</label>
+                                                    <input type="text" class="form-control" name="quotation_prepared_title" maxlength="120">
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Payment accounts &amp; methods</label>
+                                                    <textarea class="form-control" name="quotation_payment_accounts" rows="5" placeholder="Bank name and account number&#10;MOMO PAY account number"></textarea>
+                                                    <div class="form-text">One bank account, MoMo Pay account, or other payment method per line.</div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Terms &amp; Conditions</label>
+                                                    <textarea class="form-control" name="quotation_terms" rows="7" placeholder="Enter one term per line"></textarea>
+                                                    <div class="form-text">Each non-empty line is displayed as a numbered term.</div>
                                                 </div>
                                             </div>
                                         </div>

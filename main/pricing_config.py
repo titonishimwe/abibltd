@@ -11,19 +11,19 @@ PRICING_TABS = [
         'slug': 'wedding',
         'label': 'Wedding & Livestreaming',
         'icon': 'bi-heart-fill',
-        'icon_class': 'text-danger',
+        'icon_class': '',
     },
     {
         'slug': 'events',
         'label': 'Events & Studio',
         'icon': 'bi-calendar-event-fill',
-        'icon_class': 'text-warning',
+        'icon_class': '',
     },
     {
         'slug': 'video',
         'label': 'Video Production',
         'icon': 'bi-play-btn-fill',
-        'icon_class': 'text-primary',
+        'icon_class': '',
     },
 ]
 
@@ -43,13 +43,13 @@ BADGE_STYLE_CHOICES = [
 ]
 
 BADGE_STYLE_CLASSES = {
-    'danger': 'bg-danger bg-opacity-10 text-danger',
-    'primary': 'bg-primary bg-opacity-10 text-primary',
-    'info': 'bg-info bg-opacity-10 text-info',
-    'warning': 'bg-warning bg-opacity-10 text-warning',
-    'secondary': 'bg-secondary bg-opacity-10 text-dark',
-    'dark': 'bg-dark bg-opacity-10 text-dark',
-    'success': 'bg-success bg-opacity-10 text-success',
+    'danger': 'badge-brand-muted',
+    'primary': 'badge-brand',
+    'info': 'badge-brand-muted',
+    'warning': 'badge-brand',
+    'secondary': 'badge-brand-muted',
+    'dark': 'badge-brand',
+    'success': 'badge-brand-muted',
 }
 
 COMPANY_WHATSAPP = '250783558316'

@@ -1,7 +1,7 @@
 {% with group=block.group items=block.items %}
 <div class="col-12">
     <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4 table-premium">
-        <div class="card-header py-3 text-center text-white" style="background-color: var(--abib-blue); border: none;">
+        <div class="card-header py-3 text-center text-white bg-brand-surface border-0">
             <h4 class="fw-bold mb-0 text-white pricing-section-title">
                 <i class="bi {{ group.header_icon }} me-2 text-yellow"></i> {{ group.title }}
             </h4>
@@ -62,7 +62,7 @@
     </div>
     {% if group.footer_note %}
     <p class="text-muted text-center mt-3">
-        <i class="bi bi-info-circle-fill text-warning me-1"></i>
+        <i class="bi bi-info-circle-fill text-muted me-1"></i>
         <strong>Note:</strong> {{ group.footer_note }}
     </p>
     {% endif %}

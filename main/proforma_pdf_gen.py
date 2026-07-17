@@ -1,4 +1,5 @@
 """Generate proforma PDF bytes (ReportLab — imported only when needed)."""
+from html import escape
 from io import BytesIO
 
 
@@ -90,13 +91,22 @@ def render_proforma_pdf_bytes(context):
     story.append(items_table)
     story.append(Spacer(1, 14))
 
-    payments = '<br/>'.join(f'• {p}' for p in company.get('payments', []))
-    story.append(Paragraph(f'<b>Payment accounts:</b><br/>{payments}', styles['Normal']))
-    story.append(Spacer(1, 6))
+    payments = '<br/>'.join(f'• {escape(p)}' for p in company.get('payments', []))
+    if payments:
+        story.append(Paragraph(f'<b>Payment accounts:</b><br/>{payments}', styles['Normal']))
+        story.append(Spacer(1, 6))
     story.append(Paragraph(
-        f'<b>Prepared by:</b> {company["prepared_by"]} — {company["prepared_title"]}',
+        f'<b>Prepared by:</b> {escape(company["prepared_by"])} — '
+        f'{escape(company["prepared_title"])}',
         styles['Normal'],
     ))
+    terms = company.get('terms', [])
+    if terms:
+        story.append(Spacer(1, 12))
+        term_lines = '<br/>'.join(
+            f'{index}. {escape(term)}' for index, term in enumerate(terms, start=1)
+        )
+        story.append(Paragraph(f'<b>Terms &amp; Conditions</b><br/>{term_lines}', styles['Normal']))
 
     doc.build(story)
     return buffer.getvalue()

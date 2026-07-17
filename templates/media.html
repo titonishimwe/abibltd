@@ -2,19 +2,11 @@
 {% load static %}
 
 {% block content %}
-<!-- Hero Section -->
-<div class="bg-primary text-white py-5 page-hero">
-    <div class="container py-3 py-md-4 text-center">
-        <h1 class="display-4 fw-800">ABIB Media</h1>
-        <p class="lead opacity-75 mb-0">Professional Photography, Videography & Branding</p>
-    </div>
-</div>
-
 <div class="container py-4 py-md-5 page-content">
     
     <!-- Services Overview -->
     <div class="text-center mb-5">
-        <span class="text-warning fw-bold tracking-wider text-uppercase small">Our Expertise</span>
+        <span class="text-muted fw-bold tracking-wider text-uppercase small">Our Expertise</span>
         <h2 class="display-6 fw-800">Visual Storytelling for Your Brand</h2>
     </div>
 
@@ -53,7 +45,7 @@
     {% comment %} <div class="mb-5 pb-5 border-bottom">
         <div class="d-flex justify-content-between align-items-end mb-4">
             <div>
-                <span class="text-warning fw-bold tracking-wider text-uppercase small">Our Work</span>
+                <span class="text-muted fw-bold tracking-wider text-uppercase small">Our Work</span>
                 <h2 class="display-6 fw-800 mb-0">Recent Portfolio</h2>
             </div>
         </div>
@@ -115,7 +107,7 @@
     <div class="text-center bg-light p-4 p-md-5 rounded-4 border page-cta-full">
         <h3 class="fw-bold mb-3">Ready to Capture Your Next Moment?</h3>
         <p class="text-muted mb-4">Contact us to discuss your project or request a custom package tailored to your needs.</p>
-        <a href="https://wa.me/{{ site.contact_whatsapp }}?text=Hello%20ABIB%20Media%2C%20I%20would%20like%20to%20discuss%20a%20custom%20media%20project." target="_blank" rel="noopener" class="btn btn-warning btn-lg px-4 px-md-5 fw-bold shadow-sm rounded-pill w-100 w-md-auto"><i class="bi bi-whatsapp me-2"></i> Contact on WhatsApp</a>
+        <a href="https://wa.me/{{ whatsapp_numbers.media }}?text=Hello%20ABIB%20Media%2C%20I%20would%20like%20to%20discuss%20a%20custom%20media%20project." target="_blank" rel="noopener" class="btn btn-warning btn-lg px-4 px-md-5 fw-bold shadow-sm rounded-pill w-100 w-md-auto"><i class="bi bi-whatsapp me-2"></i> Contact on WhatsApp</a>
     </div>
 </div>
 {% endblock %}

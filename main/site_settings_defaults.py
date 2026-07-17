@@ -68,8 +68,6 @@ SITE_SETTINGS_DEFAULTS = {
         'We provide training in digital literacy, graphic design, and computer maintenance.'
     ),
     'advantage_item3_icon': 'bi-mortarboard',
-    'advantage_card_title': 'Empowering Rwanda',
-    'advantage_card_subtitle': 'One Solution at a Time',
     'contact_page_title': 'Get in Touch',
     'contact_page_subtitle': (
         'Have questions about our supplies, media services, or IT training? '
@@ -89,4 +87,18 @@ SITE_SETTINGS_DEFAULTS = {
     'company_legal_name': 'ABIB Ltd',
     'company_address': 'Near 172 KK 31 Ave Kigali',
     'company_tin': '119668447',
+    'quotation_payment_accounts': (
+        'Bank of Kigali Account No: 100099262782\n'
+        'Equity Bank Account No: 4002101314271\n'
+        'MOMO PAY Account No: 082138'
+    ),
+    'quotation_terms': (
+        'This quotation is valid for 7 days from the issue date.\n'
+        'Prices are subject to product availability.\n'
+        'Delivery charges, where applicable, are calculated separately.\n'
+        'Final prices may be adjusted after confirmation and mutual agreement.\n'
+        'This quotation does not constitute a tax invoice or proof of payment.'
+    ),
+    'quotation_prepared_by': 'NISHIMWE Tito',
+    'quotation_prepared_title': 'Operations Manager',
 }

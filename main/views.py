@@ -3,16 +3,22 @@ from django.contrib import messages
 from django.http import JsonResponse, HttpResponse
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_POST
 from django.db import transaction
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User
-from django.db.models import Sum
-import urllib.parse
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.password_validation import validate_password
+from django.db.models import Sum, F, ExpressionWrapper, IntegerField, Q
+from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
+from django.core.validators import validate_email
 import json
 from .models import (
     StationeryCategory,
     StationeryProduct,
+    Customer,
     Quotation,
     QuotationItem,
     GalleryItem,
@@ -20,9 +26,11 @@ from .models import (
     MediaPricingItem,
     ContactMessage,
     CompanyDivision,
+    WhatsAppEndpoint,
     SiteSettings,
 )
 from .forms import (
+    StationeryCategoryForm,
     StationeryProductForm,
     GalleryItemForm,
     MediaPricingGroupForm,
@@ -32,7 +40,8 @@ from .forms import (
     SiteSettingsForm,
 )
 from .division_links import DIVISION_LINK_CHOICES, SITE_LINK_CHOICES
-from .contact_messages import build_company_whatsapp_url, build_reply_whatsapp_url
+from .contact_messages import build_company_whatsapp_url, build_reply_whatsapp_url, normalize_phone
+from .whatsapp import ROUTE_LABELS, build_whatsapp_url, resolve_whatsapp_number
 from .gallery_categories import GALLERY_FILTER_BUTTONS, GALLERY_CATEGORY_CHOICES
 from .pricing_config import PRICING_TAB_CHOICES, PRICING_TABS, DISPLAY_STYLE_CHOICES, BADGE_STYLE_CHOICES
 from .pricing import build_pricing_tabs
@@ -41,7 +50,6 @@ from .proforma import (
     build_cart_whatsapp_message,
     build_cart_whatsapp_url,
     cart_to_line_items,
-    format_invoice_number,
     quotation_to_line_items,
 )
 from .catalog import (
@@ -56,6 +64,11 @@ from .stationery_units import UNIT_TYPE_CHOICES
 
 def _staff_required(user):
     return user.is_staff or user.is_superuser
+
+
+def _paginate(request, queryset, page_parameter, per_page):
+    """Return a forgiving page object using an independent query parameter."""
+    return Paginator(queryset, per_page).get_page(request.GET.get(page_parameter))
 
 
 def _form_errors_json(form):
@@ -88,6 +101,11 @@ def _product_to_dict(product):
         'short_description': product.short_description,
         'description': product.description,
         'price': product.price,
+        'cost_price': product.cost_price,
+        'stock_quantity': product.stock_quantity,
+        'whatsapp_number': product.whatsapp_number or '',
+        'order_whatsapp_number': product.get_order_whatsapp_number(),
+        'order_whatsapp_url': product.get_order_whatsapp_url(),
         'unit': product.get_unit_label(),
         'unit_type': product.unit_type,
         'category_id': product.category_id,
@@ -110,8 +128,10 @@ def about(request):
 def stationery(request):
     products_qs, filter_state = get_filtered_products(request)
     categories = get_categories_with_counts(request, filter_state)
-    category_sections, total_results = build_category_sections(
-        categories, products_qs, filter_state
+    total_results = products_qs.count()
+    products_page = _paginate(request, products_qs, 'catalog_page', 24)
+    category_sections, _ = build_category_sections(
+        categories, products_page.object_list, filter_state
     )
 
     cart = request.session.get('cart', {})
@@ -129,6 +149,7 @@ def stationery(request):
     context = {
         'categories': categories,
         'category_sections': category_sections,
+        'products_page': products_page,
         'total_results': total_results,
         'total_catalog': total_catalog,
         'filter_state': filter_state,
@@ -151,10 +172,21 @@ def media(request):
     })
 
 def gallery(request):
-    items = GalleryItem.objects.filter(is_published=True)
+    active_filter = request.GET.get('gallery_category', 'all')
+    valid_filters = {item['slug'] for item in GALLERY_FILTER_BUTTONS}
+    if active_filter not in valid_filters:
+        active_filter = 'all'
+
+    items = GalleryItem.objects.filter(is_published=True).order_by('order', '-created_at')
+    if active_filter != 'all':
+        items = items.filter(category=active_filter)
+
+    gallery_page = _paginate(request, items, 'gallery_page', 24)
     context = {
-        'gallery_items': items,
+        'gallery_items': gallery_page,
+        'gallery_page': gallery_page,
         'gallery_filters': GALLERY_FILTER_BUTTONS,
+        'gallery_active_filter': active_filter,
     }
     return render(request, 'gallery.html', context)
 
@@ -230,6 +262,8 @@ def stationery_detail_api(request, product_id):
         'unit': product.get_unit_label(),
         'unit_type': product.unit_type,
         'image_url': product.get_image_url(),
+        'whatsapp_number': product.get_order_whatsapp_number(),
+        'order_whatsapp_url': product.get_order_whatsapp_url(),
     }
     return JsonResponse(data)
 
@@ -337,8 +371,7 @@ def _build_whatsapp_url(name, whatsapp_number, email, notes, items_list, total_a
         message_lines.append(f'Notes: {notes}')
     message_lines.extend(['', 'Thank you.'])
     full_message = '\n'.join(message_lines)
-    whatsapp = SiteSettings.load().contact_whatsapp
-    return f"https://wa.me/{whatsapp}?text={urllib.parse.quote(full_message)}"
+    return build_whatsapp_url(full_message, route='supplies')
 
 
 def _quotation_api_urls():
@@ -445,13 +478,13 @@ def quotation_invoice(request, quote_id):
             for item in line_items
         ],
         total_amount,
-        format_invoice_number(quotation.id),
+        quotation.quote_number,
     )
     context = build_proforma_context(
         line_items=line_items,
         total_amount=total_amount,
         issue_date=quotation.created_at.date(),
-        invoice_number=format_invoice_number(quotation.id),
+        invoice_number=quotation.quote_number,
         is_draft=False,
         client_name=quotation.name,
         client_tin=quotation.client_tin or '—',
@@ -465,10 +498,10 @@ def quotation_invoice(request, quote_id):
 def request_quotation_ajax(request):
     try:
         data = json.loads(request.body)
-        name = data.get('name')
+        name = (data.get('name') or '').strip()
         client_tin = data.get('client_tin', '')
-        whatsapp_number = data.get('whatsapp_number')
-        email = data.get('email', '')
+        whatsapp_number = normalize_phone(data.get('whatsapp_number'))
+        email = (data.get('email') or '').strip()
         notes = data.get('notes', '')
         
         cart = request.session.get('cart', {})
@@ -479,14 +512,22 @@ def request_quotation_ajax(request):
             return JsonResponse({'success': False, 'error': 'Name and WhatsApp number are required.'}, status=400)
             
         with transaction.atomic():
+            customer, _ = Customer.objects.update_or_create(
+                whatsapp_number=whatsapp_number,
+                defaults={
+                    'name': name,
+                    'tin': client_tin,
+                    'email': email,
+                },
+            )
             # Create Quotation record
             quotation = Quotation.objects.create(
+                customer=customer,
                 name=name,
                 client_tin=client_tin,
                 whatsapp_number=whatsapp_number,
                 email=email or None,
                 notes=notes,
-                total_amount=0
             )
             
             total_amount = 0
@@ -522,10 +563,7 @@ def request_quotation_ajax(request):
                     f"@ {item_data['price']:,} = {item_total:,} RWF"
                 )
                 
-            quotation.total_amount = total_amount
-            quotation.save()
-            
-        invoice_no = format_invoice_number(quotation.id)
+        invoice_no = quotation.quote_number
         whatsapp_url = _build_whatsapp_url(
             name, whatsapp_number, email, notes, items_list, total_amount, invoice_no
         )
@@ -559,51 +597,158 @@ def admin_dashboard(request):
     # KPIs calculations
     total_quotes = Quotation.objects.count()
     pending_quotes = Quotation.objects.filter(status='pending').count()
-    responded_quotes = Quotation.objects.filter(status='responded').count()
-    cancelled_quotes = Quotation.objects.filter(status='cancelled').count()
-    
-    total_amount_agg = Quotation.objects.filter(status='responded').aggregate(Sum('total_amount'))
-    total_revenue = total_amount_agg['total_amount__sum'] or 0
     
     active_products = StationeryProduct.objects.filter(is_available=True).count()
     total_products = StationeryProduct.objects.count()
+
+    inventory_stats = StationeryProduct.objects.aggregate(
+        total_cost=Sum(
+            ExpressionWrapper(F('cost_price') * F('stock_quantity'), output_field=IntegerField())
+        ),
+        total_selling=Sum(
+            ExpressionWrapper(F('price') * F('stock_quantity'), output_field=IntegerField())
+        ),
+    )
+    total_cost = inventory_stats['total_cost'] or 0
+    total_selling = inventory_stats['total_selling'] or 0
+    total_profit = total_selling - total_cost
     
     total_managers = User.objects.filter(is_staff=True).count() + User.objects.filter(is_superuser=True).count()
+
+    staff_accounts = User.objects.filter(Q(is_staff=True) | Q(is_superuser=True)).order_by('username')
 
     new_contact_messages = ContactMessage.objects.filter(status='new').count()
     total_contact_messages = ContactMessage.objects.count()
     
     # Data tables
-    contact_messages = ContactMessage.objects.all().order_by('-created_at')
-    quotations = Quotation.objects.all().order_by('-created_at')
-    products = StationeryProduct.objects.all().order_by('-created_at')
-    categories = StationeryCategory.objects.all()
-    gallery_items = GalleryItem.objects.all()
-    published_gallery = gallery_items.filter(is_published=True).count()
+    contact_query = request.GET.get('contact_q', '').strip()
+    contact_messages_qs = ContactMessage.objects.all().order_by('-created_at')
+    if contact_query:
+        contact_messages_qs = contact_messages_qs.filter(
+            Q(name__icontains=contact_query)
+            | Q(email__icontains=contact_query)
+            | Q(phone__icontains=contact_query)
+        )
+    contact_messages = _paginate(request, contact_messages_qs, 'contact_page', 15)
+
+    quote_query = request.GET.get('quote_q', '').strip()
+    quote_status = request.GET.get('quote_status', '').strip()
+    quote_date_from = request.GET.get('quote_date_from', '').strip()
+    quote_date_to = request.GET.get('quote_date_to', '').strip()
+    quotations_qs = Quotation.objects.select_related('customer').prefetch_related('items').order_by('-created_at')
+    if quote_query:
+        quotations_qs = quotations_qs.filter(
+            Q(quote_number__icontains=quote_query)
+            | Q(name__icontains=quote_query)
+            | Q(whatsapp_number__icontains=quote_query)
+            | Q(email__icontains=quote_query)
+        )
+    if quote_status in dict(Quotation.STATUS_CHOICES):
+        quotations_qs = quotations_qs.filter(status=quote_status)
+    else:
+        quote_status = ''
+    if quote_date_from and parse_date(quote_date_from):
+        quotations_qs = quotations_qs.filter(created_at__date__gte=quote_date_from)
+    else:
+        quote_date_from = ''
+    if quote_date_to and parse_date(quote_date_to):
+        quotations_qs = quotations_qs.filter(created_at__date__lte=quote_date_to)
+    else:
+        quote_date_to = ''
+    quotations = _paginate(request, quotations_qs, 'quote_page', 15)
+
+    product_query = request.GET.get('product_q', '').strip()
+    products_qs = StationeryProduct.objects.select_related('category').all().order_by('-created_at')
+    if product_query:
+        products_qs = products_qs.filter(
+            Q(name__icontains=product_query)
+            | Q(short_description__icontains=product_query)
+            | Q(category__name__icontains=product_query)
+        )
+    products = _paginate(request, products_qs, 'product_page', 20)
+    categories = StationeryCategory.objects.all().order_by('order', 'name')
+    gallery_query = request.GET.get('admin_gallery_q', '').strip()
+    gallery_items_qs = GalleryItem.objects.all().order_by('order', '-created_at')
+    if gallery_query:
+        gallery_items_qs = gallery_items_qs.filter(
+            Q(title__icontains=gallery_query)
+            | Q(description__icontains=gallery_query)
+            | Q(category__icontains=gallery_query)
+        )
+    published_gallery = gallery_items_qs.filter(is_published=True).count()
+    gallery_items = _paginate(request, gallery_items_qs, 'admin_gallery_page', 20)
+    pricing_group_query = request.GET.get('pricing_group_q', '').strip()
+    pricing_groups_qs = MediaPricingGroup.objects.all().order_by('tab', 'order', 'title')
+    if pricing_group_query:
+        pricing_groups_qs = pricing_groups_qs.filter(
+            Q(title__icontains=pricing_group_query)
+            | Q(tab__icontains=pricing_group_query)
+        )
+    pricing_groups = _paginate(request, pricing_groups_qs, 'pricing_group_page', 15)
+
+    pricing_item_query = request.GET.get('pricing_item_q', '').strip()
+    pricing_items_qs = MediaPricingItem.objects.select_related('group').order_by(
+        'group__tab', 'group__order', 'order'
+    )
+    if pricing_item_query:
+        pricing_items_qs = pricing_items_qs.filter(
+            Q(title__icontains=pricing_item_query)
+            | Q(tier_label__icontains=pricing_item_query)
+            | Q(details__icontains=pricing_item_query)
+            | Q(group__title__icontains=pricing_item_query)
+        )
+    pricing_items = _paginate(request, pricing_items_qs, 'pricing_item_page', 20)
     company_divisions = CompanyDivision.objects.all().order_by('order', 'title')
     published_divisions = company_divisions.filter(is_published=True).count()
+    whatsapp_endpoints = WhatsAppEndpoint.objects.all().order_by('route')
     
     context = {
         'total_quotes': total_quotes,
         'pending_quotes': pending_quotes,
-        'responded_quotes': responded_quotes,
-        'cancelled_quotes': cancelled_quotes,
-        'total_revenue': total_revenue,
+        'quotation_status_choices': Quotation.STATUS_CHOICES,
+        'total_cost': total_cost,
+        'total_selling': total_selling,
+        'total_profit': total_profit,
         'active_products': active_products,
         'total_products': total_products,
         'total_managers': total_managers,
+        'current_is_superuser': request.user.is_superuser,
+        'staff_accounts': [
+            {
+                'id': account.id,
+                'username': account.username,
+                'is_superuser': account.is_superuser,
+                'is_self': account.id == request.user.id,
+            }
+            for account in staff_accounts
+        ],
         'contact_messages': contact_messages,
+        'contact_messages_page': contact_messages,
+        'contact_query': contact_query,
         'new_contact_messages': new_contact_messages,
         'total_contact_messages': total_contact_messages,
         'quotations': quotations,
+        'quotations_page': quotations,
+        'quote_query': quote_query,
+        'quote_status_filter': quote_status,
+        'quote_date_from': quote_date_from,
+        'quote_date_to': quote_date_to,
         'products': products,
+        'products_page': products,
+        'product_query': product_query,
         'categories': categories,
         'gallery_items': gallery_items,
-        'total_gallery': gallery_items.count(),
+        'gallery_items_page': gallery_items,
+        'gallery_query': gallery_query,
+        'total_gallery': gallery_items_qs.count(),
         'published_gallery': published_gallery,
         'gallery_category_choices': GALLERY_CATEGORY_CHOICES,
-        'pricing_groups': MediaPricingGroup.objects.all().order_by('tab', 'order', 'title'),
-        'pricing_items': MediaPricingItem.objects.select_related('group').order_by('group__tab', 'group__order', 'order'),
+        'pricing_groups': pricing_groups,
+        'pricing_groups_page': pricing_groups,
+        'pricing_group_query': pricing_group_query,
+        'pricing_items': pricing_items,
+        'pricing_items_page': pricing_items,
+        'pricing_item_query': pricing_item_query,
         'total_pricing_groups': MediaPricingGroup.objects.count(),
         'total_pricing_items': MediaPricingItem.objects.count(),
         'pricing_tab_choices': PRICING_TAB_CHOICES,
@@ -615,6 +760,17 @@ def admin_dashboard(request):
         'published_divisions': published_divisions,
         'division_link_choices': DIVISION_LINK_CHOICES,
         'site_link_choices': SITE_LINK_CHOICES,
+        'whatsapp_endpoints': [
+            {
+                'id': endpoint.id,
+                'route': endpoint.route,
+                'label': endpoint.get_route_display(),
+                'whatsapp_number': endpoint.whatsapp_number,
+                'effective_number': endpoint.get_effective_number(),
+                'is_active': endpoint.is_active,
+            }
+            for endpoint in whatsapp_endpoints
+        ],
     }
     return render(request, 'dashboard.html', context)
 
@@ -735,6 +891,79 @@ def product_detail_dashboard_ajax(request, product_id):
     return JsonResponse({'success': True, 'product': _product_to_dict(product)})
 
 
+def _category_to_dict(category):
+    return {
+        'id': category.id,
+        'name': category.name,
+        'slug': category.slug,
+        'icon': category.icon,
+        'description': category.description,
+        'order': category.order,
+        'product_count': category.products.count(),
+    }
+
+
+@login_required
+@user_passes_test(_staff_required)
+def category_detail_dashboard_ajax(request, category_id):
+    category = get_object_or_404(StationeryCategory, id=category_id)
+    return JsonResponse({'success': True, 'category': _category_to_dict(category)})
+
+
+@login_required
+@user_passes_test(_staff_required)
+@require_POST
+def category_create_ajax(request):
+    form = StationeryCategoryForm(request.POST)
+    if form.is_valid():
+        category = form.save()
+        return JsonResponse({
+            'success': True,
+            'message': f"Category '{category.name}' created successfully.",
+            'category': _category_to_dict(category),
+        })
+    return JsonResponse({'success': False, 'errors': _form_errors_json(form)}, status=400)
+
+
+@login_required
+@user_passes_test(_staff_required)
+@require_POST
+def category_update_ajax(request, category_id):
+    category = get_object_or_404(StationeryCategory, id=category_id)
+    form = StationeryCategoryForm(request.POST, instance=category)
+    if form.is_valid():
+        category = form.save()
+        return JsonResponse({
+            'success': True,
+            'message': f"Category '{category.name}' updated successfully.",
+            'category': _category_to_dict(category),
+        })
+    return JsonResponse({'success': False, 'errors': _form_errors_json(form)}, status=400)
+
+
+@login_required
+@user_passes_test(_staff_required)
+@require_POST
+def category_delete_ajax(request, category_id):
+    category = get_object_or_404(StationeryCategory, id=category_id)
+    product_count = category.products.count()
+    if product_count:
+        return JsonResponse({
+            'success': False,
+            'error': (
+                f"Cannot delete '{category.name}' because it has {product_count} product"
+                f"{'s' if product_count != 1 else ''}. Move or delete those products first."
+            ),
+        }, status=400)
+    name = category.name
+    category.delete()
+    return JsonResponse({
+        'success': True,
+        'message': f"Category '{name}' deleted successfully.",
+        'category_id': category_id,
+    })
+
+
 @login_required
 @user_passes_test(_staff_required)
 @require_POST
@@ -787,7 +1016,8 @@ def update_quotation_status_ajax(request, quote_id):
     try:
         data = json.loads(request.body)
         status = data.get('status')
-        if status not in ['pending', 'responded', 'cancelled']:
+        valid_statuses = dict(Quotation.STATUS_CHOICES)
+        if status not in valid_statuses:
             return JsonResponse({'success': False, 'error': 'Invalid status choice.'}, status=400)
             
         quotation = get_object_or_404(Quotation, id=quote_id)
@@ -796,11 +1026,95 @@ def update_quotation_status_ajax(request, quote_id):
         
         return JsonResponse({
             'success': True,
-            'message': f"Quotation #{quote_id} status updated to {status}.",
-            'status': status
+            'message': f"{quotation.quote_number} status updated to {valid_statuses[status]}.",
+            'status': status,
+            'status_label': valid_statuses[status],
         })
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=400)
+
+
+@login_required
+@user_passes_test(_staff_required)
+def quotation_detail_dashboard_ajax(request, quote_id):
+    quotation = get_object_or_404(Quotation, id=quote_id)
+    return JsonResponse({
+        'success': True,
+        'quotation': {
+            'id': quotation.id,
+            'quote_number': quotation.quote_number,
+            'name': quotation.name,
+            'client_tin': quotation.client_tin,
+            'whatsapp_number': quotation.whatsapp_number,
+            'email': quotation.email or '',
+            'notes': quotation.notes or '',
+            'status': quotation.status,
+            'status_label': quotation.get_status_display(),
+            'total_amount': quotation.total_amount,
+            'created_at': quotation.created_at.strftime('%Y-%m-%d'),
+        },
+    })
+
+
+@login_required
+@user_passes_test(_staff_required)
+@require_POST
+def quotation_update_ajax(request, quote_id):
+    quotation = get_object_or_404(Quotation, id=quote_id)
+    name = (request.POST.get('name') or '').strip()
+    client_tin = (request.POST.get('client_tin') or '').strip()
+    whatsapp_number = normalize_phone(request.POST.get('whatsapp_number'))
+    email = (request.POST.get('email') or '').strip()
+    notes = (request.POST.get('notes') or '').strip()
+
+    errors = {}
+    if not name:
+        errors['name'] = ['Client name is required.']
+    if len(whatsapp_number) < 9:
+        errors['whatsapp_number'] = ['Enter a valid WhatsApp number.']
+    if email:
+        try:
+            validate_email(email)
+        except ValidationError:
+            errors['email'] = ['Enter a valid email address.']
+    if errors:
+        return JsonResponse({'success': False, 'errors': errors}, status=400)
+
+    with transaction.atomic():
+        customer, _ = Customer.objects.update_or_create(
+            whatsapp_number=whatsapp_number,
+            defaults={
+                'name': name,
+                'tin': client_tin,
+                'email': email,
+            },
+        )
+        quotation.customer = customer
+        quotation.name = name
+        quotation.client_tin = client_tin
+        quotation.whatsapp_number = whatsapp_number
+        quotation.email = email or None
+        quotation.notes = notes
+        quotation.save()
+
+    return JsonResponse({
+        'success': True,
+        'message': f'{quotation.quote_number} updated successfully.',
+    })
+
+
+@login_required
+@user_passes_test(_staff_required)
+@require_POST
+def quotation_delete_ajax(request, quote_id):
+    quotation = get_object_or_404(Quotation, id=quote_id)
+    quote_number = quotation.quote_number
+    quotation.delete()
+    return JsonResponse({
+        'success': True,
+        'message': f'{quote_number} deleted successfully.',
+        'quotation_id': quote_id,
+    })
 
 
 @login_required
@@ -1095,3 +1409,137 @@ def site_settings_update_ajax(request):
             'updated_at': settings_obj.updated_at.strftime('%b %d, %Y %H:%M'),
         })
     return JsonResponse({'success': False, 'errors': _form_errors_json(form)}, status=400)
+
+
+@login_required
+@user_passes_test(_staff_required)
+@require_POST
+def account_update_ajax(request):
+    """Let the signed-in manager change their own username and/or password."""
+    user = request.user
+    current_password = request.POST.get('current_password') or ''
+    new_username = (request.POST.get('new_username') or '').strip()
+    new_password1 = request.POST.get('new_password1') or ''
+    new_password2 = request.POST.get('new_password2') or ''
+
+    change_username = bool(new_username) and new_username != user.username
+    change_password = bool(new_password1 or new_password2)
+
+    errors = {}
+
+    if not user.check_password(current_password):
+        errors['current_password'] = ['Your current password is incorrect.']
+
+    if not change_username and not change_password:
+        errors['new_username'] = ['Enter a new username or a new password to update.']
+
+    if change_username and User.objects.exclude(pk=user.pk).filter(username__iexact=new_username).exists():
+        errors['new_username'] = ['That username is already taken.']
+
+    if change_password:
+        if new_password1 != new_password2:
+            errors['new_password2'] = ['The two password fields do not match.']
+        else:
+            try:
+                validate_password(new_password1, user)
+            except ValidationError as exc:
+                errors['new_password1'] = list(exc.messages)
+
+    if errors:
+        return JsonResponse({'success': False, 'errors': errors}, status=400)
+
+    if change_username:
+        user.username = new_username
+    if change_password:
+        user.set_password(new_password1)
+    user.save()
+
+    if change_password:
+        update_session_auth_hash(request, user)
+
+    return JsonResponse({
+        'success': True,
+        'message': 'Your login credentials were updated successfully.',
+        'username': user.username,
+    })
+
+
+@login_required
+@user_passes_test(_staff_required)
+@require_POST
+def staff_password_reset_ajax(request):
+    """Allow a manager to reset another staff member's password."""
+    target = get_object_or_404(User, pk=request.POST.get('user_id'))
+    new_password1 = request.POST.get('new_password1') or ''
+    new_password2 = request.POST.get('new_password2') or ''
+
+    if not (target.is_staff or target.is_superuser):
+        return JsonResponse(
+            {'success': False, 'error': 'You can only reset staff accounts.'},
+            status=400,
+        )
+
+    if target.is_superuser and not request.user.is_superuser:
+        return JsonResponse(
+            {'success': False, 'error': 'Only a superuser can reset a superuser password.'},
+            status=403,
+        )
+
+    errors = {}
+    if not new_password1:
+        errors['new_password1'] = ['Enter a new password.']
+    elif new_password1 != new_password2:
+        errors['new_password2'] = ['The two password fields do not match.']
+    else:
+        try:
+            validate_password(new_password1, target)
+        except ValidationError as exc:
+            errors['new_password1'] = list(exc.messages)
+
+    if errors:
+        return JsonResponse({'success': False, 'errors': errors}, status=400)
+
+    target.set_password(new_password1)
+    target.save()
+
+    if target.pk == request.user.pk:
+        update_session_auth_hash(request, target)
+
+    return JsonResponse({
+        'success': True,
+        'message': f"Password for '{target.username}' has been reset.",
+    })
+
+
+@login_required
+@user_passes_test(_staff_required)
+@require_POST
+def whatsapp_endpoint_update_ajax(request, route):
+    if route not in ROUTE_LABELS:
+        return JsonResponse({'success': False, 'error': 'Unknown division route.'}, status=404)
+
+    number = normalize_phone(request.POST.get('whatsapp_number'))
+    if number and len(number) < 9:
+        return JsonResponse({
+            'success': False,
+            'errors': {'whatsapp_number': ['Enter a valid WhatsApp number or leave it blank.']},
+        }, status=400)
+
+    endpoint, _ = WhatsAppEndpoint.objects.get_or_create(route=route)
+    endpoint.whatsapp_number = number
+    endpoint.is_active = request.POST.get('is_active') in ('1', 'true', 'on', 'yes')
+    endpoint.save()
+
+    effective_number = resolve_whatsapp_number(route)
+    return JsonResponse({
+        'success': True,
+        'message': f"{ROUTE_LABELS[route]} WhatsApp routing updated.",
+        'endpoint': {
+            'route': route,
+            'label': ROUTE_LABELS[route],
+            'whatsapp_number': endpoint.whatsapp_number,
+            'effective_number': effective_number,
+            'is_active': endpoint.is_active,
+            'uses_global_default': not (endpoint.is_active and endpoint.whatsapp_number),
+        },
+    })

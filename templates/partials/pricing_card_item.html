@@ -1,9 +1,6 @@
 <div class="col-12 col-sm-6 col-lg-4">
     <div class="pricing-card h-100 d-flex flex-column">
         <div class="pricing-header text-center">
-            {% if item.tier_label %}
-            <span class="badge {{ item.get_badge_class }} px-3 py-1 rounded-pill mb-2 fw-bold text-uppercase" style="font-size: 0.75rem;">{{ item.tier_label }}</span>
-            {% endif %}
             <h4 class="fw-bold mb-1">{{ item.title }}</h4>
             {% if item.details %}
             <p class="text-muted small mb-0">{{ item.details }}</p>

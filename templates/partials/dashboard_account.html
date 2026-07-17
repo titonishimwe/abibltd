@@ -1,0 +1,176 @@
+            <!-- Tab: Account & Security -->
+            <div class="tab-pane fade" id="account-panel" role="tabpanel" aria-labelledby="account-tab">
+                <div class="row g-4">
+                    <!-- My login credentials -->
+                    <div class="col-12 col-xl-6">
+                        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white h-100">
+                            <div class="p-4 border-bottom">
+                                <h4 class="fw-bold text-dark mb-0"><i class="bi bi-person-badge me-2 text-primary"></i>My Login Credentials</h4>
+                                <p class="small text-muted mb-0">Signed in as <span class="fw-bold" id="accountCurrentUsername">{{ request.user.username }}</span>. Change your username and/or password.</p>
+                            </div>
+                            <div class="p-4">
+                                <div id="accountAlert" class="alert d-none rounded-3" role="alert"></div>
+                                <div id="accountFormErrors" class="alert alert-danger d-none rounded-3"></div>
+
+                                <form id="accountForm" class="dashboard-modal-form" novalidate>
+                                    {% csrf_token %}
+                                    <div class="mb-3">
+                                        <label for="accountNewUsername" class="form-label small fw-bold text-muted text-uppercase">Username</label>
+                                        <input type="text" class="form-control" id="accountNewUsername" name="new_username" value="{{ request.user.username }}" maxlength="150" autocomplete="username">
+                                    </div>
+                                    <hr class="my-3">
+                                    <p class="small fw-bold text-muted mb-2">Change password <span class="fw-normal text-muted text-lowercase">(leave blank to keep current)</span></p>
+                                    <div class="mb-3">
+                                        <label for="accountNewPassword1" class="form-label small fw-bold text-muted text-uppercase">New password</label>
+                                        <input type="password" class="form-control" id="accountNewPassword1" name="new_password1" autocomplete="new-password">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="accountNewPassword2" class="form-label small fw-bold text-muted text-uppercase">Confirm new password</label>
+                                        <input type="password" class="form-control" id="accountNewPassword2" name="new_password2" autocomplete="new-password">
+                                    </div>
+                                    <hr class="my-3">
+                                    <div class="mb-3">
+                                        <label for="accountCurrentPassword" class="form-label small fw-bold text-muted text-uppercase">Current password <span class="text-danger">*</span></label>
+                                        <input type="password" class="form-control" id="accountCurrentPassword" name="current_password" required autocomplete="current-password">
+                                        <div class="form-text">Required to confirm any change.</div>
+                                    </div>
+                                    <button type="submit" id="accountSaveBtn" class="btn btn-primary rounded-pill px-4 fw-bold">
+                                        <i class="bi bi-check2-circle me-1"></i> Update Credentials
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reset a staff password -->
+                    <div class="col-12 col-xl-6">
+                        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white h-100">
+                            <div class="p-4 border-bottom">
+                                <h4 class="fw-bold text-dark mb-0"><i class="bi bi-key me-2 text-primary"></i>Reset a Staff Password</h4>
+                                <p class="small text-muted mb-0">Set a new password for another manager account.</p>
+                            </div>
+                            <div class="p-4">
+                                <div id="resetAlert" class="alert d-none rounded-3" role="alert"></div>
+                                <div id="resetFormErrors" class="alert alert-danger d-none rounded-3"></div>
+
+                                <form id="staffResetForm" class="dashboard-modal-form" novalidate>
+                                    {% csrf_token %}
+                                    <div class="mb-3">
+                                        <label for="resetUserId" class="form-label small fw-bold text-muted text-uppercase">Staff account</label>
+                                        <select class="form-select" id="resetUserId" name="user_id" required>
+                                            <option value="" selected disabled>Choose a staff member…</option>
+                                            {% for account in staff_accounts %}
+                                            <option value="{{ account.id }}"{% if account.is_superuser and not current_is_superuser %} disabled{% endif %}>
+                                                {{ account.username }}{% if account.is_superuser %} (superuser){% endif %}{% if account.is_self %} — you{% endif %}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                        {% if not current_is_superuser %}
+                                        <div class="form-text">Superuser accounts can only be reset by another superuser.</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="resetPassword1" class="form-label small fw-bold text-muted text-uppercase">New password</label>
+                                        <input type="password" class="form-control" id="resetPassword1" name="new_password1" autocomplete="new-password">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="resetPassword2" class="form-label small fw-bold text-muted text-uppercase">Confirm new password</label>
+                                        <input type="password" class="form-control" id="resetPassword2" name="new_password2" autocomplete="new-password">
+                                    </div>
+                                    <button type="submit" id="resetSaveBtn" class="btn btn-outline-primary rounded-pill px-4 fw-bold">
+                                        <i class="bi bi-arrow-repeat me-1"></i> Reset Password
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+<script>
+(function() {
+    const accountUpdateUrl = '{% url "account_update_ajax" %}';
+    const staffResetUrl = '{% url "staff_password_reset_ajax" %}';
+
+    function csrf(form) {
+        const input = form.querySelector('[name=csrfmiddlewaretoken]');
+        return input ? input.value : '';
+    }
+
+    function showErrors(container, errors) {
+        let html = '<ul class="mb-0 ps-3">';
+        if (typeof errors === 'string') {
+            html += '<li>' + errors + '</li>';
+        } else {
+            Object.entries(errors).forEach(([field, msgs]) => {
+                msgs.forEach(msg => { html += '<li>' + msg + '</li>'; });
+            });
+        }
+        html += '</ul>';
+        container.innerHTML = html;
+        container.classList.remove('d-none');
+    }
+
+    function bindForm(config) {
+        const form = document.getElementById(config.formId);
+        if (!form) return;
+        const btn = document.getElementById(config.btnId);
+        const alertEl = document.getElementById(config.alertId);
+        const errEl = document.getElementById(config.errId);
+
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+            alertEl.classList.add('d-none');
+            errEl.classList.add('d-none');
+            btn.disabled = true;
+
+            fetch(config.url, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrf(form) },
+                body: new FormData(form),
+            })
+            .then(r => r.json().then(data => ({ ok: r.ok, data })))
+            .then(({ ok, data }) => {
+                if (ok && data.success) {
+                    alertEl.className = 'alert alert-success rounded-3';
+                    alertEl.textContent = data.message;
+                    alertEl.classList.remove('d-none');
+                    config.onSuccess(data, form);
+                } else {
+                    showErrors(errEl, data.errors || data.error || 'Could not complete the request.');
+                }
+            })
+            .catch(() => showErrors(errEl, 'Network error. Please try again.'))
+            .finally(() => { btn.disabled = false; });
+        });
+    }
+
+    bindForm({
+        formId: 'accountForm',
+        btnId: 'accountSaveBtn',
+        alertId: 'accountAlert',
+        errId: 'accountFormErrors',
+        url: accountUpdateUrl,
+        onSuccess: function(data, form) {
+            form.querySelector('#accountCurrentPassword').value = '';
+            form.querySelector('#accountNewPassword1').value = '';
+            form.querySelector('#accountNewPassword2').value = '';
+            if (data.username) {
+                document.getElementById('accountCurrentUsername').textContent = data.username;
+            }
+        },
+    });
+
+    bindForm({
+        formId: 'staffResetForm',
+        btnId: 'resetSaveBtn',
+        alertId: 'resetAlert',
+        errId: 'resetFormErrors',
+        url: staffResetUrl,
+        onSuccess: function(data, form) {
+            form.querySelector('#resetPassword1').value = '';
+            form.querySelector('#resetPassword2').value = '';
+        },
+    });
+})();
+</script>

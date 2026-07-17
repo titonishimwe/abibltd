@@ -1,0 +1,28 @@
+{% if page_obj %}
+<nav class="abib-pagination border-top" aria-label="Page navigation">
+    <div class="small text-muted pagination-summary">
+        {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }}
+    </div>
+    <ul class="pagination pagination-sm mb-0">
+        <li class="page-item {% if not previous_url %}disabled{% endif %}">
+            <a class="page-link" href="{{ previous_url|default:'#' }}{{ anchor }}" aria-label="Previous page">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+        </li>
+        {% for page in pages %}
+            {% if page.ellipsis %}
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% else %}
+            <li class="page-item {% if page.current %}active{% endif %}">
+                <a class="page-link" href="{{ page.url }}{{ anchor }}"{% if page.current %} aria-current="page"{% endif %}>{{ page.number }}</a>
+            </li>
+            {% endif %}
+        {% endfor %}
+        <li class="page-item {% if not next_url %}disabled{% endif %}">
+            <a class="page-link" href="{{ next_url|default:'#' }}{{ anchor }}" aria-label="Next page">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+    </ul>
+</nav>
+{% endif %}

@@ -19,6 +19,9 @@
         .spec { font-size: 8pt; color: #444; display: block; }
         .footer { font-size: 9pt; margin-top: 12px; }
         .footer ul { margin: 4px 0 0; padding-left: 16px; }
+        .terms { font-size: 8pt; color: #333; margin-top: 14px; border-top: 1px solid #999; padding-top: 8px; }
+        .terms ol { margin: 4px 0 0; padding-left: 16px; }
+        .terms li { margin-bottom: 2px; }
     </style>
 </head>
 <body>
@@ -89,5 +92,16 @@
         </ul>
         <p><strong>Prepared by:</strong> {{ company.prepared_by }} — {{ company.prepared_title }}</p>
     </div>
+
+    {% if company.terms %}
+    <div class="terms">
+        <strong>Terms &amp; Conditions</strong>
+        <ol>
+            {% for term in company.terms %}
+            <li>{{ term }}</li>
+            {% endfor %}
+        </ol>
+    </div>
+    {% endif %}
 </body>
 </html>

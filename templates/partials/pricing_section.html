@@ -1,6 +1,6 @@
 <div class="mb-4 mb-md-5 py-3 py-md-4 pricing-catalog">
     <div class="text-center mb-4 mb-md-5 px-2">
-        <span class="text-warning fw-bold tracking-wider text-uppercase small">Service Menu</span>
+        <span class="text-muted fw-bold tracking-wider text-uppercase small">Service Menu</span>
         <h2 class="display-6 fw-800">Our Packages & Pricing</h2>
         <p class="text-muted mb-0">Select a category below to explore our standard packages and transparent rates.</p>
     </div>
@@ -12,7 +12,7 @@
             <button class="nav-link {% if tab.is_first %}active{% endif %} px-4 py-3 rounded-pill fw-bold shadow-sm"
                     id="{{ tab.tab_id }}" data-bs-toggle="pill" data-bs-target="#{{ tab.pane_id }}"
                     type="button" role="tab" aria-controls="{{ tab.pane_id }}" aria-selected="{% if tab.is_first %}true{% else %}false{% endif %}">
-                <i class="bi {{ tab.icon }} me-2 {{ tab.icon_class }}"></i> {{ tab.label }}
+                <i class="bi {{ tab.icon }} me-2"></i> {{ tab.label }}
             </button>
         </li>
         {% endfor %}

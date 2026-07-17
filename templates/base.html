@@ -12,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Font Awesome (for fa-* icons entered in site settings) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'css/mobile.css' %}">
@@ -40,13 +42,13 @@
                 <ul class="navbar-nav ms-auto align-items-xl-center fw-600">
                     <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">About</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'stationery' %}">Stationery</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'stationery' %}">Shop</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'media' %}" title="Media Services">Media</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'gallery' %}">Gallery</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'tech' %}" title="IT Services">IT</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'contact' %}">Contact</a></li>
                     <li class="nav-item nav-item-cta">
-                        <a href="https://wa.me/{{ site.contact_whatsapp }}?text=Hello%20ABIB%20Ltd%2C%20I%20would%20like%20to%20chat%20with%20you."
+                        <a href="https://wa.me/{{ whatsapp_numbers.general }}?text=Hello%20ABIB%20Ltd%2C%20I%20would%20like%20to%20chat%20with%20you."
                            target="_blank" rel="noopener"
                            class="btn btn-warning btn-nav-cta rounded-pill fw-bold shadow-sm">
                             <i class="bi bi-whatsapp me-1"></i><span>Chat with us</span>
@@ -119,7 +121,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="footer bg-dark text-white pt-5 mt-5">
+    <footer class="footer bg-dark text-white pt-5">
         <div class="container py-4">
             <div class="row g-4">
                 <div class="col-lg-4 col-md-6">
@@ -140,7 +142,7 @@
                     {% if site.get_social_links %}
                     <div class="social-links d-flex flex-wrap gap-2">
                         {% for social in site.get_social_links %}
-                        <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-sm rounded-circle" aria-label="{{ social.label }}" title="{{ social.label }}">
+                        <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer" class="social-icon-link" aria-label="{{ social.label }}" title="{{ social.label }}">
                             <i class="bi {{ social.icon }}"></i>
                         </a>
                         {% endfor %}
