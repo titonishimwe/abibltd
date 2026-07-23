@@ -45,7 +45,39 @@ SITE_SETTINGS_DEFAULTS = {
         'To become the leading digital and creative service hub that supports education, '
         'business operations, media production, and technology skills in Rwanda.'
     ),
+    'values_text': (
+        'Integrity — We work honestly and keep our commitments to every client.\n'
+        'Excellence — We deliver reliable products and professional services.\n'
+        'Innovation — We grow with technology to serve schools and businesses better.\n'
+        'Customer Focus — We listen carefully and respond with practical solutions.\n'
+        'Teamwork — We collaborate across Supplies, Media, and Tech to deliver results.'
+    ),
     'about_image_url': DEFAULT_ABOUT_IMAGE_URL,
+    'tech_page_title': 'IT Support & Digital Skills',
+    'tech_page_subtitle': (
+        'Computer repair, software installation, security, and hands-on training for your team.'
+    ),
+    'tech_section_title': 'Empowering Your Digital Workflow',
+    'tech_section_text': (
+        'We provide reliable IT support, computer maintenance, and training to ensure your '
+        'business operations run smoothly and your team stays up-to-date with essential digital skills.'
+    ),
+    'tech_features_text': (
+        'Computer repair & Maintenance\n'
+        'OS & Software Installation\n'
+        'Security, Antivirus & System optimization\n'
+        'IT Support & Training'
+    ),
+    'tech_cta_label': 'Request IT Support',
+    'tech_cta_message': 'Hello ABIB Tech, I would like to request IT support.',
+    'tech_card1_title': 'Computer Repair & Maintenance',
+    'tech_card1_icon': 'bi-pc-display',
+    'tech_card2_title': 'OS & Software Installation',
+    'tech_card2_icon': 'bi-windows',
+    'tech_card3_title': 'Security & Optimization',
+    'tech_card3_icon': 'bi-gear-wide-connected',
+    'tech_card4_title': 'IT Support & Training',
+    'tech_card4_icon': 'bi-headset',
     'advantage_eyebrow': 'Our Advantage',
     'advantage_title': 'A Powerful Digital Ecosystem for Growth',
     'advantage_lead': (

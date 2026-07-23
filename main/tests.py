@@ -516,6 +516,65 @@ class DashboardProductCrudTest(BaseData):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(StationeryProduct.objects.filter(id=self.product.id).exists())
 
+    def test_products_bulk_hide_show_and_delete(self):
+        second = StationeryProduct.objects.create(
+            category=self.category,
+            name='Bulk Mate',
+            short_description='Pair item',
+            price=750,
+            is_available=True,
+        )
+        hide = self.client.post(
+            reverse('products_bulk_ajax'),
+            data=json.dumps({
+                'action': 'make_hidden',
+                'product_ids': [self.product.id, second.id],
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(hide.status_code, 200, hide.content)
+        self.assertTrue(hide.json()['success'])
+        self.product.refresh_from_db()
+        second.refresh_from_db()
+        self.assertFalse(self.product.is_available)
+        self.assertFalse(second.is_available)
+
+        show = self.client.post(
+            reverse('products_bulk_ajax'),
+            data=json.dumps({
+                'action': 'make_available',
+                'product_ids': [self.product.id, second.id],
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(show.status_code, 200, show.content)
+        self.product.refresh_from_db()
+        second.refresh_from_db()
+        self.assertTrue(self.product.is_available)
+        self.assertTrue(second.is_available)
+
+        delete = self.client.post(
+            reverse('products_bulk_ajax'),
+            data=json.dumps({
+                'action': 'delete',
+                'product_ids': [self.product.id, second.id],
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(delete.status_code, 200, delete.content)
+        self.assertEqual(delete.json()['count'], 2)
+        self.assertFalse(
+            StationeryProduct.objects.filter(id__in=[self.product.id, second.id]).exists()
+        )
+
+    def test_products_bulk_requires_selection(self):
+        response = self.client.post(
+            reverse('products_bulk_ajax'),
+            data=json.dumps({'action': 'delete', 'product_ids': []}),
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 400)
+
 
 class SiteSettingsTest(BaseData):
     def test_site_settings_load_no_removed_fields(self):
@@ -523,6 +582,95 @@ class SiteSettingsTest(BaseData):
         self.assertFalse(hasattr(site, 'advantage_card_title'))
         self.assertFalse(hasattr(site, 'advantage_card_subtitle'))
         self.assertTrue(site.contact_whatsapp)
+        self.assertTrue(hasattr(site, 'values_text'))
+
+    def test_about_page_shows_values_under_mission(self):
+        site = SiteSettings.load()
+        site.values_text = (
+            'Integrity — We work honestly.\n'
+            'Excellence — We deliver quality.'
+        )
+        site.save(update_fields=['values_text'])
+        response = self.client.get(reverse('about'))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        vision_pos = content.find('Our Vision')
+        mission_pos = content.find('Our Mission')
+        values_pos = content.find('Our Values')
+        self.assertTrue(0 <= vision_pos < mission_pos < values_pos)
+        self.assertContains(response, 'Integrity')
+        self.assertContains(response, 'We work honestly.')
+        self.assertContains(response, 'Excellence')
+
+    def test_tech_page_uses_site_settings_content(self):
+        site = SiteSettings.load()
+        site.tech_page_title = 'Dynamic Tech Title'
+        site.tech_page_subtitle = 'Dynamic tech subtitle'
+        site.tech_section_title = 'Dynamic section title'
+        site.tech_section_text = 'Dynamic section body copy.'
+        site.tech_features_text = 'Feature Alpha\nFeature Beta'
+        site.tech_cta_label = 'Book Tech Help'
+        site.tech_cta_message = 'Hello Tech team, please help.'
+        site.tech_card1_title = 'Card One'
+        site.tech_card1_icon = 'bi-pc-display'
+        site.tech_card2_title = 'Card Two'
+        site.tech_card2_icon = 'bi-windows'
+        site.tech_card3_title = ''
+        site.tech_card4_title = ''
+        site.save()
+
+        response = self.client.get(reverse('tech'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Dynamic Tech Title')
+        self.assertContains(response, 'Dynamic tech subtitle')
+        self.assertContains(response, 'Dynamic section title')
+        self.assertContains(response, 'Dynamic section body copy.')
+        self.assertContains(response, 'Feature Alpha')
+        self.assertContains(response, 'Feature Beta')
+        self.assertContains(response, 'Book Tech Help')
+        self.assertContains(response, 'Card One')
+        self.assertContains(response, 'Card Two')
+        self.assertContains(response, 'wa.me/')
+        self.assertContains(response, 'Hello%20Tech%20team')
+
+    def test_staff_can_update_tech_page_settings(self):
+        self.client.login(username='manager', password='testpass123')
+        detail = self.client.get(reverse('site_settings_detail_ajax')).json()
+        payload = detail['settings']
+        payload.update({
+            'tech_page_title': 'Updated Tech Hub',
+            'tech_features_text': 'Updated feature A\nUpdated feature B',
+            'tech_cta_label': 'Chat with Tech',
+            'tech_card1_title': 'Updated Card',
+            'tech_card1_icon': 'bi-gear',
+        })
+        response = self.client.post(reverse('site_settings_update_ajax'), payload)
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertTrue(response.json()['success'])
+        site = SiteSettings.load()
+        self.assertEqual(site.tech_page_title, 'Updated Tech Hub')
+        self.assertEqual(site.get_tech_feature_items(), ['Updated feature A', 'Updated feature B'])
+        self.assertEqual(site.tech_cta_label, 'Chat with Tech')
+        self.assertEqual(site.get_tech_service_cards()[0]['title'], 'Updated Card')
+
+    def test_tech_card_icon_aliases_resolve(self):
+        self.assertEqual(SiteSettings._icon_class('bi-mortarboard'), 'bi bi-mortarboard')
+        self.assertEqual(SiteSettings._icon_class('graduation-cap'), 'bi bi-mortarboard')
+        self.assertEqual(SiteSettings._icon_class('fa-graduation-cap'), 'bi bi-mortarboard')
+        self.assertEqual(SiteSettings._icon_class('briefcase'), 'bi bi-briefcase')
+
+        self.client.login(username='manager', password='testpass123')
+        detail = self.client.get(reverse('site_settings_detail_ajax')).json()
+        payload = detail['settings']
+        payload['tech_card2_title'] = 'IT Support & Training'
+        payload['tech_card2_icon'] = 'graduation-cap'
+        response = self.client.post(reverse('site_settings_update_ajax'), payload)
+        self.assertEqual(response.status_code, 200, response.content)
+        site = SiteSettings.load()
+        self.assertEqual(site.tech_card2_icon, 'bi-mortarboard')
+        card = next(c for c in site.get_tech_service_cards() if c['title'] == 'IT Support & Training')
+        self.assertEqual(card['icon_class'], 'bi bi-mortarboard')
+        self.assertContains(self.client.get(reverse('tech')), 'bi-mortarboard')
 
     def test_staff_can_update_dynamic_quotation_details(self):
         self.client.login(username='manager', password='testpass123')
@@ -749,3 +897,102 @@ class AccountSecurityTest(BaseData):
             'new_username': 'x',
         })
         self.assertEqual(response.status_code, 302)
+
+
+class DashboardCsvExportTest(BaseData):
+    def setUp(self):
+        self.client.login(username='manager', password='testpass123')
+        ContactMessage.objects.create(
+            name='Alice Contact',
+            email='alice@example.com',
+            phone='250780000001',
+            subject='stationery',
+            message='Need pens',
+        )
+        quote = Quotation.objects.create(
+            name='Bob Buyer',
+            whatsapp_number='250780000002',
+            email='bob@example.com',
+            status='pending',
+        )
+        QuotationItem.objects.create(
+            quotation=quote,
+            product=self.product,
+            product_name=self.product.name,
+            packaging_detail=self.product.short_description,
+            unit_type=self.product.unit_type,
+            unit_label=self.product.get_unit_label(),
+            price=self.product.price,
+            quantity=3,
+        )
+
+    def test_exports_require_staff(self):
+        self.client.logout()
+        endpoints = [
+            'export_products_csv',
+            'export_categories_csv',
+            'export_quotations_csv',
+            'export_quotation_items_csv',
+            'export_contacts_csv',
+            'export_gallery_csv',
+        ]
+        for name in endpoints:
+            with self.subTest(endpoint=name):
+                response = self.client.get(reverse(name))
+                self.assertEqual(response.status_code, 302)
+
+    def test_products_csv_contains_catalog_rows(self):
+        response = self.client.get(reverse('export_products_csv'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'text/csv; charset=utf-8')
+        self.assertIn('attachment; filename="abib_products_', response['Content-Disposition'])
+        body = response.content.decode('utf-8-sig')
+        self.assertIn('Test Notebook', body)
+        self.assertIn('Paper & Notebooks', body)
+        self.assertIn('2500', body)
+        self.assertIn('1800', body)
+
+    def test_products_csv_respects_search_filter(self):
+        StationeryProduct.objects.create(
+            category=self.category,
+            name='Hidden Marker',
+            short_description='pack',
+            price=1000,
+        )
+        response = self.client.get(reverse('export_products_csv'), {'product_q': 'Hidden Marker'})
+        body = response.content.decode('utf-8-sig')
+        self.assertIn('Hidden Marker', body)
+        self.assertNotIn('Test Notebook', body)
+
+    def test_quotations_csv_includes_total_and_summary(self):
+        response = self.client.get(reverse('export_quotations_csv'))
+        self.assertEqual(response.status_code, 200)
+        body = response.content.decode('utf-8-sig')
+        self.assertIn('Bob Buyer', body)
+        self.assertIn('7500', body)  # 2500 * 3
+        self.assertIn('3x Test Notebook', body)
+
+    def test_quotation_items_csv(self):
+        response = self.client.get(reverse('export_quotation_items_csv'))
+        self.assertEqual(response.status_code, 200)
+        body = response.content.decode('utf-8-sig')
+        self.assertIn('Test Notebook', body)
+        self.assertIn('Line Total (RWF)', body)
+
+    def test_contacts_and_gallery_csv(self):
+        contact_response = self.client.get(reverse('export_contacts_csv'))
+        self.assertEqual(contact_response.status_code, 200)
+        contact_body = contact_response.content.decode('utf-8-sig')
+        self.assertIn('Alice Contact', contact_body)
+        self.assertIn('Need pens', contact_body)
+
+        gallery_response = self.client.get(reverse('export_gallery_csv'))
+        self.assertEqual(gallery_response.status_code, 200)
+        self.assertIn('Test Shoot', gallery_response.content.decode('utf-8-sig'))
+
+    def test_dashboard_shows_export_buttons(self):
+        response = self.client.get(reverse('admin_dashboard'))
+        self.assertContains(response, 'Export CSV')
+        self.assertContains(response, 'Export Quotes')
+        self.assertContains(response, reverse('export_products_csv'))
+        self.assertContains(response, reverse('export_quotations_csv'))

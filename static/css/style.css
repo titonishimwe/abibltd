@@ -1,21 +1,28 @@
 /* ABIB Ltd Global Styles */
 :root {
+    /* Brand black — footer / navbar / all dark surfaces */
+    --abib-dark: #212529;
+    --abib-surface-dark: #212529;
     --abib-yellow: #F2E500;
-    --abib-dark: #212529; /* Matches footer/navbar surface */
     --abib-blue: #0A2540;
     --abib-gray: #F7F9FC;
     --abib-text: #4A5568;
     --abib-white: #ffffff;
-    --abib-surface-dark: #212529; /* Navbar, footer & brand surfaces */
     --abib-teal: #006d5b;
     --primary: var(--abib-surface-dark);
     --secondary: #6B7280;
+
+    /* Keep Bootstrap blacks aligned with the footer */
     --bs-primary: #212529;
     --bs-primary-rgb: 33, 37, 41;
+    --bs-dark: #212529;
+    --bs-dark-rgb: 33, 37, 41;
+    --bs-body-color: var(--abib-text);
     
     --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
     --hover-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
     --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --abib-navbar-height: 4.5rem;
 }
 
 body {
@@ -34,11 +41,10 @@ h1, h2, h3, h4, h5, h6 {
 .fw-800 { font-weight: 800; }
 .fw-600 { font-weight: 600; }
 .text-yellow { color: var(--abib-yellow); }
-.text-dark { color: var(--abib-dark); }
 .tracking-wider { letter-spacing: 0.05em; }
 .x-small { font-size: 0.75rem; }
 .bg-primary-soft {
-    background-color: rgba(33, 37, 41, 0.08) !important;
+    background-color: rgba(var(--bs-dark-rgb), 0.08) !important;
 }
 .bg-secondary-soft {
     background-color: rgba(108, 117, 125, 0.12) !important;
@@ -67,15 +73,26 @@ h1, h2, h3, h4, h5, h6 {
 .bg-primary {
     background-color: var(--abib-surface-dark) !important;
 }
+.bg-dark,
+.text-bg-dark {
+    background-color: var(--abib-surface-dark) !important;
+}
+.navbar-dark.bg-dark,
+.footer.bg-dark {
+    background-color: var(--abib-surface-dark) !important;
+}
 .text-brand {
     color: var(--abib-surface-dark) !important;
+}
+.text-dark {
+    color: var(--abib-dark) !important;
 }
 .badge-brand {
     background-color: var(--abib-surface-dark);
     color: var(--abib-white);
 }
 .badge-brand-muted {
-    background-color: rgba(33, 37, 41, 0.08);
+    background-color: rgba(var(--bs-dark-rgb), 0.08);
     color: var(--abib-surface-dark);
 }
 
@@ -242,8 +259,17 @@ h1, h2, h3, h4, h5, h6 {
     background-color: var(--abib-yellow);
     transition: var(--transition);
 }
-.nav-link:hover::after {
+.nav-link:hover::after,
+.nav-link:focus::after,
+.nav-link.active::after,
+.nav-link[aria-current="page"]::after {
     width: 80%;
+}
+
+/* Keep navbar active state visible without hover */
+.navbar-abib .nav-link.active,
+.navbar-abib .nav-link[aria-current="page"] {
+    color: var(--abib-yellow) !important;
 }
 .dropdown-menu {
     border-radius: 12px;
@@ -273,8 +299,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 .btn-primary:hover,
 .btn-primary:focus {
-    background-color: #1a1d20;
-    border-color: #1a1d20;
+    background-color: #1a1e21;
+    border-color: #1a1e21;
     color: var(--abib-white);
 }
 .btn-outline-primary {
@@ -317,16 +343,19 @@ h1, h2, h3, h4, h5, h6 {
     margin-top: 0;
 }
 
-/* Hero Section */
+/* Hero Section — fills the viewport below the sticky navbar */
 .hero-section {
     position: relative;
     background-size: cover;
     background-position: center;
     background-attachment: scroll;
-    min-height: 80vh;
+    min-height: calc(100vh - var(--abib-navbar-height));
+    min-height: calc(100dvh - var(--abib-navbar-height));
     display: flex;
     align-items: center;
+    justify-content: center;
     margin-top: 0;
+    padding-block: 2.5rem;
 }
 .page-hero,
 .stationery-hero,
@@ -342,7 +371,11 @@ h1, h2, h3, h4, h5, h6 {
 .hero-overlay {
     position: absolute;
     top: 0; left: 0; right: 0; bottom: 0;
-    background: linear-gradient(to right, rgba(33, 37, 41, 0.9), rgba(33, 37, 41, 0.4));
+    background: linear-gradient(
+        to right,
+        rgba(var(--bs-dark-rgb), 0.9),
+        rgba(var(--bs-dark-rgb), 0.4)
+    );
 }
 
 /* Category Cards */

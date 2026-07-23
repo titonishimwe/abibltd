@@ -11,19 +11,19 @@ PRICING_TABS = [
         'slug': 'wedding',
         'label': 'Wedding & Livestreaming',
         'icon': 'bi-heart-fill',
-        'icon_class': '',
+        'icon_class': 'pricing-tab-icon pricing-tab-icon--heart',
     },
     {
         'slug': 'events',
         'label': 'Events & Studio',
         'icon': 'bi-calendar-event-fill',
-        'icon_class': '',
+        'icon_class': 'pricing-tab-icon pricing-tab-icon--events',
     },
     {
         'slug': 'video',
         'label': 'Video Production',
         'icon': 'bi-play-btn-fill',
-        'icon_class': '',
+        'icon_class': 'pricing-tab-icon pricing-tab-icon--video',
     },
 ]
 

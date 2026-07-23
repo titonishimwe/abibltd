@@ -144,9 +144,12 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-# Authentication Redirects
-LOGIN_REDIRECT_URL = 'home'
-LOGOUT_REDIRECT_URL = 'home'
+# Public site base URL for WhatsApp product links (no trailing slash).
+# Example: https://abibltd.rw
+PUBLIC_SITE_URL = os.environ.get('DJANGO_PUBLIC_SITE_URL', '').rstrip('/')
+if not PUBLIC_SITE_URL and DEBUG:
+    PUBLIC_SITE_URL = 'http://127.0.0.1:8000'
+
 
 if not DEBUG:
     SECURE_SSL_REDIRECT = os.environ.get('DJANGO_SECURE_SSL_REDIRECT', 'true').lower() in (

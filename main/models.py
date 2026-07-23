@@ -98,10 +98,29 @@ class StationeryProduct(models.Model):
         from .whatsapp import resolve_whatsapp_number
         return resolve_whatsapp_number('supplies', override=self.whatsapp_number)
 
-    def get_order_whatsapp_url(self):
+    def get_shop_product_url(self, request=None):
+        """Absolute shop URL for this product (used in WhatsApp order messages)."""
+        from urllib.parse import urlencode
+
+        from django.conf import settings
+
+        path = reverse('stationery')
+        query = urlencode({'product': self.pk, 'q': self.name})
+        relative = f'{path}?{query}'
+        if request is not None:
+            return request.build_absolute_uri(relative)
+        base = getattr(settings, 'PUBLIC_SITE_URL', '') or ''
+        if base:
+            return f'{base}{relative}'
+        return relative
+
+    def get_order_whatsapp_url(self, request=None):
+        product_url = self.get_shop_product_url(request=request)
         message = (
-            f"Hello ABIB Ltd, I would like to request a quotation for: "
-            f"{self.name} ({self.get_unit_label()}) — estimated {self.price} RWF"
+            f"Hello ABIB Ltd,\n\n"
+            f"I would like to place an order for:\n"
+            f"- {self.name} ({self.get_unit_label()}) — estimated {self.price:,} RWF\n\n"
+            f"Product link: {product_url}"
         )
         from .whatsapp import build_whatsapp_url
         return build_whatsapp_url(
@@ -404,8 +423,38 @@ class SiteSettings(models.Model):
     about_page_subtitle = models.CharField(max_length=255, blank=True, default='')
     mission_text = models.TextField(blank=True, default='')
     vision_text = models.TextField(blank=True, default='')
+    values_text = models.TextField(
+        blank=True,
+        default='',
+        help_text='One company value per line. Optional “Title — description” format is supported.',
+    )
     about_image = models.ImageField(upload_to='site/about/', null=True, blank=True)
     about_image_url = models.URLField(max_length=500, blank=True, default='')
+
+    # Tech / IT Support page
+    tech_page_title = models.CharField(max_length=200, default='IT Support & Digital Skills')
+    tech_page_subtitle = models.CharField(max_length=255, blank=True, default='')
+    tech_section_title = models.CharField(max_length=200, default='Empowering Your Digital Workflow')
+    tech_section_text = models.TextField(blank=True, default='')
+    tech_features_text = models.TextField(
+        blank=True,
+        default='',
+        help_text='One checklist item per line on the Tech page.',
+    )
+    tech_cta_label = models.CharField(max_length=80, default='Request IT Support')
+    tech_cta_message = models.TextField(
+        blank=True,
+        default='Hello ABIB Tech, I would like to request IT support.',
+        help_text='Pre-filled WhatsApp message when visitors click the Tech CTA.',
+    )
+    tech_card1_title = models.CharField(max_length=120, default='Computer Repair & Maintenance')
+    tech_card1_icon = models.CharField(max_length=50, default='bi-pc-display')
+    tech_card2_title = models.CharField(max_length=120, default='OS & Software Installation')
+    tech_card2_icon = models.CharField(max_length=50, default='bi-windows')
+    tech_card3_title = models.CharField(max_length=120, default='Security & Optimization')
+    tech_card3_icon = models.CharField(max_length=50, default='bi-gear-wide-connected')
+    tech_card4_title = models.CharField(max_length=120, default='IT Support & Training')
+    tech_card4_icon = models.CharField(max_length=50, default='bi-headset')
 
     # Homepage — Our Advantage
     advantage_eyebrow = models.CharField(max_length=80, default='Our Advantage')
@@ -554,16 +603,99 @@ class SiteSettings(models.Model):
             title = getattr(self, f'advantage_item{i}_title', '').strip()
             text = getattr(self, f'advantage_item{i}_text', '').strip()
             icon = (getattr(self, f'advantage_item{i}_icon', '') or '').strip() or 'bi-star'
-            # Support both icon libraries: "fa-..." (Font Awesome) and "bi-..." (Bootstrap Icons)
-            if icon.startswith('fa-') or icon.startswith('fa '):
-                icon_class = f'fa-solid {icon}' if icon.startswith('fa-') else icon
-            elif icon.startswith(('fa-solid', 'fa-regular', 'fa-brands')):
-                icon_class = icon
-            else:
-                icon_class = f'bi {icon}'
             if title or text:
-                items.append({'title': title, 'text': text, 'icon': icon, 'icon_class': icon_class})
+                items.append({
+                    'title': title,
+                    'text': text,
+                    'icon': icon,
+                    'icon_class': self._icon_class(icon),
+                })
         return items
+
+    @staticmethod
+    def _icon_class(icon):
+        """Normalize Bootstrap Icons / Font Awesome class names for templates."""
+        raw = (icon or '').strip() or 'bi-star'
+        aliases = {
+            'graduation-cap': 'bi-mortarboard',
+            'fa-graduation-cap': 'bi-mortarboard',
+            'mortarboard': 'bi-mortarboard',
+            'training': 'bi-mortarboard',
+            'people': 'bi-people',
+            'person': 'bi-person',
+            'laptop': 'bi-laptop',
+            'pc-display': 'bi-pc-display',
+            'shield-check': 'bi-shield-check',
+            'headset': 'bi-headset',
+            'windows': 'bi-windows',
+            'gear': 'bi-gear',
+            'briefcase': 'bi-briefcase',
+            'lightbulb': 'bi-lightbulb',
+            'tools': 'bi-tools',
+            'wrench': 'bi-wrench',
+            'chat': 'bi-chat-dots',
+        }
+        icon = aliases.get(raw, aliases.get(raw.lower(), raw))
+
+        if icon.startswith(('fa-solid ', 'fa-regular ', 'fa-brands ', 'bi ')):
+            return icon
+        if icon.startswith('bi-'):
+            return f'bi {icon}'
+        if icon.startswith('fa-'):
+            return f'fa-solid {icon}'
+        if icon.startswith('fa '):
+            return icon
+        # Bare name → Bootstrap Icons (bi-{name})
+        return f'bi bi-{icon}'
+
+    def get_value_items(self):
+        """Parse values_text into structured items (one per line).
+
+        Supports either a plain title or “Title — description” / “Title: description”.
+        """
+        items = []
+        for raw in (self.values_text or '').splitlines():
+            line = raw.strip()
+            if not line:
+                continue
+            title, text = line, ''
+            for separator in (' — ', ' – ', ' - ', ': '):
+                if separator in line:
+                    left, right = line.split(separator, 1)
+                    if left.strip():
+                        title, text = left.strip(), right.strip()
+                        break
+            items.append({'title': title, 'text': text})
+        return items
+
+    def get_tech_feature_items(self):
+        """Checklist lines for the Tech page."""
+        return [
+            line.strip()
+            for line in (self.tech_features_text or '').splitlines()
+            if line.strip()
+        ]
+
+    def get_tech_service_cards(self):
+        """Service cards shown on the Tech page grid."""
+        cards = []
+        for i in range(1, 5):
+            title = getattr(self, f'tech_card{i}_title', '').strip()
+            icon = (getattr(self, f'tech_card{i}_icon', '') or '').strip() or 'bi-laptop'
+            if title:
+                cards.append({
+                    'title': title,
+                    'icon': icon,
+                    'icon_class': self._icon_class(icon),
+                })
+        return cards
+
+    def get_tech_cta_whatsapp_url(self):
+        from .whatsapp import build_whatsapp_url
+        message = (self.tech_cta_message or '').strip() or (
+            'Hello ABIB Tech, I would like to request IT support.'
+        )
+        return build_whatsapp_url(message, route='tech')
 
     def get_social_links(self):
         """Active social profiles for footer and contact page."""

@@ -82,7 +82,7 @@
                                 <div class="accordion-item border rounded-3 mb-3 overflow-hidden">
                                     <h2 class="accordion-header">
                                         <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#settingsAbout">
-                                            <i class="bi bi-bullseye me-2 text-primary"></i> Mission &amp; Vision (About page)
+                                            <i class="bi bi-bullseye me-2 text-primary"></i> Vision, Mission &amp; Values (About page)
                                         </button>
                                     </h2>
                                     <div id="settingsAbout" class="accordion-collapse collapse" data-bs-parent="#siteSettingsAccordion">
@@ -97,12 +97,17 @@
                                                     <input type="text" class="form-control" name="about_page_subtitle" maxlength="255">
                                                 </div>
                                                 <div class="col-12">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Vision</label>
+                                                    <textarea class="form-control" name="vision_text" rows="3"></textarea>
+                                                </div>
+                                                <div class="col-12">
                                                     <label class="form-label small fw-bold text-muted text-uppercase">Mission</label>
                                                     <textarea class="form-control" name="mission_text" rows="3"></textarea>
                                                 </div>
                                                 <div class="col-12">
-                                                    <label class="form-label small fw-bold text-muted text-uppercase">Vision</label>
-                                                    <textarea class="form-control" name="vision_text" rows="3"></textarea>
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Values</label>
+                                                    <textarea class="form-control" name="values_text" rows="6" placeholder="Integrity — We work honestly...&#10;Excellence — We deliver quality..."></textarea>
+                                                    <div class="form-text">One value per line. Use “Title — description” for a short explanation.</div>
                                                 </div>
                                                 <div class="col-md-6">
                                                     <label class="form-label small fw-bold text-muted text-uppercase">About image upload</label>
@@ -114,6 +119,65 @@
                                                 </div>
                                                 <div class="col-12">
                                                     <img id="aboutImagePreview" src="" alt="" class="img-fluid rounded-3 border" style="max-height: 120px;">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Tech / IT Support page -->
+                                <div class="accordion-item border rounded-3 mb-3 overflow-hidden">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#settingsTech">
+                                            <i class="bi bi-laptop me-2 text-primary"></i> Tech / IT Support page
+                                        </button>
+                                    </h2>
+                                    <div id="settingsTech" class="accordion-collapse collapse" data-bs-parent="#siteSettingsAccordion">
+                                        <div class="accordion-body">
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Page title</label>
+                                                    <input type="text" class="form-control" name="tech_page_title" maxlength="200">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Page subtitle</label>
+                                                    <input type="text" class="form-control" name="tech_page_subtitle" maxlength="255">
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Section title</label>
+                                                    <input type="text" class="form-control" name="tech_section_title" maxlength="200">
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Section description</label>
+                                                    <textarea class="form-control" name="tech_section_text" rows="3"></textarea>
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">Checklist items</label>
+                                                    <textarea class="form-control" name="tech_features_text" rows="5" placeholder="Computer repair &amp; Maintenance&#10;OS &amp; Software Installation"></textarea>
+                                                    <div class="form-text">One service bullet per line.</div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">CTA button label</label>
+                                                    <input type="text" class="form-control" name="tech_cta_label" maxlength="80">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold text-muted text-uppercase">CTA WhatsApp message</label>
+                                                    <textarea class="form-control" name="tech_cta_message" rows="2"></textarea>
+                                                    <div class="form-text">Opens the Tech / IT WhatsApp route from WhatsApp Routing.</div>
+                                                </div>
+                                                <div class="col-12"><hr class="my-1"><p class="small fw-bold text-muted mb-2">Service cards (2×2 grid)</p></div>
+                                                {% for n in "1234" %}
+                                                <div class="col-md-8">
+                                                    <label class="form-label small text-muted">Card {{ n }} title</label>
+                                                    <input type="text" class="form-control form-control-sm" name="tech_card{{ n }}_title" maxlength="120" placeholder="Service title">
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label small text-muted">Card {{ n }} icon</label>
+                                                    <input type="text" class="form-control form-control-sm" name="tech_card{{ n }}_icon" maxlength="50" placeholder="bi-mortarboard" title="Bootstrap Icons e.g. bi-mortarboard, bi-headset">
+                                                </div>
+                                                {% endfor %}
+                                                <div class="col-12">
+                                                    <div class="form-text">Use Bootstrap Icon names like <code>bi-briefcase</code>, <code>bi-mortarboard</code>, <code>bi-gear-wide-connected</code>, <code>bi-headset</code>. Font Awesome also works: <code>fa-graduation-cap</code>.</div>
                                                 </div>
                                             </div>
                                         </div>

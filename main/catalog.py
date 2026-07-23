@@ -84,7 +84,7 @@ def get_categories_with_counts(request, filter_state):
             product_count=Count('products', filter=Q(products__is_available=True)),
             filtered_count=Count('products', filter=Q(products__in=base)),
         )
-        .order_by('order', 'name')
+        .order_by('-product_count', 'name')
     )
     return categories
 

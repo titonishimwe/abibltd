@@ -1,60 +1,50 @@
 {% extends 'base.html' %}
 
 {% block content %}
-{% include 'partials/division_page_header.html' with title="IT Support & Digital Skills" subtitle="Computer repair, software installation, security, and hands-on training for your team." %}
+{% include 'partials/division_page_header.html' with title=site.tech_page_title subtitle=site.tech_page_subtitle %}
 
 <div class="container py-4 py-md-5 page-content">
     <div class="row align-items-center mb-5 g-5">
         <div class="col-lg-6">
-            <h2 class="fw-bold mb-4">Empowering Your Digital Workflow</h2>
-            <p class="text-muted lead mb-4">We provide reliable IT support, computer maintenance, and training to ensure your business operations run smoothly and your team stays up-to-date with essential digital skills.</p>
+            <h2 class="fw-bold mb-4">{{ site.tech_section_title }}</h2>
+            {% if site.tech_section_text %}
+            <p class="text-muted lead mb-4">{{ site.tech_section_text }}</p>
+            {% endif %}
+            {% with features=site.get_tech_feature_items %}
+            {% if features %}
             <ul class="list-unstyled mb-4">
-                <li class="mb-3 d-flex align-items-center"><i class="bi bi-check-circle-fill text-brand me-3 fs-5"></i> <span class="text-muted">Computer repair &amp; Maintenance</span></li>
-                <li class="mb-3 d-flex align-items-center"><i class="bi bi-check-circle-fill text-brand me-3 fs-5"></i> <span class="text-muted">OS &amp; Software Installation</span></li>
-                <li class="mb-3 d-flex align-items-center"><i class="bi bi-check-circle-fill text-brand me-3 fs-5"></i> <span class="text-muted">Security, Antivirus &amp; System optimization</span></li>
-                <li class="mb-3 d-flex align-items-center"><i class="bi bi-check-circle-fill text-brand me-3 fs-5"></i> <span class="text-muted">IT Support &amp; Training</span></li>
+                {% for feature in features %}
+                <li class="mb-3 d-flex align-items-center">
+                    <i class="bi bi-check-circle-fill text-brand me-3 fs-5" aria-hidden="true"></i>
+                    <span class="text-muted">{{ feature }}</span>
+                </li>
+                {% endfor %}
             </ul>
-            <a href="https://wa.me/{{ whatsapp_numbers.tech }}?text=Hello%20ABIB%20Tech%2C%20I%20would%20like%20to%20request%20IT%20support."
+            {% endif %}
+            {% endwith %}
+            <a href="{{ site.get_tech_cta_whatsapp_url }}"
                target="_blank" rel="noopener"
                class="btn btn-warning btn-lg px-4 fw-bold shadow-sm rounded-pill w-100 w-md-auto">
-                <i class="bi bi-whatsapp me-2"></i>Request IT Support
+                <i class="bi bi-whatsapp me-2"></i>{{ site.tech_cta_label }}
             </a>
         </div>
         <div class="col-lg-6">
+            {% with cards=site.get_tech_service_cards %}
+            {% if cards %}
             <div class="row g-3 g-md-4 tech-service-card">
+                {% for card in cards %}
                 <div class="col-6">
                     <div class="card border-0 shadow-sm rounded-4 h-100 bg-light">
                         <div class="card-body p-4 text-center">
-                            <i class="bi bi-pc-display display-4 text-primary mb-3"></i>
-                            <h5 class="fw-bold">Computer Repair &amp; Maintenance</h5>
+                            <i class="{{ card.icon_class }} display-4 text-primary mb-3" aria-hidden="true"></i>
+                            <h5 class="fw-bold">{{ card.title }}</h5>
                         </div>
                     </div>
                 </div>
-                <div class="col-6">
-                    <div class="card border-0 shadow-sm rounded-4 h-100 bg-light">
-                        <div class="card-body p-4 text-center">
-                            <i class="bi bi-windows display-4 text-primary mb-3"></i>
-                            <h5 class="fw-bold">OS &amp; Software Installation</h5>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6">
-                    <div class="card border-0 shadow-sm rounded-4 h-100 bg-light">
-                        <div class="card-body p-4 text-center">
-                            <i class="bi bi-shield-check display-4 text-primary mb-3"></i>
-                            <h5 class="fw-bold">Security &amp; Optimization</h5>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6">
-                    <div class="card border-0 shadow-sm rounded-4 h-100 bg-light">
-                        <div class="card-body p-4 text-center">
-                            <i class="bi bi-headset display-4 text-primary mb-3"></i>
-                            <h5 class="fw-bold">IT Support &amp; Training</h5>
-                        </div>
-                    </div>
-                </div>
+                {% endfor %}
             </div>
+            {% endif %}
+            {% endwith %}
         </div>
     </div>
 </div>

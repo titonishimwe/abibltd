@@ -12,6 +12,12 @@ def catalog_query(context, **kwargs):
     return build_query_string(request, **kwargs)
 
 
+@register.simple_tag(takes_context=True)
+def product_order_whatsapp_url(context, product):
+    """WhatsApp order link with absolute product URL from the current request."""
+    return product.get_order_whatsapp_url(request=context.get('request'))
+
+
 @register.inclusion_tag('partials/pagination.html', takes_context=True)
 def pagination(context, page_obj, page_parameter='page', anchor=''):
     """Render compact pagination while preserving unrelated query parameters."""

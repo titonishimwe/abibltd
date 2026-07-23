@@ -1,3 +1,4 @@
+{% load catalog_tags %}
 <div class="col-6 col-md-4 col-xl-3 product-card-col">
     <div class="card border-0 shadow-sm rounded-3 h-100 product-card product-card--compact"
          data-product-id="{{ product.id }}"
@@ -19,7 +20,7 @@
             <p class="text-muted small mb-1 text-truncate product-card-spec">{{ product.short_description }}</p>
             <div class="product-card-price currency-format fw-800 text-primary">{{ product.price }}</div>
             <div class="product-card-actions mt-auto" onclick="event.stopPropagation();">
-                <a href="{{ product.get_order_whatsapp_url }}"
+                <a href="{% product_order_whatsapp_url product %}"
                    target="_blank"
                    rel="noopener"
                    class="btn btn-success btn-sm fw-bold rounded-2"

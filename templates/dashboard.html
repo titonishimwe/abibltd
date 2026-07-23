@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static catalog_tags %}
+{% load static humanize catalog_tags %}
 
 {% block content %}
 <div class="bg-light min-vh-100 py-4 py-lg-5">
@@ -30,7 +30,7 @@
                         <span class="text-muted small fw-bold">At cost</span>
                     </div>
                     <h5 class="text-muted fw-bold small text-uppercase mb-1">Total Cost</h5>
-                    <h2 class="fw-800 text-dark mb-0">{{ total_cost|default:0 }} <span class="fs-6 fw-bold text-muted">RWF</span></h2>
+                    <h2 class="fw-800 text-dark mb-0">{{ total_cost|default:0|intcomma }} <span class="fs-6 fw-bold text-muted">RWF</span></h2>
                 </div>
             </div>
 
@@ -44,7 +44,7 @@
                         <span class="text-primary small fw-bold">At sell price</span>
                     </div>
                     <h5 class="text-muted fw-bold small text-uppercase mb-1">Total Selling</h5>
-                    <h2 class="fw-800 text-dark mb-0">{{ total_selling|default:0 }} <span class="fs-6 fw-bold text-muted">RWF</span></h2>
+                    <h2 class="fw-800 text-dark mb-0">{{ total_selling|default:0|intcomma }} <span class="fs-6 fw-bold text-muted">RWF</span></h2>
                 </div>
             </div>
 
@@ -58,7 +58,7 @@
                         <span class="text-success small fw-bold"><i class="bi bi-check-circle me-1"></i>Margin</span>
                     </div>
                     <h5 class="text-muted fw-bold small text-uppercase mb-1">Profit</h5>
-                    <h2 class="fw-800 {% if total_profit < 0 %}text-danger{% else %}text-dark{% endif %} mb-0">{{ total_profit|default:0 }} <span class="fs-6 fw-bold text-muted">RWF</span></h2>
+                    <h2 class="fw-800 {% if total_profit < 0 %}text-danger{% else %}text-dark{% endif %} mb-0">{{ total_profit|default:0|intcomma }} <span class="fs-6 fw-bold text-muted">RWF</span></h2>
                 </div>
             </div>
 
@@ -166,10 +166,16 @@
                             <h4 class="fw-bold text-dark mb-0"><i class="bi bi-envelope-paper me-2 text-primary"></i>Contact Messages</h4>
                             <p class="small text-muted mb-0">{{ total_contact_messages }} total · {{ new_contact_messages }} new</p>
                         </div>
-                        <form method="get" action="{% url 'admin_dashboard' %}#contact-panel" class="d-flex gap-2">
-                            <input type="search" id="contactSearch" name="contact_q" value="{{ contact_query }}" class="form-control rounded-pill form-control-sm border-0 bg-light px-3" placeholder="Search name or phone..." style="max-width: 260px;">
-                            <button class="btn btn-primary btn-sm rounded-pill px-3" type="submit" aria-label="Search contacts"><i class="bi bi-search"></i></button>
-                        </form>
+                        <div class="d-flex gap-2 flex-wrap align-items-center">
+                            <a href="{% url 'export_contacts_csv' %}?{% catalog_query contact_page=None %}"
+                               class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                                <i class="bi bi-download me-1"></i> Export CSV
+                            </a>
+                            <form method="get" action="{% url 'admin_dashboard' %}#contact-panel" class="d-flex gap-2">
+                                <input type="search" id="contactSearch" name="contact_q" value="{{ contact_query }}" class="form-control rounded-pill form-control-sm border-0 bg-light px-3" placeholder="Search name or phone..." style="max-width: 260px;">
+                                <button class="btn btn-primary btn-sm rounded-pill px-3" type="submit" aria-label="Search contacts"><i class="bi bi-search"></i></button>
+                            </form>
+                        </div>
                     </div>
                     <div class="table-responsive table-mobile-scroll">
                         <table class="table table-hover align-middle mb-0" id="contactMessagesTable">
@@ -246,6 +252,16 @@
                             <h4 class="fw-bold text-dark mb-0"><i class="bi bi-list-task me-2 text-primary"></i>Quotation List</h4>
                             <p class="small text-muted mb-0"><span id="quoteFilterCount">{{ quotations_page.paginator.count }}</span> quotation{{ quotations_page.paginator.count|pluralize }}</p>
                         </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="{% url 'export_quotations_csv' %}?{% catalog_query quote_page=None %}"
+                               class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                                <i class="bi bi-download me-1"></i> Export Quotes
+                            </a>
+                            <a href="{% url 'export_quotation_items_csv' %}?{% catalog_query quote_page=None %}"
+                               class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                                <i class="bi bi-download me-1"></i> Export Line Items
+                            </a>
+                        </div>
                     </div>
                     <div class="p-3 border-bottom bg-light">
                         <form method="get" action="{% url 'admin_dashboard' %}#quotes-panel" id="quoteFilterForm" class="row g-2 align-items-end">
@@ -314,7 +330,7 @@
                                         </a>
                                     </td>
                                     <td>
-                                        <span class="fw-bold text-dark">{{ quote.total_amount|default:0 }} RWF</span>
+                                        <span class="fw-bold text-dark">{{ quote.total_amount|default:0|intcomma }} RWF</span>
                                     </td>
                                     <td>
                                         <div class="dropdown">
@@ -431,6 +447,9 @@
                             <p class="small text-muted mb-0">Shop catalog groups · <span id="categoryCount">{{ categories|length }}</span> categor{{ categories|length|pluralize:"y,ies" }}</p>
                         </div>
                         <div class="d-flex gap-2 flex-wrap align-items-center">
+                            <a href="{% url 'export_categories_csv' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                                <i class="bi bi-download me-1"></i> Export CSV
+                            </a>
                             <input type="text" id="categorySearch" class="form-control rounded-pill px-3 py-2 form-control-sm border-0 bg-light" placeholder="Search category..." style="max-width: 220px;">
                             <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm" onclick="openCategoryFormModal('create')">
                                 <i class="bi bi-plus-lg me-1"></i> Add Category
@@ -490,6 +509,10 @@
                     <div class="p-4 border-bottom d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
                         <h4 class="fw-bold text-dark mb-0"><i class="bi bi-box-seam me-2 text-primary"></i>Stationery Products</h4>
                         <div class="d-flex gap-2 flex-wrap align-items-center">
+                            <a href="{% url 'export_products_csv' %}?{% catalog_query product_page=None %}"
+                               class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                                <i class="bi bi-download me-1"></i> Export CSV
+                            </a>
                             <form method="get" action="{% url 'admin_dashboard' %}#products-panel" class="d-flex gap-2">
                                 <input type="search" id="productSearch" name="product_q" value="{{ product_query }}" class="form-control rounded-pill px-3 py-2 form-control-sm border-0 bg-light" placeholder="Search product name..." style="max-width: 250px;">
                                 <button class="btn btn-outline-primary rounded-pill" type="submit" aria-label="Search products"><i class="bi bi-search"></i></button>
@@ -499,12 +522,40 @@
                             </button>
                         </div>
                     </div>
+
+                    <div id="productBulkBar" class="px-4 py-3 border-bottom bg-light d-none">
+                        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+                            <div class="fw-semibold text-dark">
+                                <span id="productSelectedCount">0</span> selected
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="clearProductSelection()">
+                                    Clear
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3" onclick="bulkUpdateProductAvailability(true)">
+                                    <i class="bi bi-eye me-1"></i> Mark available
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3" onclick="bulkUpdateProductAvailability(false)">
+                                    <i class="bi bi-eye-slash me-1"></i> Hide
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="confirmBulkDeleteProducts()">
+                                    <i class="bi bi-trash me-1"></i> Delete selected
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                     
                     <div class="table-responsive table-mobile-scroll">
                         <table class="table table-hover align-middle mb-0" id="productsTable">
                             <thead class="table-light">
                                 <tr>
-                                    <th class="ps-4">Product Image</th>
+                                    <th class="ps-4" style="width: 3rem;">
+                                        <input type="checkbox" class="form-check-input" id="productSelectAll"
+                                               title="Select all products on this page"
+                                               aria-label="Select all products on this page"
+                                               onchange="toggleSelectAllProducts(this.checked)">
+                                    </th>
+                                    <th>Product Image</th>
                                     <th>Name</th>
                                     <th>Category</th>
                                     <th>Price</th>
@@ -519,6 +570,12 @@
                                 {% for product in products %}
                                 <tr class="product-row" id="product-row-{{ product.id }}" data-name="{{ product.name }}" data-product-id="{{ product.id }}">
                                     <td class="ps-4">
+                                        <input type="checkbox" class="form-check-input product-select"
+                                               value="{{ product.id }}"
+                                               aria-label="Select {{ product.name }}"
+                                               onchange="updateProductSelectionUI()">
+                                    </td>
+                                    <td>
                                         <img src="{{ product.get_image_url }}" alt="{{ product.name }}" class="rounded-3 shadow-sm border" style="width: 50px; height: 50px; object-fit: cover;">
                                     </td>
                                     <td>
@@ -529,10 +586,10 @@
                                         <span class="badge bg-secondary-soft text-secondary px-3 py-1 rounded-pill fw-bold">{{ product.category.name }}</span>
                                     </td>
                                     <td>
-                                        <span class="fw-bold text-dark">{{ product.price }} RWF</span>
+                                        <span class="fw-bold text-dark">{{ product.price|intcomma }} RWF</span>
                                     </td>
                                     <td>
-                                        <span class="text-muted">{{ product.cost_price }} RWF</span>
+                                        <span class="text-muted">{{ product.cost_price|intcomma }} RWF</span>
                                     </td>
                                     <td>
                                         <span class="fw-bold {% if product.stock_quantity <= 0 %}text-danger{% else %}text-dark{% endif %}">{{ product.stock_quantity }}</span>
@@ -568,8 +625,8 @@
                                     </td>
                                 </tr>
                                 {% empty %}
-                                <tr>
-                                    <td colspan="9" class="text-center py-5 text-muted">
+                                <tr id="productsEmptyRow">
+                                    <td colspan="10" class="text-center py-5 text-muted">
                                         <i class="bi bi-basket display-4 mb-3 d-block text-muted"></i>
                                         No stationery products registered in the database.
                                     </td>
@@ -591,6 +648,10 @@
                             <p class="small text-muted mb-0 mt-1">{{ published_gallery|default:0 }} published of {{ total_gallery|default:0 }} items</p>
                         </div>
                         <div class="d-flex gap-2 flex-wrap align-items-center">
+                            <a href="{% url 'export_gallery_csv' %}?{% catalog_query admin_gallery_page=None %}"
+                               class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                                <i class="bi bi-download me-1"></i> Export CSV
+                            </a>
                             <form method="get" action="{% url 'admin_dashboard' %}#gallery-panel" class="d-flex gap-2">
                                 <input type="search" id="gallerySearch" name="admin_gallery_q" value="{{ gallery_query }}" class="form-control rounded-pill px-3 py-2 form-control-sm border-0 bg-light" placeholder="Search title..." style="max-width: 250px;">
                                 <button class="btn btn-outline-primary rounded-pill" type="submit" aria-label="Search gallery"><i class="bi bi-search"></i></button>
@@ -843,7 +904,9 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4">
-                <p class="mb-0 text-muted">Are you sure you want to permanently delete <strong id="deleteProductName" class="text-dark"></strong>? This cannot be undone.</p>
+                <p class="mb-0 text-muted" id="deleteProductMessage">
+                    Are you sure you want to permanently delete <strong id="deleteProductName" class="text-dark"></strong>? This cannot be undone.
+                </p>
             </div>
             <div class="modal-footer border-top p-3 justify-content-end gap-2">
                 <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
@@ -1183,7 +1246,7 @@
     }
     .status-badge-btn[data-status="converted"] {
         background-color: rgba(33, 37, 41, 0.15) !important;
-        color: #212529 !important;
+        color: var(--abib-surface-dark) !important;
     }
     .status-badge-btn[data-status="completed"] {
         background-color: rgba(25, 135, 84, 0.15) !important;
@@ -1635,7 +1698,7 @@
     let productFormMode = 'create';
     let productFormModalInstance = null;
     let productDeleteModalInstance = null;
-    let pendingDeleteProductId = null;
+    let pendingDeleteProductIds = [];
 
     function getProductFormModal() {
         if (!productFormModalInstance) {
@@ -1649,6 +1712,114 @@
             productDeleteModalInstance = new bootstrap.Modal(document.getElementById('productDeleteModal'));
         }
         return productDeleteModalInstance;
+    }
+
+    function getSelectedProductIds() {
+        return Array.from(document.querySelectorAll('#productsTable .product-select:checked'))
+            .map((el) => Number(el.value))
+            .filter((id) => Number.isFinite(id) && id > 0);
+    }
+
+    function updateProductSelectionUI() {
+        const checkboxes = Array.from(document.querySelectorAll('#productsTable .product-select'));
+        const selected = checkboxes.filter((el) => el.checked);
+        const selectAll = document.getElementById('productSelectAll');
+        const bulkBar = document.getElementById('productBulkBar');
+        const countEl = document.getElementById('productSelectedCount');
+
+        if (countEl) countEl.textContent = String(selected.length);
+        if (bulkBar) bulkBar.classList.toggle('d-none', selected.length === 0);
+        if (selectAll) {
+            selectAll.checked = checkboxes.length > 0 && selected.length === checkboxes.length;
+            selectAll.indeterminate = selected.length > 0 && selected.length < checkboxes.length;
+        }
+    }
+
+    function toggleSelectAllProducts(checked) {
+        document.querySelectorAll('#productsTable .product-select').forEach((el) => {
+            el.checked = checked;
+        });
+        updateProductSelectionUI();
+    }
+
+    function clearProductSelection() {
+        toggleSelectAllProducts(false);
+    }
+
+    function ensureProductsEmptyState() {
+        const tbody = document.querySelector('#productsTable tbody');
+        if (!tbody || tbody.querySelector('.product-row')) return;
+        tbody.innerHTML = `
+            <tr id="productsEmptyRow">
+                <td colspan="10" class="text-center py-5 text-muted">
+                    <i class="bi bi-basket display-4 mb-3 d-block text-muted"></i>
+                    No stationery products registered in the database.
+                </td>
+            </tr>
+        `;
+        updateProductSelectionUI();
+    }
+
+    function setProductRowAvailability(productId, isAvailable) {
+        const toggle = document.getElementById(`toggle-${productId}`);
+        const label = document.getElementById(`label-toggle-${productId}`);
+        if (toggle) toggle.checked = !!isAvailable;
+        if (label) label.textContent = isAvailable ? 'Available' : 'Hidden';
+    }
+
+    function removeProductRows(productIds) {
+        productIds.forEach((id) => {
+            const row = document.getElementById(`product-row-${id}`);
+            if (row) row.remove();
+        });
+        ensureProductsEmptyState();
+        updateProductSelectionUI();
+    }
+
+    async function runProductBulkAction(action, productIds) {
+        const response = await fetch('/dashboard/product/bulk/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken(),
+            },
+            body: JSON.stringify({ action, product_ids: productIds }),
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || 'Bulk action failed.');
+        }
+        return data;
+    }
+
+    async function bulkUpdateProductAvailability(makeAvailable) {
+        const productIds = getSelectedProductIds();
+        if (!productIds.length) return;
+
+        try {
+            const data = await runProductBulkAction(
+                makeAvailable ? 'make_available' : 'make_hidden',
+                productIds
+            );
+            (data.product_ids || productIds).forEach((id) => {
+                setProductRowAvailability(id, !!data.is_available);
+            });
+            clearProductSelection();
+            alert(data.message);
+        } catch (err) {
+            alert(err.message || 'Could not update selected products.');
+        }
+    }
+
+    function confirmBulkDeleteProducts() {
+        const productIds = getSelectedProductIds();
+        if (!productIds.length) return;
+        pendingDeleteProductIds = productIds;
+        const title = document.getElementById('productDeleteModalLabel');
+        const message = document.getElementById('deleteProductMessage');
+        title.innerHTML = '<i class="bi bi-exclamation-triangle text-danger me-2"></i>Delete Selected Products';
+        message.innerHTML = `Are you sure you want to permanently delete <strong class="text-dark">${productIds.length} selected product${productIds.length === 1 ? '' : 's'}</strong>? This cannot be undone.`;
+        getProductDeleteModal().show();
     }
 
     function clearProductFormErrors() {
@@ -1944,6 +2115,12 @@
         const imgSrc = product.display_image_url || product.image_url || '/static/images/placeholder.png';
         const rowHtml = `
             <td class="ps-4">
+                <input type="checkbox" class="form-check-input product-select"
+                       value="${product.id}"
+                       aria-label="Select ${escapeHtml(product.name)}"
+                       onchange="updateProductSelectionUI()">
+            </td>
+            <td>
                 <img src="${imgSrc}" alt="${product.name}" class="rounded-3 shadow-sm border" style="width: 50px; height: 50px; object-fit: cover;">
             </td>
             <td>
@@ -1985,11 +2162,12 @@
         if (existing) {
             existing.setAttribute('data-name', product.name);
             existing.innerHTML = rowHtml;
+            updateProductSelectionUI();
             return;
         }
 
         const tbody = document.querySelector('#productsTable tbody');
-        const emptyRow = tbody.querySelector('tr:not(.product-row)');
+        const emptyRow = tbody.querySelector('#productsEmptyRow, tr:not(.product-row)');
         if (emptyRow) emptyRow.remove();
 
         const tr = document.createElement('tr');
@@ -1999,6 +2177,7 @@
         tr.setAttribute('data-product-id', product.id);
         tr.innerHTML = rowHtml;
         tbody.insertBefore(tr, tbody.firstChild);
+        updateProductSelectionUI();
     }
 
     function escapeHtml(text) {
@@ -2012,8 +2191,11 @@
     }
 
     function confirmDeleteProduct(productId, productName) {
-        pendingDeleteProductId = productId;
-        document.getElementById('deleteProductName').textContent = productName;
+        pendingDeleteProductIds = [productId];
+        const title = document.getElementById('productDeleteModalLabel');
+        const message = document.getElementById('deleteProductMessage');
+        title.innerHTML = '<i class="bi bi-exclamation-triangle text-danger me-2"></i>Delete Product';
+        message.innerHTML = `Are you sure you want to permanently delete <strong id="deleteProductName" class="text-dark">${escapeHtml(productName)}</strong>? This cannot be undone.`;
         getProductDeleteModal().show();
     }
 
@@ -2058,44 +2240,22 @@
     });
 
     document.getElementById('confirmDeleteProductBtn').addEventListener('click', function() {
-        if (!pendingDeleteProductId) return;
+        if (!pendingDeleteProductIds.length) return;
 
         const btn = this;
         btn.disabled = true;
+        const ids = [...pendingDeleteProductIds];
 
-        fetch(`/dashboard/product/${pendingDeleteProductId}/delete/`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': getCSRFToken()
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                const row = document.getElementById(`product-row-${pendingDeleteProductId}`);
-                if (row) row.remove();
+        runProductBulkAction('delete', ids)
+            .then((data) => {
+                removeProductRows(data.product_ids || ids);
                 getProductDeleteModal().hide();
                 alert(data.message);
-                pendingDeleteProductId = null;
-
-                const tbody = document.querySelector('#productsTable tbody');
-                if (!tbody.querySelector('.product-row')) {
-                    tbody.innerHTML = `
-                        <tr>
-                            <td colspan="9" class="text-center py-5 text-muted">
-                                <i class="bi bi-basket display-4 mb-3 d-block text-muted"></i>
-                                No stationery products registered in the database.
-                            </td>
-                        </tr>
-                    `;
-                }
-            } else {
-                alert(`Error: ${data.error || 'Could not delete product.'}`);
-            }
-        })
-        .catch(() => alert('Could not delete product. Please try again.'))
-        .finally(() => { btn.disabled = false; });
+                pendingDeleteProductIds = [];
+                clearProductSelection();
+            })
+            .catch((err) => alert(err.message || 'Could not delete product.'))
+            .finally(() => { btn.disabled = false; });
     });
 
     // --- Gallery CRUD ---

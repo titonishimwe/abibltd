@@ -94,7 +94,7 @@ def _gallery_item_to_dict(item):
     }
 
 
-def _product_to_dict(product):
+def _product_to_dict(product, request=None):
     return {
         'id': product.id,
         'name': product.name,
@@ -105,7 +105,7 @@ def _product_to_dict(product):
         'stock_quantity': product.stock_quantity,
         'whatsapp_number': product.whatsapp_number or '',
         'order_whatsapp_number': product.get_order_whatsapp_number(),
-        'order_whatsapp_url': product.get_order_whatsapp_url(),
+        'order_whatsapp_url': product.get_order_whatsapp_url(request=request),
         'unit': product.get_unit_label(),
         'unit_type': product.unit_type,
         'category_id': product.category_id,
@@ -263,7 +263,7 @@ def stationery_detail_api(request, product_id):
         'unit_type': product.unit_type,
         'image_url': product.get_image_url(),
         'whatsapp_number': product.get_order_whatsapp_number(),
-        'order_whatsapp_url': product.get_order_whatsapp_url(),
+        'order_whatsapp_url': product.get_order_whatsapp_url(request=request),
     }
     return JsonResponse(data)
 
@@ -775,6 +775,48 @@ def admin_dashboard(request):
     return render(request, 'dashboard.html', context)
 
 
+@login_required
+@user_passes_test(_staff_required)
+def export_products_csv(request):
+    from .exports import export_products_csv as build_csv
+    return build_csv(request)
+
+
+@login_required
+@user_passes_test(_staff_required)
+def export_categories_csv(request):
+    from .exports import export_categories_csv as build_csv
+    return build_csv(request)
+
+
+@login_required
+@user_passes_test(_staff_required)
+def export_quotations_csv(request):
+    from .exports import export_quotations_csv as build_csv
+    return build_csv(request)
+
+
+@login_required
+@user_passes_test(_staff_required)
+def export_quotation_items_csv(request):
+    from .exports import export_quotation_items_csv as build_csv
+    return build_csv(request)
+
+
+@login_required
+@user_passes_test(_staff_required)
+def export_contacts_csv(request):
+    from .exports import export_contacts_csv as build_csv
+    return build_csv(request)
+
+
+@login_required
+@user_passes_test(_staff_required)
+def export_gallery_csv(request):
+    from .exports import export_gallery_csv as build_csv
+    return build_csv(request)
+
+
 def _pricing_group_to_dict(group):
     return {
         'id': group.id,
@@ -1007,6 +1049,71 @@ def product_delete_ajax(request, product_id):
         'message': f"Product '{name}' deleted successfully.",
         'product_id': product_id,
     })
+
+
+@login_required
+@user_passes_test(_staff_required)
+@require_POST
+def products_bulk_ajax(request):
+    """Bulk delete / availability for selected stationery products."""
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return JsonResponse({'success': False, 'error': 'Invalid JSON payload.'}, status=400)
+
+    action = (data.get('action') or '').strip()
+    raw_ids = data.get('product_ids') or []
+    if not isinstance(raw_ids, list) or not raw_ids:
+        return JsonResponse({'success': False, 'error': 'Select at least one product.'}, status=400)
+
+    product_ids = []
+    for value in raw_ids:
+        try:
+            product_ids.append(int(value))
+        except (TypeError, ValueError):
+            return JsonResponse({'success': False, 'error': 'Invalid product id.'}, status=400)
+
+    qs = StationeryProduct.objects.filter(id__in=product_ids)
+    found_ids = list(qs.values_list('id', flat=True))
+    if not found_ids:
+        return JsonResponse({'success': False, 'error': 'No matching products found.'}, status=404)
+
+    if action == 'delete':
+        deleted_count, _ = qs.delete()
+        return JsonResponse({
+            'success': True,
+            'action': action,
+            'product_ids': found_ids,
+            'count': deleted_count,
+            'message': f'Deleted {deleted_count} product{"s" if deleted_count != 1 else ""}.',
+        })
+
+    if action == 'make_available':
+        updated = qs.update(is_available=True)
+        return JsonResponse({
+            'success': True,
+            'action': action,
+            'product_ids': found_ids,
+            'count': updated,
+            'is_available': True,
+            'message': f'Marked {updated} product{"s" if updated != 1 else ""} as available.',
+        })
+
+    if action == 'make_hidden':
+        updated = qs.update(is_available=False)
+        return JsonResponse({
+            'success': True,
+            'action': action,
+            'product_ids': found_ids,
+            'count': updated,
+            'is_available': False,
+            'message': f'Hid {updated} product{"s" if updated != 1 else ""} from the shop.',
+        })
+
+    return JsonResponse({
+        'success': False,
+        'error': 'Unsupported bulk action. Use delete, make_available, or make_hidden.',
+    }, status=400)
 
 
 @login_required

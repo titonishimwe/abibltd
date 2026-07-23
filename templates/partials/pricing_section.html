@@ -12,7 +12,7 @@
             <button class="nav-link {% if tab.is_first %}active{% endif %} px-4 py-3 rounded-pill fw-bold shadow-sm"
                     id="{{ tab.tab_id }}" data-bs-toggle="pill" data-bs-target="#{{ tab.pane_id }}"
                     type="button" role="tab" aria-controls="{{ tab.pane_id }}" aria-selected="{% if tab.is_first %}true{% else %}false{% endif %}">
-                <i class="bi {{ tab.icon }} me-2"></i> {{ tab.label }}
+                <i class="bi {{ tab.icon }} me-2 {{ tab.icon_class }}"></i> {{ tab.label }}
             </button>
         </li>
         {% endfor %}

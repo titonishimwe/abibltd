@@ -530,6 +530,18 @@ class SiteSettingsForm(forms.ModelForm):
             'home_cta_subtitle': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
             'mission_text': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'vision_text': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'values_text': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 6,
+                'placeholder': 'Integrity — We work honestly...\nExcellence — We deliver quality...',
+            }),
+            'tech_section_text': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'tech_features_text': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 5,
+                'placeholder': 'Computer repair & Maintenance\nOS & Software Installation',
+            }),
+            'tech_cta_message': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
             'advantage_lead': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
             'advantage_item1_text': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
             'advantage_item2_text': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
@@ -565,4 +577,26 @@ class SiteSettingsForm(forms.ModelForm):
         if len(digits) < 9:
             raise forms.ValidationError('Enter a valid WhatsApp number (digits only, e.g. 250783558316).')
         return digits
+
+    def clean(self):
+        cleaned = super().clean()
+        icon_fields = [
+            'advantage_item1_icon', 'advantage_item2_icon', 'advantage_item3_icon',
+            'tech_card1_icon', 'tech_card2_icon', 'tech_card3_icon', 'tech_card4_icon',
+        ]
+        for name in icon_fields:
+            if name not in cleaned:
+                continue
+            raw = (cleaned.get(name) or '').strip()
+            if not raw:
+                continue
+            # Store a canonical short token (bi-... / fa-...) after alias resolution
+            normalized = SiteSettings._icon_class(raw)
+            if normalized.startswith('bi '):
+                cleaned[name] = normalized[3:]
+            elif normalized.startswith('fa-solid '):
+                cleaned[name] = normalized.replace('fa-solid ', '', 1)
+            else:
+                cleaned[name] = raw
+        return cleaned
 

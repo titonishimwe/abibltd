@@ -40,13 +40,43 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto align-items-xl-center fw-600">
-                    <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">About</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'stationery' %}">Shop</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'media' %}" title="Media Services">Media</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'gallery' %}">Gallery</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'tech' %}" title="IT Services">IT</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'contact' %}">Contact</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link{% if request.resolver_match.url_name == 'home' %} active{% endif %}"
+                           href="{% url 'home' %}"
+                           {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link{% if request.resolver_match.url_name == 'about' %} active{% endif %}"
+                           href="{% url 'about' %}"
+                           {% if request.resolver_match.url_name == 'about' %}aria-current="page"{% endif %}>About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link{% if request.resolver_match.url_name == 'stationery' %} active{% endif %}"
+                           href="{% url 'stationery' %}"
+                           {% if request.resolver_match.url_name == 'stationery' %}aria-current="page"{% endif %}>Shop</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link{% if request.resolver_match.url_name == 'media' %} active{% endif %}"
+                           href="{% url 'media' %}"
+                           title="Media Services"
+                           {% if request.resolver_match.url_name == 'media' %}aria-current="page"{% endif %}>Media</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link{% if request.resolver_match.url_name == 'gallery' %} active{% endif %}"
+                           href="{% url 'gallery' %}"
+                           {% if request.resolver_match.url_name == 'gallery' %}aria-current="page"{% endif %}>Gallery</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link{% if request.resolver_match.url_name == 'tech' %} active{% endif %}"
+                           href="{% url 'tech' %}"
+                           title="IT Services"
+                           {% if request.resolver_match.url_name == 'tech' %}aria-current="page"{% endif %}>IT</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link{% if request.resolver_match.url_name == 'contact' %} active{% endif %}"
+                           href="{% url 'contact' %}"
+                           {% if request.resolver_match.url_name == 'contact' %}aria-current="page"{% endif %}>Contact</a>
+                    </li>
                     <li class="nav-item nav-item-cta">
                         <a href="https://wa.me/{{ whatsapp_numbers.general }}?text=Hello%20ABIB%20Ltd%2C%20I%20would%20like%20to%20chat%20with%20you."
                            target="_blank" rel="noopener"

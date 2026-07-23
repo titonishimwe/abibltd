@@ -128,8 +128,10 @@ html {
     }
 
     .hero-section {
-        min-height: 65vh;
+        min-height: calc(100vh - var(--abib-navbar-height));
+        min-height: calc(100dvh - var(--abib-navbar-height));
         background-attachment: scroll !important;
+        padding-block: 2rem;
     }
 
     .hero-section .btn-lg {
@@ -140,7 +142,9 @@ html {
 
 @media (max-width: 575.98px) {
     .hero-section {
-        min-height: 55vh;
+        min-height: calc(100vh - var(--abib-navbar-height));
+        min-height: calc(100dvh - var(--abib-navbar-height));
+        padding-block: 1.5rem;
     }
 
     .category-card {
@@ -548,9 +552,22 @@ img {
 }
 
 .pricing-catalog .nav-pills .nav-link.active {
-    background-color: var(--abib-surface-dark) !important;
-    color: var(--abib-white) !important;
-    border-color: var(--abib-surface-dark) !important;
+    background-color: rgba(var(--bs-dark-rgb), 0.08) !important;
+    color: var(--abib-surface-dark) !important;
+    border-color: rgba(var(--bs-dark-rgb), 0.12) !important;
+    box-shadow: none !important;
+}
+
+.pricing-catalog .pricing-tab-icon--heart {
+    color: #E11D48 !important; /* heart / love red */
+}
+
+.pricing-catalog .pricing-tab-icon--events {
+    color: #2563EB !important; /* calendar / event blue */
+}
+
+.pricing-catalog .pricing-tab-icon--video {
+    color: #FF0000 !important; /* YouTube red */
 }
 
 .pricing-card {
@@ -572,12 +589,34 @@ img {
     border-radius: 12px;
     overflow: hidden;
     box-shadow: var(--card-shadow);
+    --bs-table-bg: transparent;
+}
+
+/* Match Ultimate badge: soft gray surface + dark text */
+.table-premium .pricing-section-header,
+.table-premium thead th {
+    background-color: rgba(var(--bs-dark-rgb), 0.08) !important;
+    background-image: none !important;
+    color: var(--abib-surface-dark) !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.table-premium .pricing-section-title {
+    color: var(--abib-surface-dark) !important;
 }
 
 .table-premium thead th {
-    background-color: var(--abib-surface-dark);
-    color: white !important;
-    border: none;
+    --bs-table-bg: rgba(33, 37, 41, 0.08);
+    --bs-table-color: #212529;
+    --bs-table-accent-bg: transparent;
+    --bs-table-bg-type: transparent;
+    --bs-table-bg-state: transparent;
+    --bs-table-border-color: transparent;
+}
+
+.table-premium .pricing-section-header {
+    border-bottom: 1px solid rgba(var(--bs-dark-rgb), 0.06) !important;
 }
 
 .price-tag {
@@ -585,8 +624,41 @@ img {
     font-weight: 800;
 }
 
+.pricing-price-cell,
+.pricing-package-card__head {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+}
+
+.pricing-price-cell__amount {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
 .pricing-tier-badge {
     font-size: 0.75rem;
+    flex-shrink: 0;
+    white-space: nowrap;
+    /* Match Standard tier: soft gray badge, dark text */
+    background-color: rgba(var(--bs-dark-rgb), 0.08) !important;
+    color: var(--abib-surface-dark) !important;
+}
+
+/* WhatsApp icons on Book / pricing CTAs */
+.pricing-table-desktop .bi-whatsapp,
+.pricing-package-card .bi-whatsapp,
+.pricing-card .bi-whatsapp {
+    color: #25D366 !important;
+}
+
+.pricing-package-card__head {
+    justify-content: space-between;
+    margin-bottom: 0.65rem;
 }
 
 .bullet-check {
@@ -623,15 +695,6 @@ img {
 
 .pricing-package-card:last-child {
     border-bottom: none;
-}
-
-.pricing-package-card__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-bottom: 0.65rem;
 }
 
 .pricing-package-card__details {
@@ -672,9 +735,10 @@ img {
 }
 
 .filter-btn.active {
-    background-color: var(--abib-surface-dark) !important;
-    color: var(--abib-white) !important;
-    border-color: var(--abib-surface-dark) !important;
+    background-color: rgba(var(--bs-dark-rgb), 0.08) !important;
+    color: var(--abib-surface-dark) !important;
+    border-color: rgba(var(--bs-dark-rgb), 0.12) !important;
+    box-shadow: none !important;
 }
 
 .gallery-masonry {
@@ -892,12 +956,19 @@ img {
     border-radius: 50%;
     padding: 0;
     line-height: 1;
+    background-color: rgba(var(--bs-dark-rgb), 0.08);
+    color: var(--abib-surface-dark);
 }
 
 .contact-info-icon .bi {
     font-size: 1.125rem;
     line-height: 1;
     display: block;
+}
+
+.contact-hours-card {
+    background-color: rgba(var(--bs-dark-rgb), 0.08);
+    border: 1px solid rgba(var(--bs-dark-rgb), 0.06);
 }
 
 @media (max-width: 767.98px) {
